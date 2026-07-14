@@ -6,15 +6,16 @@ Going online creates a target pool of 10–12 offers. The plan is shuffled and n
 
 - 2–4 rush requests;
 - 2–3 multi-stop requests when the map has enough semantic candidates;
+- 5–7 cargo deliveries;
 - regular requests for the remaining slots.
 
-Offers are inserted one at a time. The initial delay is 1.5 seconds and completed offers are separated by a random 1.2–2.2 seconds.
+The final counts are clamped to the 10–12 offer target. Offers are inserted one at a time. The initial delay is 1.5 seconds and completed offers are separated by a random 1.2–2.2 seconds. The shuffled plan keeps a normal order first so long-distance delivery searches cannot block the first visible card.
 
 ## Incremental graph work
 
 Offer creation can involve map-object scans, road projection, random paths, and route-distance validation. These operations run inside a coroutine job managed by `offerGenerator.lua`.
 
-- A suspended job is resumed at most once per configured work interval (`0.08 s`).
+- A suspended job is resumed at most once per configured work interval (`0.02 s`).
 - Semantic object scans yield every six objects.
 - Semantic candidate and random road attempts yield between attempts.
 - Generation pauses with `dtSim` when the game is paused.
@@ -63,6 +64,7 @@ Semantic parking and related anchors may allow private links with a lower minimu
 | Pickup from current vehicle | 400 m | 3,500 m |
 | Regular passenger ride | 1,000 m | 25,000 m |
 | Multi-stop segment | normally 3,000 m | 7,000 m |
+| Cargo delivery | 2,000 m | 25,000 m |
 
 After repeated multi-stop failures, the minimum segment length can relax in 500 m steps, but never below 1,500 m.
 
@@ -74,16 +76,20 @@ A multi-stop ride requires at least 20 semantic stop candidates. If that require
 
 Multi-stop rides are never marked as rush rides.
 
-## Repetition control
+## Repetition and route-pair control
 
-The last 24 accepted pickup, stop, and destination positions are remembered. A newly generated point is considered recent when it is within 90 m of one of them.
+The last 48 pickup, stop, and destination positions are remembered. A newly generated point is considered recent when it is within 150 m of one of them.
 
 The generator prefers unused positions but retains a recent valid candidate as a fallback. This prevents variety rules from emptying the dispatcher on small maps.
+
+`routeDiversity.lua` also converts endpoints into 400 m spatial cells and stores the last 20 route pairs. A-to-B and B-to-A are treated as the same pair. For at least the first 65% of a pool, strict validation requires endpoint separation and rejects repeated cell pairs when alternatives exist.
+
+Each order may test three spatial variants. The first valid route is retained as a fallback, so a sparse road graph continues producing work even if the requested diversity cannot be achieved.
 
 ## Navigation ownership
 
 The GE extension sends the selected target to `core_groundMarkers` with `cutOffDrivability = 0.7`. It temporarily controls road guidance visibility and restores the previous settings after the route ends.
 
-The native minimap is shown only during `toPickup`, `toStop`, `toDestination`, and `toFuelStation`. The UI reports a normalized rectangle and occlusion regions so the stock minimap renders inside the phone without covering ETA, speed-limit, or notification overlays.
+The native minimap is shown only during `toPickup`, `toStop`, `toDestination`, and `toFuelStation`. The UI reports a normalized rectangle and occlusion regions so the stock minimap renders inside either the full phone or the separate minimized dashboard without covering ETA, speed-limit, or notification overlays.
 
 Dynamic zoom wraps the stock player-drawing path while TaxiDriver owns the minimap, then restores the original implementation when the map is hidden.

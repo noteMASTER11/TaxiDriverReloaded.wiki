@@ -71,7 +71,8 @@ Changing a difficulty preset mutates the active `balanceConfig` fields. Every pr
 1. Put the renamed asset in `ui/modules/apps/TaxiDriverHUD/sounds/`.
 2. Register a pool in `appAudio` with an appropriate base volume and size.
 3. Call `playAppSound(poolId)` rather than invoking `Audio` directly.
-4. Confirm Silent Mode and `AudioUiVol` both affect it.
+4. Confirm Silent Mode, `AudioUiVol`, and the TaxiDriver `appVolume` multiplier all affect it.
+5. Include the pool in the random sound-test list when appropriate.
 
 ## Static validation
 
@@ -91,7 +92,7 @@ Recommended pre-release checks:
 At minimum test:
 
 1. normal mode start and 10–12 offer fill;
-2. regular, rush, and multi-stop acceptance;
+2. regular, rush, multi-stop, and cargo-delivery acceptance;
 3. pickup/door/boarding transition;
 4. speeding, collision, and harsh-manoeuvre event logging;
 5. mood increase and decrease animation;
@@ -101,12 +102,14 @@ At minimum test:
 9. Realistic Mode with combustion and electric vehicles;
 10. station detour with and without a passenger;
 11. paid refueling, interruption, completion, and route restoration;
-12. settings/profile/progress reload after restarting the session.
+12. cargo mass application, collision damage, completion, cancellation, and reset cleanup;
+13. full-phone and minimized-dashboard map geometry;
+14. settings/profile/progress reload after restarting the session.
 
 ## Release publication
 
 1. Commit and push source changes.
 2. Build `dist/taxidriver.zip` from the committed source.
-3. Create a version tag such as `v2.14.1` on the release commit.
+3. Create a version tag such as `v2.18.0` on the release commit.
 4. Upload the asset as `taxidriver.zip` without version text in the filename.
 5. Verify metadata version, asset digest, and download URL.

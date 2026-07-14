@@ -7,23 +7,26 @@ TaxiDriverHUD (AngularJS / CEF)
         ⇅ bngApi.engineLua + guihooks
 taxiDriver_taxiDriver (Game Engine Lua extension)
         ⇅ core_vehicleBridge / queueLuaCommand
-taxiDriverTelemetry (Vehicle Lua extension)
+taxiDriverTelemetry + taxiDriverCargo (Vehicle Lua extensions)
         ⇅ BeamNG road, route, minimap, trigger, site, and station systems
 BeamNG.drive Free Roam
 ```
 
-The GE extension is authoritative for gameplay state, routes, money, rating, penalties, persistence, and realistic fuel. The UI owns presentation-only state such as open pages, local countdown animation, chat scheduling, and audio players. Vehicle Lua supplies damage and g-force telemetry and can enforce an emergency stop.
+The GE extension is authoritative for gameplay state, routes, money, rating, penalties, persistence, realistic fuel, and delivery state. The UI owns presentation-only state such as open pages, local countdown animation, chat scheduling, audio players, and compact/full layout selection. Vehicle Lua supplies damage and g-force telemetry, can enforce an emergency stop, and applies physical cargo mass.
 
 ## File map
 
 | File | Responsibility |
 | --- | --- |
-| `lua/ge/extensions/taxiDriver/taxiDriver.lua` | Runtime controller, state machine, routes, fares, persistence, fuel integration, HUD payloads |
+| `lua/ge/extensions/taxiDriver/taxiDriver.lua` | Runtime controller, state machine, routes, fares, persistence, fuel/cargo integration, HUD payloads |
 | `lua/ge/extensions/taxiDriver/config.lua` | Static runtime, offer, balance, difficulty, fuel, and phase configuration |
 | `lua/ge/extensions/taxiDriver/identity.lua` | Passenger-name pools and driver-avatar whitelist |
 | `lua/ge/extensions/taxiDriver/passengerMood.lua` | Pure mood calculations and event severity functions |
 | `lua/ge/extensions/taxiDriver/offerGenerator.lua` | Incremental coroutine job scheduler |
+| `lua/ge/extensions/taxiDriver/routeDiversity.lua` | Spatial route-pair history and endpoint diversity validation |
+| `lua/ge/extensions/taxiDriver/delivery.lua` | Cargo weight, fare premium, impact damage, and delivery-rating calculations |
 | `lua/vehicle/extensions/auto/taxiDriverTelemetry.lua` | Damage/g-force telemetry and forced-stop inputs |
+| `lua/vehicle/extensions/auto/taxiDriverCargo.lua` | Physical cargo mass attached to the active vehicle |
 | `ui/modules/apps/TaxiDriverHUD/app.js` | Angular controller, Lua bridge, UI-only state, sounds, chat, minimap geometry |
 | `ui/modules/apps/TaxiDriverHUD/app.html` | Phone screens and Angular bindings |
 | `ui/modules/apps/TaxiDriverHUD/app.css` | Complete phone styling and animation |

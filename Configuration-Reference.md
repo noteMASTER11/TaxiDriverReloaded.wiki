@@ -33,11 +33,23 @@ en, de, fr, es, pl, uk, ru
 | --- | ---: | --- |
 | `initialDelay` | 1.5 s | Delay before first generation job |
 | `intervalMin` / `intervalMax` | 1.2 / 2.2 s | Delay between completed offers |
-| `generationStepInterval` | 0.08 s | Cooldown between coroutine resumes |
+| `generationStepInterval` | 0.02 s | Cooldown between coroutine resumes |
 | `semanticScanBatchSize` | 6 | Objects processed before yielding |
+| `semanticCandidateAttempts` | 40 | Bounded semantic candidates per stop search |
+| `randomRouteAttempts` | 24 | Bounded graph-derived fallback attempts |
+| `semanticLongitudinalJitterMax` | 70 m | Maximum variation along a semantic road segment |
+| `randomDistanceExponent` | 1.15 | Random route-distance distribution |
+| `recentStopLimit` | 48 | Remembered roadside points |
+| `recentStopSeparation` | 150 m | Preferred separation from recent points |
+| `routeDiversityMinimumShare` | 0.65 | Pool share requiring strict endpoint diversity |
+| `routeDiversityAttempts` | 3 | Candidate routes checked per normal offer |
+| `routeDiversityCellSize` | 400 m | Spatial route-history cell size |
+| `routeDiversityEndpointSeparation` | 280 m | Minimum endpoint separation under strict checks |
+| `recentRouteLimit` | 20 | Remembered accepted/generated route pairs |
 | `minVisible` / `maxVisible` | 10 / 12 | Dispatcher pool target |
 | `nextOfferDuration` | 5 s | Floating offer lifetime |
 | `nextOfferRetryMin` / `Max` | 5 / 10 s | Retry after expiry/failure |
+| `nextOfferProgressThreshold` | 0.80 | Route progress required for floating offers |
 | `pickupTimeMultiplier` | 1.35 | Pickup ETA multiplier |
 | `pickupTimeGraceSeconds` | 60 s | Added pickup grace |
 | `pickupTimeMinSeconds` / `Max` | 120 / 600 s | Pickup budget clamp |
@@ -152,6 +164,27 @@ Driver abandonment additionally subtracts one full rating star before clamping t
 | `electricPercentRatePerSecond` | 4 percentage points/s |
 | Gasoline fixed price | $0.93/L |
 | Electric fixed price | $0.50/kWh |
+| `dashboardRefreshInterval` | 1 s | Throttled energy/range telemetry refresh |
+
+Estimated range uses 10 L/100 km for gasoline, 8.5 L/100 km for diesel, 12.5 L/100 km for kerosene, and 22 kWh/100 km for electric energy.
+
+## Cargo delivery configuration
+
+| Key | Value | Meaning |
+| --- | ---: | --- |
+| `visibleMin` / `visibleMax` | 5 / 7 | Requested delivery count in a full pool |
+| `minimumWeightKg` / `maximumWeightKg` | 2 / 250 kg | Generated cargo range |
+| `weightDistributionExponent` | 1.55 | Bias toward lighter cargo |
+| `minimumDistance` / `maximumDistance` | 2,000 / 25,000 m | Delivery route range |
+| `routeAttempts` | 28 | Route attempts per delivery candidate |
+| `diversityAttempts` | 3 | Spatially distinct candidates checked |
+| `fareMultiplier` | 0.82 | Pre-weight rate relative to passenger work |
+| `weightFareBonusThresholdKg` | 15 kg | Weight premium threshold |
+| `maximumWeightFareBonus` | 1.50 | Maximum +150% premium at 250 kg |
+| `collisionDamageThreshold` | 20 | Minimum telemetry damage delta |
+| `minimumImpactDamagePercent` / `maximumImpactDamagePercent` | 1 / 35% | Package damage per impact |
+| `impactDamageScale` | 4,500 | Exponential impact-severity scale |
+| `ratingDamageThresholdPercent` | 5% | Damage threshold before rating loss |
 
 ## Phase IDs
 

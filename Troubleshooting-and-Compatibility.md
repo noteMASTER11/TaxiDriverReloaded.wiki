@@ -43,6 +43,8 @@ If no offer appears after a reasonable period:
 
 Multi-stop rides require at least 20 semantic candidates. Their absence is normal on sparse maps and should not block regular rides.
 
+Deliveries require a reachable route of at least 2 km. The dispatcher normally targets 5–7 deliveries but may retain fewer distinct routes on extremely small graphs. Spatial-diversity checks relax after bounded attempts and should not leave the entire pool empty.
+
 ## Pickup is in an odd location
 
 TaxiDriver projects semantic anchors toward the road edge but depends on map node radius, legal direction, and site placement. Incorrect road widths or distant semantic objects can produce imperfect positions. The fallback prioritizes route validity over perfect curb alignment.
@@ -63,6 +65,12 @@ The backend accepts minimap transforms only in navigation phases. If a stale map
 2. leave and re-enter the UI layout;
 3. verify there is not a second unpacked TaxiDriver UI script;
 4. check for another mod controlling `ui_apps_minimap_minimap`.
+
+The minimized dashboard owns a separate minimap rectangle. If its map geometry is stale after resizing the UI App, reopen the full phone and minimize it again so the normalized rectangle is recalculated.
+
+## Cargo mass remains after a delivery
+
+TaxiDriver clears cargo mass on completion, cancellation, reset, vehicle switch, mission end, deserialization, and extension unload. If a duplicate packed/unpacked installation runs two GE or Vehicle Lua extensions, cleanup commands can target the wrong instance. Remove the duplicate, reset the vehicle, and reload the session.
 
 ## Penalties feel too sensitive
 
@@ -100,7 +108,7 @@ The transaction is cancelled before charging the wallet if the vehicle moves, le
 
 ## Sounds ignore the game volume
 
-TaxiDriver reads BeamNG's **Interface Volume**, not master or vehicle volume alone. Verify Silent Mode is disabled. The UI listens for `SettingsChanged`, so the effective volume should update without reopening the app.
+TaxiDriver reads BeamNG's **Interface Volume**, not master or vehicle volume alone, and multiplies it by the TaxiDriver sound-volume setting. Verify Silent Mode is disabled and use the adjacent **Test** button. The UI listens for `SettingsChanged`, so the effective volume should update without reopening the app.
 
 ## Settings reset to defaults
 

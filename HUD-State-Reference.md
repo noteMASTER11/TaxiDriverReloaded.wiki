@@ -18,6 +18,7 @@
 | `realisticMode` | Boolean | Realistic economy is active for this shift |
 | `driverProfile` | Object | `{fullName, avatar}` header summary |
 | `passengerOnboard` | Boolean | Current phase logically contains a passenger |
+| `deliveryOnboard` | Boolean | Current phase logically contains loaded cargo |
 | `settings` | Object | Canonical settings document |
 | `settingsNeedsLegacyImport` | Boolean | UI may import old local-storage settings |
 
@@ -34,6 +35,8 @@ Each offer exposes:
 
 ```text
 id, passengerName, passengerCalmness,
+isDelivery, cargoWeightKg, cargoWeightBonusPercent,
+cargoWeightBonusAmount, cargoDamagePercent,
 pickupDistance, pickupEtaMinutes, pickupWaitSeconds,
 rideDistance, etaMinutes,
 baseFare, ratingAdjustedFare, estimatedFare,
@@ -55,6 +58,18 @@ isRush, bonusPercent, bonusAmount, timeLimitMinutes
 | `passengerMoodChangeDirection` | String | `up` or `down` |
 | `passengerMoodChangeAmount` | Number | Absolute applied change |
 | `passengerStressPercent` | Number | Stress divided by the current mood-dependent threshold |
+
+## Active cargo delivery
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `isDelivery` | Boolean | Current work item is a cargo delivery |
+| `cargoWeightKg` | Number | Physical cargo mass selected for the order |
+| `cargoWeightBonusPercent` | Number | Linear weight fare premium × 100 |
+| `cargoWeightBonusAmount` | Currency | Weight premium included in the delivery base fare |
+| `cargoDamagePercent` | Number | Cumulative package damage from 0 to 100 |
+| `finalFare` | Currency | Locked completion payout |
+| `rideRating` | Number | Delivery result from 1 to 5 |
 
 ## Route and timing
 
@@ -100,7 +115,17 @@ id, kind, label, detail, fareAmount, penaltyPercent,
 speedExcess, duration, damage, peakG, lateSeconds, stationName
 ```
 
-Kinds currently include `speeding`, `collision`, `aggression`, `pickupDelay`, `bonus`, and `fuelStop`.
+Kinds currently include `speeding`, `collision`, `aggression`, `pickupDelay`, `bonus`, `fuelStop`, and `cargoDamage`.
+
+## Vehicle energy dashboard
+
+`vehicleEnergy` is refreshed through Vehicle Bridge at a throttled interval:
+
+```text
+available, energyType, quantity, unit, estimatedRangeKm
+```
+
+The full and minimized ride dashboards use it to show current fuel/charge and approximate range without polling Vehicle Lua every frame.
 
 ## Forced exit and offline confirmation
 

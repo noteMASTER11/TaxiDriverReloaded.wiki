@@ -1,5 +1,7 @@
 # Passengers, Fares and Ratings
 
+This page describes passenger work. Cargo deliveries use separate weight premiums, collision-only damage, and delivery ratings documented in [[Cargo Deliveries]].
+
 ## Passenger identity and chat
 
 Passenger names are formed by independently selecting one of 32 first names and one of 32 surnames from `identity.lua`.

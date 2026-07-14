@@ -13,7 +13,7 @@ The methods below are public because BeamNG hooks or the phone UI call them. The
 | Method | Parameters | Behavior |
 | --- | --- | --- |
 | `startMode()` | — | Validates vehicle and road graph, installs realistic economy when selected, enables telemetry, starts dispatcher |
-| `stopMode()` | — | Stops immediately when no passenger is onboard; otherwise asks UI for confirmation |
+| `stopMode()` | — | Stops immediately when no passenger/cargo is onboard; otherwise asks UI for confirmation |
 | `confirmDriverAbandonment()` | — | Applies abandonment penalty and begins forced passenger exit |
 | `acceptOrder(offerId)` | Numeric offer ID | Starts pickup for a dispatcher offer |
 | `acceptNextOffer(offerId)` | Numeric offer ID | Marks the current floating offer as queued |
@@ -38,7 +38,7 @@ The methods below are public because BeamNG hooks or the phone UI call them. The
 
 | Method | Parameters | Behavior |
 | --- | --- | --- |
-| `setMinimapTransform(x, y, width, height)` | Normalized screen rectangle | Positions the native map in the phone |
+| `setMinimapTransform(x, y, width, height)` | Normalized screen rectangle | Positions the native map in the phone or minimized dashboard |
 | `setMinimapOcclusions(...)` | Three normalized rectangles | Protects route, speed, and notification overlays |
 | `hideMinimap()` | — | Releases native minimap ownership and transforms |
 
@@ -66,7 +66,7 @@ Minimap calls are ignored outside `toPickup`, `toStop`, `toDestination`, and `to
 | `onTelemetry(vehicleId, data)` | `{damage, longitudinalG, lateralG}` every 0.2 seconds |
 | `onTelemetryVehicleReset(vehicleId)` | Reset notification from Vehicle Lua |
 
-`onTelemetry` is ignored for non-active vehicles and when no passenger-driving phase is active.
+`onTelemetry` is ignored for non-active vehicles. Passenger penalties use passenger-driving phases; cargo deliveries use the same telemetry only for confirmed collision damage.
 
 ## Vehicle extension API
 
@@ -77,7 +77,13 @@ The automatic extension `taxiDriverTelemetry` exports:
 - `updateGFX(dt)` — Vehicle Lua update hook;
 - `onReset()` — releases overrides and notifies GE Lua.
 
-The GE extension controls it through queued Vehicle Lua commands.
+The automatic extension `taxiDriverCargo` exports:
+
+- `setCargoMass(massKg)` — creates, updates, or clears the physical cargo mass;
+- `onReset()` — clears cargo state after a vehicle reset;
+- `onExtensionUnloaded()` — guarantees cleanup when Vehicle Lua unloads.
+
+The GE extension controls both automatic extensions through queued Vehicle Lua commands.
 
 ## Lua → UI events
 

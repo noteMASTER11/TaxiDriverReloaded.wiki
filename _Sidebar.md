@@ -8,6 +8,7 @@
 - [[Gameplay and Ride Lifecycle]]
 - [[Order Generation and Routing]]
 - [[Passengers, Fares and Ratings]]
+- [[Cargo Deliveries]]
 - [[Realistic Refueling]]
 - [[Driver Profile and Persistence]]
 - [[Settings, Localization and Audio]]

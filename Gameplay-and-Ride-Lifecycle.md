@@ -8,8 +8,8 @@ TaxiDriver is controlled by a phase-based state machine. UI screens, map visibil
 | --- | --- | --- |
 | `inactive` | Taxi mode is offline | Hidden |
 | `searching` | Dispatcher is building and presenting requests | Hidden |
-| `toPickup` | Active route to the selected passenger | Visible |
-| `boarding` | Passenger boarding loader and door attempt | Hidden |
+| `toPickup` | Active route to the selected passenger or cargo | Visible |
+| `boarding` | Passenger boarding or cargo loading | Hidden |
 | `toStop` | Route to a scheduled intermediate stop | Visible |
 | `stopWaiting` | Ten-second stationary wait | Hidden |
 | `toDestination` | Route to final drop-off | Visible |
@@ -17,7 +17,7 @@ TaxiDriver is controlled by a phase-based state machine. UI screens, map visibil
 | `passengerStopDemand` | Passenger has demanded an immediate stop | Hidden |
 | `passengerForcedExit` | Forced early-exit sequence | Hidden |
 | `driverAbandoning` | Confirmed cancellation with passenger onboard | Hidden |
-| `alighting` | Normal passenger exit loader and door attempt | Hidden |
+| `alighting` | Passenger exit or cargo unloading | Hidden |
 | `complete` | Fare and ride result screen | Hidden |
 | `error` | Start or order creation failed | Hidden |
 
@@ -42,6 +42,21 @@ Arrival requires both:
 
 Boarding and alighting each use a three-second transfer timer. The extension attempts to find a passenger-side vehicle trigger, open the door, and close it at the end. Door animation is best-effort and does not block a ride on unsupported vehicles.
 
+## Cargo delivery sequence
+
+```text
+inactive
+  → searching
+  → toPickup          route to cargo
+  → boarding          loading loader
+  → toDestination     cargo mass active
+  → alighting         unloading loader
+  → complete
+  → searching
+```
+
+Cargo uses the same arrival rules but skips passenger doors, pickup lateness, chat, mood, stress, rush logic, and scheduled stops. See [[Cargo Deliveries]] for fare, physics, damage, and rating behavior.
+
 ## Pickup deadline
 
 The pickup budget is based on the route ETA:
@@ -60,7 +75,7 @@ The main progress bar always represents the complete passenger route. Marker pos
 
 ## Continuous work and queued offers
 
-After passenger-route progress exceeds 90%, the app may display another offer for five seconds.
+After route progress exceeds 80%, the app may display another offer for five seconds.
 
 - Accepting it marks it as queued; it does not replace the current trip.
 - Ignoring it expires the offer completely.
@@ -71,12 +86,12 @@ After passenger-route progress exceeds 90%, the app may display another offer fo
 
 The phone requires a two-second hold on **Offline**. Releasing early cancels the action.
 
-With a passenger onboard, the first request is rejected and the phone opens a confirmation screen. Confirming abandonment:
+With a passenger or cargo onboard, the first request is rejected and the phone opens a confirmation screen. Confirming abandonment:
 
 - clears the queued request;
 - pays no fare;
 - applies a one-star loss plus a difficulty-scaled percentage reduction;
-- freezes the car during the exit sequence;
+- freezes the car during the exit or unloading sequence;
 - returns the mode to `inactive` after the door closes.
 
 ## Pause behavior
@@ -86,5 +101,5 @@ Gameplay timers use `dtSim`, so a game pause freezes pickup, rush, stop, boardin
 ## Reset and vehicle switch behavior
 
 - Switching away from the active vehicle stops taxi mode.
-- Resetting the active vehicle stops taxi mode and clears the current and queued rides.
+- Resetting the active vehicle stops taxi mode, clears the current and queued work, and removes physical cargo mass.
 - Ending a mission or unloading the extension restores minimap, navigation, vehicle control, and stock station behavior.

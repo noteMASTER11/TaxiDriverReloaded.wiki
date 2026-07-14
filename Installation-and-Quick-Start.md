@@ -29,7 +29,7 @@
 1. On the home screen, optionally enable **Realistic Mode**.
 2. Press **Start Driving** to go online.
 3. Wait while the dispatcher fills the 10–12 request slots. Generation is intentionally incremental, so complex maps can take longer.
-4. Compare pickup time, distance, duration, fare, passenger mood, rating bonus, and special ride type.
+4. Compare pickup time, distance, duration, fare, passenger mood or cargo weight, rating bonus, and special order type.
 5. Accept a request and follow the highlighted route.
 6. Stop within approximately 14 metres of the target and below 4 km/h.
 7. Complete boarding, scheduled stops, and drop-off.
@@ -37,6 +37,8 @@
 ## UI placement
 
 The default UI App definition uses a phone-shaped area around `380 × 736` pixels with a minimum size of `330 × 616`. Larger layouts improve readability. Use the built-in text-size slider for additional scaling without resizing the phone.
+
+The **Minimize** button switches to a separate 340-pixel-high dashboard rather than scaling the phone. It retains the native rectangular map, ETA, distance, route progress, payout, balance, rating, and order-specific statistics. Use **Open phone** to return to the complete interface.
 
 The **Minimize** control slides the phone down. A queued-offer indicator remains available while minimized.
 

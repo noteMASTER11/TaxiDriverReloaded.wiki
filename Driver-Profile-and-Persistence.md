@@ -13,25 +13,26 @@ The three documents are independent so a corrupt profile does not reset settings
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.14.1",
+  "modVersion": "2.18.0",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
   "fontBoost": 2,
+  "appVolume": 0.65,
   "silentMode": false,
   "showRouteGuidance": true,
   "realisticMode": false
 }
 ```
 
-`fontBoost` is rounded and clamped to 0–5. Unsupported languages and difficulties return to defaults.
+`fontBoost` is rounded and clamped to 0–5. `appVolume` is clamped to 0–1. Unsupported languages and difficulties return to defaults.
 
 ## `profile.json`
 
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.14.1",
+  "modVersion": "2.18.0",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -62,7 +63,7 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.14.1",
+  "modVersion": "2.18.0",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,

@@ -36,6 +36,19 @@ BeamNG stores energy in joules. TaxiDriver converts it using:
 
 The conversion is symmetrical when values are read from or written to vehicle energy storage.
 
+## Ride-dashboard energy and range
+
+While the shift is active, TaxiDriver requests energy storage through Vehicle Bridge once per second rather than polling every frame. Tanks of the same supported type are aggregated. The ride footer shows quantity to two decimal places and estimates range from configured reference consumption:
+
+| Energy type | Reference consumption |
+| --- | ---: |
+| Gasoline | 10 L/100 km |
+| Diesel | 8.5 L/100 km |
+| Kerosene | 12.5 L/100 km |
+| Electric | 22 kWh/100 km |
+
+These values provide a readable planning estimate; they are not a replacement for BeamNG's live powertrain simulation.
+
 ## Prices
 
 - Gasoline: fixed at `$0.93/L`.
@@ -92,7 +105,7 @@ At completion, `setEnergyStorageEnergy` updates each affected tank, the wallet i
 
 ## Passenger wait penalty
 
-A station detour with a passenger onboard creates one penalty per station visit. The base depends on difficulty:
+A station detour with a passenger onboard creates one penalty per station visit. Cargo deliveries do not receive a passenger-wait penalty. The passenger base depends on difficulty:
 
 | Difficulty | Base penalty |
 | --- | ---: |
