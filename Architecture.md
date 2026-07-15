@@ -36,7 +36,7 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `ui/modules/apps/TaxiDriverHUD/app.js` | Angular controller, Lua bridge, UI-only state, sounds, chat, minimap geometry |
 | `ui/modules/apps/TaxiDriverHUD/app.html` | Phone screens and Angular bindings |
 | `ui/modules/apps/TaxiDriverHUD/app.css` | Complete phone styling and animation |
-| `ui/modules/apps/TaxiDriverHUD/locales.json` | Seven complete localization dictionaries |
+| `ui/modules/apps/TaxiDriverHUD/locales.json` | Eight complete localization dictionaries |
 | `ui/modules/apps/TaxiDriverHUD/app.json` | BeamNG UI App registration and default dimensions |
 | `ui/modules/apps/TaxiDriverHUD/external/` | Lightweight browser entry point, detailed loader, synchronized phone runtime, sounds, and canvas map renderer |
 | `mod_info/TaxiDriver/info.json` | Mod Manager metadata |

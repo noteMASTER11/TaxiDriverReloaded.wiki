@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.22.2
+
+- Fixed the Cheat Zone rating setter so the chosen value is persisted and immediately republished to both HUD and profile views.
+- Removed callback-incompatible `if`/`return` control flow from the UI-to-Lua rating command, resolving the Fatal Lua Error introduced by the short-lived 2.22.1 build.
+- Added independent switches for all seven TaxiDriver sound groups: clicks, new rides, online, offline, penalties, passenger messages, and overspeed warnings.
+- Updated the Audio Test button to select only from currently enabled sound groups.
+- Added regression coverage for the serialized rating command and muted overspeed-warning behavior.
+- Synchronized all eight localization dictionaries at 324 keys each.
+
+## 2.22.1
+
+- Added the first implementation of per-sound audio switches.
+- Added stricter validation and logging around Cheat Zone rating input.
+- Attempted to return the authoritative rating through a callback; its generated conditional Lua command could fail and was replaced in 2.22.2.
+
 ## 2.22.0
 
 - Added a configurable overspeed warning margin from 0–30 km/h, defaulting to 10 km/h.

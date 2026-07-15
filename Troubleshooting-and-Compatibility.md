@@ -110,7 +110,11 @@ The transaction is cancelled before charging the wallet if the vehicle moves, le
 
 ## Sounds ignore the game volume
 
-TaxiDriver reads BeamNG's **Interface Volume**, not master or vehicle volume alone, and multiplies it by the TaxiDriver sound-volume setting. Verify Silent Mode is disabled and use the adjacent **Test** button. The UI listens for `SettingsChanged`, so the effective volume should update without reopening the app.
+TaxiDriver reads BeamNG's **Interface Volume**, not master or vehicle volume alone, and multiplies it by the TaxiDriver sound-volume setting. Verify Silent Mode is disabled, the required sound-group switch is enabled, and use the adjacent **Test** button. The Test button skips disabled groups. The UI listens for `SettingsChanged`, so the effective volume should update without reopening the app.
+
+## Cheat Zone rating does not update or causes a Fatal Lua Error
+
+Install version 2.22.2 or newer. Version 2.22.0 could leave the old visible value after pressing **Set**. The short-lived 2.22.1 callback fix could generate invalid conditional Lua control flow. Version 2.22.2 uses a plain serialized command and republishes authoritative profile/HUD state.
 
 ## Experimental External Web UI does not open
 

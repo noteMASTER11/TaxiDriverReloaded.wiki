@@ -13,7 +13,7 @@ General settings, portable difficulty, profile, progress, and LAN pairing identi
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.22.0",
+  "modVersion": "2.22.2",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
@@ -41,7 +41,7 @@ This portable file contains the Custom difficulty slider values and the seven in
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.22.0",
+  "modVersion": "2.22.2",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -72,7 +72,7 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.22.0",
+  "modVersion": "2.22.2",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,

@@ -66,8 +66,10 @@ Above `speed limit + warning margin`, the trip speed-limit sign turns red and th
 | Setting | Values | Effect |
 | --- | --- | --- |
 | App sound volume | 0–100% | Additional multiplier for every TaxiDriver-managed sound |
-| Test | Button | Plays a random TaxiDriver sound at the current effective volume |
+| Test | Button | Plays a random currently enabled TaxiDriver sound at the current effective volume |
 | Silent mode | On / Off | Mutes all TaxiDriver-managed sounds |
+
+Each of the seven pools also has its own switch: interface clicks, new rides, going online, going offline, penalties, passenger messages, and overspeed warnings. Silent Mode remains the global master mute. Disabled pools are excluded from the Test button.
 
 ## Connected phone
 
@@ -142,7 +144,11 @@ Effective in-game volume is:
 pool base volume × BeamNG Interface Volume × TaxiDriver app volume
 ```
 
-Silent mode prevents both normal and test playback. Browser autoplay restrictions may require one touch before external-phone audio can start.
+Silent mode prevents both normal and test playback. Per-sound switches are checked before choosing a pooled player and are persisted with the ordinary settings document. Browser autoplay restrictions may require one touch before external-phone audio can start.
+
+## Cheat rating behavior
+
+Version 2.22.2 validates the selected value, sends it through a plain serialized Lua statement, persists it to `progress.json`, and publishes fresh profile and HUD snapshots. This fixes both the stale value in 2.22.0 and the callback-generated Fatal Lua Error from the short-lived 2.22.1 build.
 
 ## Legacy settings import and recovery
 
