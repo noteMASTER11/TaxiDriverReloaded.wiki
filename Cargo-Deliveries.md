@@ -52,6 +52,8 @@ lua/vehicle/extensions/auto/taxiDriverCargo.lua
 
 The Vehicle Lua extension creates and maintains a cargo mass node coupled to the active vehicle. The additional mass affects acceleration, braking, handling, and energy consumption through normal BeamNG physics.
 
+During loading and unloading, TaxiDriver also attempts to open and close a compatible trunk, tailgate, or cargo-door trigger. This is best-effort because trigger names vary by vehicle; the loader and delivery lifecycle never depend on successful animation.
+
 Mass is cleared when the delivery finishes or is cancelled, when the vehicle is reset, when the player goes offline, on mission end, during deserialization, and when either extension unloads.
 
 ## Delivery lifecycle

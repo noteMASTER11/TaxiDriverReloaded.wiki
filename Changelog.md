@@ -1,0 +1,56 @@
+# Changelog
+
+## 2.22.0
+
+- Added a configurable overspeed warning margin from 0–30 km/h, defaulting to 10 km/h.
+- The trip speed-limit sign now turns red for the complete duration of an active warning.
+- Added a one-shot overspeed alert that rearms only after speed returns below the trigger.
+- Integrated the new sound with BeamNG Interface Volume, TaxiDriver app volume, Silent Mode, sound testing, and the external phone cache.
+- Fixed Cheat Zone rating changes not refreshing the visible HUD/profile rating after pressing **Set**.
+- Added interaction tests for rating updates and overspeed warning entry/release behavior.
+
+## 2.21.0–2.21.8 — Experimental Connected Phone hardening
+
+- Added a detailed staged loader for game connection, runtime, interface/sounds, and live state.
+- Added stable token identity, private IPv4 selection, QR pairing, and session-only startup behavior.
+- Connected phone is always disabled when the UI App starts and must be enabled explicitly.
+- Added live state reconstruction so refreshing the browser no longer resets the shift or current order.
+- Added external sound caching and the same application/game-volume behavior as the in-game phone.
+- Added a lightweight in-game phone button while an external device is connected.
+- Removed Minimize from the external Web UI.
+- Added a heading-following external canvas map with active route, complete chunked road graph, terrain tiles when available, vehicle position, and dynamic zoom.
+- Added an in-mod LuaSocket bridge from the computer's private IPv4 address to BeamNG's loopback-only native External UI server. No companion executable is required in production.
+- Added a real-subnet automated test that verifies HTTP, WebSocket Upgrade, and bidirectional data through the bridge.
+- Added 41 mock-driven visual/interaction states covering full, compact, settings, connection, trip, cargo, fuel, loader, external map, overspeed, and other screens.
+- Added best-effort trunk/tailgate operation during cargo loading and unloading.
+
+> **Experimental networking requirement:** Connected phone requires TCP port **8085** to be free and BeamNG.drive to have inbound private-network permission in the operating-system firewall/security suite. If the port is occupied or the game is denied network access, the external Web UI will not open from another device.
+
+## 2.20.0 — Connected Phone foundation
+
+- Added experimental local-network sharing for the TaxiDriver phone through BeamNG External UI.
+- Added synchronized in-game/external state and interactive browser controls.
+- Added QR/link presentation, connection status, and trusted-network security guidance.
+- Added an external-only phone runtime instead of launching BeamNG's complete UI in the browser.
+
+## 2.19.0 — Settings and customization overhaul
+
+- Rebuilt Settings as expandable General, Gameplay, Navigation, Audio, Connected phone, and Cheat Zone categories.
+- Settings now apply automatically without a Save Settings button.
+- Added Italian, bringing the interface to eight complete localizations.
+- Added metric/imperial units and 12/24-hour clock formats.
+- Added fully adjustable Custom difficulty sliders and individual penalty switches.
+- Added a portable `difficulty.json` for sharing Custom difficulty configurations.
+- Added dynamic map-zoom intensity and passenger/delivery order-ratio settings.
+- Added TaxiDriver volume control with a random Test sound button.
+- Added Cheat Zone rating, review, wallet, economy multiplier, and progress-reset tools.
+
+## 2.18.0 — Cargo deliveries and compact dashboard
+
+- Added long-distance cargo deliveries with 2–250 kg physical vehicle mass.
+- Added weight-based payout premiums up to +150% at 250 kg.
+- Added collision-only package damage, proportional payout reduction, and delivery ratings.
+- Improved dispatcher fallback and spatial route diversity on sparse maps.
+- Added a separate compact navigation dashboard with map and essential statistics.
+- Added fuel/charge quantity and estimated range to the ride footer.
+- Added TaxiDriver sound-volume control and sound testing.

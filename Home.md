@@ -2,7 +2,7 @@
 
 TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam. It runs as the `TaxiDriverHUD` UI App and combines dynamic road-graph orders, passenger behavior, navigation, fares, persistent progression, and optional paid refueling.
 
-> Documentation version: **2.18.0**<br>
+> Documentation version: **2.22.0**<br>
 > Target game version: **BeamNG.drive 0.38.6**
 
 ## Start here
@@ -11,8 +11,10 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 - **Realistic economy:** [[Realistic Refueling]]
 - **Cargo work:** [[Cargo Deliveries]]
 - **Settings and saved progress:** [[Settings, Localization and Audio]] and [[Driver Profile and Persistence]]
+- **Experimental connected phone:** [[External Web UI]]
 - **Mod developers:** [[Architecture]] → [[Configuration Reference]] → [[Lua API and UI Events]] → [[HUD State Reference]] → [[Developer Guide]]
 - **Problems and compatibility:** [[Troubleshooting and Compatibility]]
+- **Release history:** [[Changelog]]
 
 ## Core capabilities
 
@@ -26,8 +28,9 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 | Cargo model | 2–250 kg physical cargo mass, collision damage, weight premium, and delivery rating |
 | Economy | Distance/time fare, rating bonus, cargo weight premium, capped penalties, persistent wallet |
 | Realistic mode | Paid fuel/energy, station routing, in-phone overlay, timed refueling |
-| Persistence | Separate settings, profile, and progress JSON documents |
-| UI | AngularJS BeamNG UI App with seven localizations, six sound groups, and a separate minimized dashboard |
+| Persistence | Separate general settings, shareable difficulty, profile, progress, and LAN identity JSON documents |
+| UI | AngularJS BeamNG UI App with eight localizations, expandable live settings, seven sound groups, and a separate minimized dashboard |
+| Connected phone | Experimental live Web UI with QR pairing, state synchronization, full road-map export, and an in-mod LAN bridge |
 
 ## Repository and releases
 
@@ -46,9 +49,10 @@ TaxiDriver Reloaded is an independent reimagining. It is not an official update 
 5. [[Realistic Refueling]]
 6. [[Driver Profile and Persistence]]
 7. [[Settings, Localization and Audio]]
-8. [[Architecture]]
-9. [[Configuration Reference]]
-10. [[Lua API and UI Events]]
-11. [[HUD State Reference]]
-12. [[Developer Guide]]
-13. [[Troubleshooting and Compatibility]]
+8. [[External Web UI]]
+9. [[Architecture]]
+10. [[Configuration Reference]]
+11. [[Lua API and UI Events]]
+12. [[HUD State Reference]]
+13. [[Developer Guide]]
+14. [[Troubleshooting and Compatibility]]

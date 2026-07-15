@@ -23,6 +23,19 @@ The methods below are public because BeamNG hooks or the phone UI call them. The
 | `saveSettings(table)` | Settings table | Sanitizes, persists, applies difficulty/guidance, and emits HUD state |
 | `setDifficulty(presetId)` | String | Applies and persists a known difficulty preset |
 | `saveDriverProfile(table)` | Profile table | Sanitizes and persists name, birth date, and avatar |
+| `cheatSetRating(value)` | 0–5 | Replaces persistent rating, records history, and immediately emits profile/HUD snapshots |
+| `cheatAddMoney(value)` | 1, 5, 10, or 50 | Adds an allowed wallet increment and records balance history |
+| `cheatAddRandomReview()` | — | Adds a synthetic review to persistent profile history |
+| `cheatResetProgress()` | — | Resets wallet, rating, reviews, and analytics after UI confirmation |
+
+## Experimental External Web UI methods
+
+| Method | Parameters | Behavior |
+| --- | --- | --- |
+| `externalPhoneHeartbeat(token)` | Pairing token | Validates the external session and refreshes connection status |
+| `requestExternalMapData()` | — | Publishes current route, complete chunked road graph, terrain tiles, and vehicle snapshot |
+
+Connected phone actions otherwise call the same public GE methods as the in-game phone through BeamNG's `bng-ext-app-v1` transport. See [[External Web UI]].
 
 ## Realistic fuel methods
 
@@ -100,6 +113,14 @@ Emitted by `notifyHud()`. It is a full snapshot, not a patch. See [[HUD State Re
   avatarOptions: [ /* 32 whitelisted emoji */ ]
 }
 ```
+
+### External map events
+
+| Event | Payload |
+| --- | --- |
+| `TaxiDriverExternalMapData` | Route revision, complete route point list, and target |
+| `TaxiDriverExternalRoadData` | Road revision, chunk index/count, reset/complete flags, terrain tiles, and road segments |
+| `TaxiDriverExternalVehicleState` | Player XY position and heading vector |
 
 ## UI-only events consumed
 

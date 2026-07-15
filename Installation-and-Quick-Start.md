@@ -40,7 +40,11 @@ The default UI App definition uses a phone-shaped area around `380 × 736` pixel
 
 The **Minimize** button switches to a separate 340-pixel-high dashboard rather than scaling the phone. It retains the native rectangular map, ETA, distance, route progress, payout, balance, rating, and order-specific statistics. Use **Open phone** to return to the complete interface.
 
-The **Minimize** control slides the phone down. A queued-offer indicator remains available while minimized.
+The compact dashboard is a separate layout rather than a scaled or clipped copy of the phone. A queued-offer indicator remains available while minimized.
+
+## Experimental connected phone
+
+The Connected phone category can display the same live app on another device through a QR code. This feature is experimental, starts disabled every session, requires free TCP port 8085, and requires network permission for BeamNG.drive. See [[External Web UI]] before enabling it.
 
 ## Updating
 

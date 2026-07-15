@@ -6,33 +6,42 @@ TaxiDriver stores user data outside the mod archive under:
 %LOCALAPPDATA%\BeamNG\BeamNG.drive\current\settings\TaxiDriver\
 ```
 
-The three documents are independent so a corrupt profile does not reset settings or wallet progress.
+General settings, portable difficulty, profile, progress, and LAN pairing identity are separate so one corrupt document does not reset unrelated data.
 
 ## `settings.json`
 
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.18.0",
+  "modVersion": "2.22.0",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
   "fontBoost": 2,
   "appVolume": 0.65,
+  "unitSystem": "metric",
+  "timeFormat": "12h",
+  "dynamicZoomIntensity": 100,
+  "economyMultiplier": 1,
+  "deliveryOrderSharePercent": 50,
   "silentMode": false,
   "showRouteGuidance": true,
   "realisticMode": false
 }
 ```
 
-`fontBoost` is rounded and clamped to 0–5. `appVolume` is clamped to 0–1. Unsupported languages and difficulties return to defaults.
+`fontBoost` is rounded and clamped to 0–5. `appVolume` is clamped to 0–1. Unsupported languages and difficulties return to defaults. Connected phone is deliberately excluded and always starts disabled.
+
+## `difficulty.json`
+
+This portable file contains the Custom difficulty slider values and the seven individual penalty switches. It can be shared between players without exposing profile, wallet, language, or LAN pairing data. Invalid fields are clamped to the ranges defined in `config.lua`.
 
 ## `profile.json`
 
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.18.0",
+  "modVersion": "2.22.0",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -63,7 +72,7 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.18.0",
+  "modVersion": "2.22.0",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,
@@ -87,7 +96,7 @@ Representative structure:
 }
 ```
 
-Valid outcomes currently include `completed`, `passengerExit`, and `driverAbandonment`.
+Valid outcomes include passenger completion/exit/abandonment and delivery completion/abandonment.
 
 Reviews and history are not given a fixed retention limit. The UI paginates reviews in groups of six.
 
@@ -104,7 +113,7 @@ If `progress.json` does not exist, the extension can import balance/rating value
 
 ## Write points
 
-- Settings: when the settings page is saved or difficulty is changed.
+- Settings and portable difficulty: automatically after a UI change debounce.
 - Profile: when the profile identity page is saved.
 - Progress: completed ride, passenger exit, driver abandonment, fuel purchase, mission end, and extension unload.
 
@@ -112,4 +121,8 @@ If `progress.json` does not exist, the extension can import balance/rating value
 
 To back up progress, copy the complete `settings/TaxiDriver` directory while the game is not writing it.
 
-To reset only one category, remove the corresponding JSON file. The next extension load recreates that file with defaults and leaves the other two documents untouched.
+To reset only one category, remove the corresponding JSON file. The next extension load recreates that file with defaults and leaves the other documents untouched.
+
+## `lan.json`
+
+`lan.json` stores the stable random External Web UI token and last selected private IPv4 address. It does **not** store an enabled flag. Connected phone remains off after every mod/UI App start. Delete this file to generate a new pairing token.

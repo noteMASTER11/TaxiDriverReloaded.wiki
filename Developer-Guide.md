@@ -46,7 +46,7 @@ Changing a difficulty preset mutates the active `balanceConfig` fields. Every pr
 2. Preserve it when the offer becomes `trip`.
 3. Expose it from `buildHudOffer()` or `buildHudState()`.
 4. Add a default in `$scope.state` if the UI reads it before the first backend snapshot.
-5. Add localized UI labels to all seven locales.
+5. Add localized UI labels to all eight locales.
 6. Test dispatcher, floating next offer, and queued-offer transition.
 
 ## Adding a phase
@@ -110,6 +110,6 @@ At minimum test:
 
 1. Commit and push source changes.
 2. Build `dist/taxidriver.zip` from the committed source.
-3. Create a version tag such as `v2.18.0` on the release commit.
+3. Create a version tag such as `v2.22.0` on the release commit.
 4. Upload the asset as `taxidriver.zip` without version text in the filename.
 5. Verify metadata version, asset digest, and download URL.

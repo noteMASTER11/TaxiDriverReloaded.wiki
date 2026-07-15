@@ -21,6 +21,9 @@
 | `deliveryOnboard` | Boolean | Current phase logically contains loaded cargo |
 | `settings` | Object | Canonical settings document |
 | `settingsNeedsLegacyImport` | Boolean | UI may import old local-storage settings |
+| `lan` | Object | Experimental external-phone listener, connection count, address, port, URL, and bridge diagnostics |
+
+`lan.enabled` reflects the current session only. The bridge additionally reports `bridgeReady` and `bridgeError`; `url` contains the stable token and should not be published in bug reports.
 
 ## Dispatcher and queued offer
 

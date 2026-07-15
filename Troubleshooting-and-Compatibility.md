@@ -53,6 +53,8 @@ TaxiDriver projects semantic anchors toward the road edge but depends on map nod
 
 Door animation depends on vehicle trigger names and structure. It is optional. Boarding and alighting continue after the timer even when no supported passenger-side trigger is found.
 
+Cargo loading/unloading uses the same best-effort approach with trunk, tailgate, or cargo-door triggers. The delivery continues normally when the vehicle exposes no compatible trigger.
+
 ## Boarding screen does not finish
 
 Boarding is controlled by a three-second simulation timer, not by confirmation that the door physically closed. Ensure the game is not paused and that the active vehicle has not changed. A vehicle reset intentionally terminates the shift.
@@ -110,14 +112,39 @@ The transaction is cancelled before charging the wallet if the vehicle moves, le
 
 TaxiDriver reads BeamNG's **Interface Volume**, not master or vehicle volume alone, and multiplies it by the TaxiDriver sound-volume setting. Verify Silent Mode is disabled and use the adjacent **Test** button. The UI listens for `SettingsChanged`, so the effective volume should update without reopening the app.
 
+## Experimental External Web UI does not open
+
+Connected phone is experimental. It requires:
+
+- free TCP port **8085** on the computer's private IPv4 address;
+- inbound private-network permission for `BeamNG.drive.x64.exe` in the operating-system firewall;
+- both devices on the same LAN without guest/client isolation;
+- the Connected phone toggle enabled for the current session.
+
+If another process occupies port 8085, TaxiDriver cannot bind its LAN bridge. If BeamNG.drive is denied network access, the bridge can run locally but the phone cannot reach it. A URL working at `127.0.0.1` tests only loopback and does not verify subnet access.
+
+Search `beamng.log` for `taxiDriverLan`. Successful startup includes a line similar to:
+
+```text
+LAN bridge listening on 192.168.x.x:8085 -> 127.0.0.1:8085
+```
+
+Also check VPN/virtual adapters and router AP isolation. See [[External Web UI]] for the complete checklist.
+
+## External Web UI loads but has no roads
+
+Wait for the detailed loader to finish the live-state and map phases. The complete navigation graph is sent in bounded chunks and cached by the browser. Sparse or custom maps may not expose terrain tiles or a complete road graph. Reload the external page after the level has fully loaded and keep the game running.
+
 ## Settings reset to defaults
 
 TaxiDriver deliberately recreates a file when JSON is invalid or its `schemaVersion` is unsupported. Inspect:
 
 ```text
 current/settings/TaxiDriver/settings.json
+current/settings/TaxiDriver/difficulty.json
 current/settings/TaxiDriver/profile.json
 current/settings/TaxiDriver/progress.json
+current/settings/TaxiDriver/lan.json
 ```
 
 Restore a compatible backup or allow the file to be recreated.
@@ -154,4 +181,5 @@ Include:
 - steps to reproduce;
 - relevant `taxiDriver` log lines;
 - whether packed and unpacked copies were present;
+- whether Connected phone was active, the LAN URL used (remove its token), and whether TCP port 8085 was free;
 - screenshot or short video when the problem is visual.

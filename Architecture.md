@@ -10,9 +10,14 @@ taxiDriver_taxiDriver (Game Engine Lua extension)
 taxiDriverTelemetry + taxiDriverCargo (Vehicle Lua extensions)
         ⇅ BeamNG road, route, minimap, trigger, site, and station systems
 BeamNG.drive Free Roam
+
+External phone browser (experimental)
+        ⇅ HTTP + WebSocket bng-ext-app-v1
+lanBridge (private IPv4:8085 → native External UI on loopback)
+        ⇅ guihooks + the same taxiDriver_taxiDriver state
 ```
 
-The GE extension is authoritative for gameplay state, routes, money, rating, penalties, persistence, realistic fuel, and delivery state. The UI owns presentation-only state such as open pages, local countdown animation, chat scheduling, audio players, and compact/full layout selection. Vehicle Lua supplies damage and g-force telemetry, can enforce an emergency stop, and applies physical cargo mass.
+The GE extension is authoritative for gameplay state, routes, money, rating, penalties, persistence, realistic fuel, delivery state, and external-phone connectivity. The in-game and external UIs are views over the same Lua state. UI-only state includes open pages, local countdown animation, chat scheduling, audio players, and compact/full layout selection. Vehicle Lua supplies damage and g-force telemetry, can enforce an emergency stop, and applies physical cargo mass.
 
 ## File map
 
@@ -25,6 +30,7 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/offerGenerator.lua` | Incremental coroutine job scheduler |
 | `lua/ge/extensions/taxiDriver/routeDiversity.lua` | Spatial route-pair history and endpoint diversity validation |
 | `lua/ge/extensions/taxiDriver/delivery.lua` | Cargo weight, fare premium, impact damage, and delivery-rating calculations |
+| `lua/ge/extensions/taxiDriver/lanBridge.lua` | External UI lifecycle, stable pairing identity, LAN address selection, raw TCP bridge, complete road export, and external vehicle snapshots |
 | `lua/vehicle/extensions/auto/taxiDriverTelemetry.lua` | Damage/g-force telemetry and forced-stop inputs |
 | `lua/vehicle/extensions/auto/taxiDriverCargo.lua` | Physical cargo mass attached to the active vehicle |
 | `ui/modules/apps/TaxiDriverHUD/app.js` | Angular controller, Lua bridge, UI-only state, sounds, chat, minimap geometry |
@@ -32,6 +38,7 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `ui/modules/apps/TaxiDriverHUD/app.css` | Complete phone styling and animation |
 | `ui/modules/apps/TaxiDriverHUD/locales.json` | Seven complete localization dictionaries |
 | `ui/modules/apps/TaxiDriverHUD/app.json` | BeamNG UI App registration and default dimensions |
+| `ui/modules/apps/TaxiDriverHUD/external/` | Lightweight browser entry point, detailed loader, synchronized phone runtime, sounds, and canvas map renderer |
 | `mod_info/TaxiDriver/info.json` | Mod Manager metadata |
 
 ## GE extension dependencies
@@ -73,11 +80,12 @@ It additionally uses `gameplay/route/route`, `gameplay/traffic/trafficUtils`, ma
 
 ## Main update loop
 
-`M.onUpdate(dtReal, dtSim)` executes only while the mode is active.
+`M.onUpdate(dtReal, dtSim)` always services the optional LAN bridge, then advances taxi gameplay while the mode is active.
 
 - `updateActiveMode(dtSim)` advances gameplay and refuses to advance timers when `dtSim <= 0`.
 - HUD emission is throttled with `dtReal` to approximately every 0.2 seconds.
 - Refueling can request more frequent HUD updates (0.1 seconds) while its progress bar is active.
+- External HTTP and WebSocket proxy traffic is pumped non-blockingly before heartbeat evaluation, including while gameplay is paused or offline.
 
 The split means pause-safe gameplay with a responsive CEF interface.
 
@@ -89,6 +97,12 @@ The UI never mutates the Lua state directly. It calls public extension methods u
 - `TaxiDriverProfileData`.
 
 The controller normalizes Lua empty tables because they can arrive as JavaScript objects instead of arrays.
+
+## Experimental External Web UI
+
+BeamNG 0.38.6 may create its native External UI listener only on `127.0.0.1` even when it reports a LAN address. `lanBridge.lua` therefore binds TCP port `8085` specifically to the selected private IPv4 address and proxies raw traffic to `127.0.0.1:8085`. Because the proxy is byte-transparent, it carries both static HTTP assets and the `bng-ext-app-v1` WebSocket without maintaining a second gameplay state.
+
+The bridge accepts a bounded number of clients, uses non-blocking reads/writes and bounded buffers, and is started only after the player enables Connected phone. The setting is session-only and returns to off whenever the UI App or mod starts. See [[External Web UI]].
 
 ## Native minimap integration
 

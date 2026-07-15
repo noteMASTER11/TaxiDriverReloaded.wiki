@@ -5,7 +5,7 @@ Static configuration lives in `lua/ge/extensions/taxiDriver/config.lua`. Values 
 ## Supported languages
 
 ```text
-en, de, fr, es, pl, uk, ru
+en, de, fr, es, it, pl, uk, ru
 ```
 
 ## Runtime configuration
@@ -26,6 +26,17 @@ en, de, fr, es, pl, uk, ru
 | `completedDuration` | 4 | simulation seconds |
 | `stopWaitingDuration` | 10 | simulation seconds |
 | `forcedExitDuration` | 5 | simulation seconds |
+
+## Sanitized user-setting ranges
+
+| Setting | Default | Range |
+| --- | ---: | ---: |
+| `fontBoost` | 2 | 0–5 |
+| `appVolume` | 0.65 | 0–1 |
+| `dynamicZoomIntensity` | 100% | 0–200% |
+| `overspeedWarningKmh` | 10 km/h | 0–30 km/h |
+| `economyMultiplier` | 1.00× | 0.25–5.00× |
+| `deliveryOrderSharePercent` | 50% | 0–100% |
 
 ## Offer configuration
 

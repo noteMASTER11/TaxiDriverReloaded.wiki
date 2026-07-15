@@ -1,6 +1,7 @@
 ## TaxiDriver Reloaded
 
 - [[Home]]
+- [[Changelog]]
 
 ### Player guide
 
@@ -12,6 +13,7 @@
 - [[Realistic Refueling]]
 - [[Driver Profile and Persistence]]
 - [[Settings, Localization and Audio]]
+- [[External Web UI]]
 - [[Troubleshooting and Compatibility]]
 
 ### Technical reference
