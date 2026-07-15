@@ -110,6 +110,6 @@ At minimum test:
 
 1. Commit and push source changes.
 2. Build `dist/taxidriver.zip` from the committed source.
-3. Create a version tag such as `v2.22.2` on the release commit.
+3. Create a version tag such as `v2.23.0` on the release commit.
 4. Upload the asset as `taxidriver.zip` without version text in the filename.
 5. Verify metadata version, asset digest, and download URL.

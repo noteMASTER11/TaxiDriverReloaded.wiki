@@ -70,6 +70,12 @@ The backend accepts minimap transforms only in navigation phases. If a stale map
 
 The minimized dashboard owns a separate minimap rectangle. If its map geometry is stale after resizing the UI App, reopen the full phone and minimize it again so the normalized rectangle is recalculated.
 
+## UI App text and borders look blurry
+
+BeamNG's **UI Maximum Resolution** setting can render the complete UI layer below the game-window resolution and then stretch it. This affects TaxiDriver and native BeamNG apps alike; CSS inside an individual UI App cannot opt out of the final upscale.
+
+Open **Options → User Interface** and set **UI Maximum Resolution** to **None/Disabled** for native-resolution rendering. If the interface becomes too small, resize TaxiDriver through the UI Apps editor and use its font-size setting instead of lowering the global UI resolution.
+
 ## Cargo mass remains after a delivery
 
 TaxiDriver clears cargo mass on completion, cancellation, reset, vehicle switch, mission end, deserialization, and extension unload. If a duplicate packed/unpacked installation runs two GE or Vehicle Lua extensions, cleanup commands can target the wrong instance. Remove the duplicate, reset the vehicle, and reload the session.
@@ -134,6 +140,12 @@ LAN bridge listening on 192.168.x.x:8085 -> 127.0.0.1:8085
 ```
 
 Also check VPN/virtual adapters and router AP isolation. See [[External Web UI]] for the complete checklist.
+
+## External Web UI connects but Live trip state fails
+
+Install TaxiDriver 2.23.0 or newer. Earlier lightweight external loaders initialized the BeamNG bridge but did not submit the event subscription required for custom GUI hooks. Commands could reach the game while `TaxiDriverHUDState` was never delivered back to the browser.
+
+After updating, restart BeamNG so it reloads the ZIP, enable Connected Phone again, and reload the page. If the problem remains, search the current `beamng.log` for `taxiDriver`, `taxiDriverLan`, and `WebWSServer` entries.
 
 ## External Web UI loads but has no roads
 

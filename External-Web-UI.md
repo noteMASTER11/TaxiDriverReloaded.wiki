@@ -63,6 +63,10 @@ The external page has a detailed startup loader for:
 
 Refreshing the page requests the current authoritative state again instead of creating a new shift. The external client sends heartbeats; the in-game HUD reports whether a phone is connected. While an external client is active, the in-game app can collapse to a phone button and can still be reopened as a fallback.
 
+Since version 2.23.0, the lightweight external bootstrap explicitly subscribes its WebSocket connection to BeamNG GUI hooks before requesting the first `TaxiDriverHUDState`. This prevents a connection from reaching the **Live trip state** stage while silently discarding the state event.
+
+The Connected Phone layout has dedicated responsive rules rather than inheriting the UI App dimensions. It supports phone and tablet portrait layouts, short landscape screens, safe-area insets, wide two-column order lists, and a persistent app bar.
+
 ## External map
 
 The browser cannot reuse the native CEF minimap canvas directly, so TaxiDriver exports:
@@ -95,6 +99,12 @@ Check all of the following:
 - Verify there is only one TaxiDriver installation.
 - Clear the phone browser cache for the LAN address.
 - Confirm that `taxidriver.zip` contains `ui/modules/apps/TaxiDriverHUD/external/`.
+
+### The loader stops at Live trip state
+
+- Install TaxiDriver 2.23.0 or newer. Earlier lightweight loaders could connect and send Lua commands without subscribing to returned GUI-hook events.
+- Reload the page after the current level and TaxiDriver UI App have finished loading.
+- Search `beamng.log` for `taxiDriver` or `taxiDriverLan` errors and confirm that only one TaxiDriver version is active.
 
 ### The URL is empty or the toggle returns to off
 

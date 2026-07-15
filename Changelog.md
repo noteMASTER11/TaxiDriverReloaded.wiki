@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.23.0 — Responsive UI overhaul
+
+- Introduced a consistent Noto Sans type system for captions, body text, labels, headings, titles, and display values across every font-size preset.
+- Standardized spacing, radii, borders, colors, control sizes, and text contrast throughout the in-game phone and Connected Phone surfaces.
+- Reworked the trip layout so the map and content share available space predictably, while the active-trip footer remains sticky and reachable.
+- Removed avoidable ellipsis truncation from important trip, delivery, review, and settings content; values now wrap within collision-safe cards.
+- Added dedicated Connected Phone styles for narrow phones, tablets, desktop browsers, landscape screens, safe-area insets, wide order grids, profile panels, and settings navigation.
+- Preserved the app bar across Web UI states and improved compact-mode density at small and landscape resolutions.
+- Added a large circular remaining-fuel gauge during fuel-station detours, including two-decimal quantity, percentage, and estimated range.
+- Added maximum-capacity and percentage fields to vehicle-energy telemetry, including aggregation across compatible storage tanks.
+- Fixed Connected Phone startup failing at **Live trip state** by subscribing the lightweight WebSocket client to BeamNG GUI hooks before requesting `TaxiDriverHUDState`.
+- Improved the staged external loader on short landscape screens and kept all recovery controls reachable without horizontal overflow.
+- Expanded automated coverage to 211 responsive states across the in-game UI and Web UI, all eight locales, three font scales, portrait/landscape layouts, and DPR 2 HiDPI rendering.
+- Added 11 visual regression baselines, collision/overflow audits, native-resolution canvas assertions, and a regression check for the external GUI-hook subscription.
+
 ## 2.22.2
 
 - Fixed the Cheat Zone rating setter so the chosen value is persisted and immediately republished to both HUD and profile views.
