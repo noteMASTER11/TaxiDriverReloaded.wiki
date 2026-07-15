@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.24.0 — Interface scaling, Connected Phone map, and iOS audio
+
+### Added
+
+- Added full-interface scaling from 80% to 180% in 10% steps for both the in-game UI App and Connected Phone Web UI.
+- Added automatic migration from the former `fontBoost` setting to the equivalent new `uiScalePercent` value.
+- Added a Web Audio playback engine for Connected Phone, with decoded embedded sounds, overlapping event playback, and an HTML Audio fallback.
+- Added short-lived audio event queuing so game events received before Safari unlocks audio can still play after the first interaction.
+
+### Improved
+
+- Replaced text-only enlargement with layout-level scaling of typography, controls, icons, maps, spacing, and touch targets.
+- Added high-scale layout adaptations that preserve the AppBar, keep trip content scrollable, keep the active-trip footer reachable, and wrap important values instead of truncating them.
+- Made Connected Phone navigation start closer to the vehicle and zoom out more gradually at speed, with smooth camera interpolation and a smaller mobile vehicle pointer.
+- Added automatic Connected Phone audio resume attempts after pointer, touch, keyboard, and Safari foreground events.
+- Updated all eight localizations for the new interface-scale control and explanatory text.
+
+### Fixed
+
+- Fixed Connected Phone sounds that passed the manual test but were silently lost when game events fired on iPhone outside a user gesture.
+- Fixed inconsistent scaling where headings and labels changed size while surrounding controls and geometry remained unchanged.
+- Fixed high-scale content collisions, clipped trip information, and unreachable footer controls in compact layouts.
+- Fixed overly aggressive Connected Phone map zoom that made the vehicle pointer dominate the useful road area at ordinary driving speeds.
+
+### Testing
+
+- Expanded automated responsive coverage from 211 to 230 states across both interface modes.
+- Added coverage for every scale step from 80% through 180%, legacy-setting migration, scaled geometry, map bounds, and HiDPI canvas rendering.
+- Added Connected Phone map-radius checks at 0, 60, and 120 km/h.
+- Added an iOS-style AudioContext gate test covering queued offline events, first-interaction unlock, normal online playback, and rapid overlapping event bursts.
+
 ## 2.23.0 — Responsive UI overhaul
 
 - Introduced a consistent Noto Sans type system for captions, body text, labels, headings, titles, and display values across every font-size preset.

@@ -118,6 +118,12 @@ The transaction is cancelled before charging the wallet if the vehicle moves, le
 
 TaxiDriver reads BeamNG's **Interface Volume**, not master or vehicle volume alone, and multiplies it by the TaxiDriver sound-volume setting. Verify Silent Mode is disabled, the required sound-group switch is enabled, and use the adjacent **Test** button. The Test button skips disabled groups. The UI listens for `SettingsChanged`, so the effective volume should update without reopening the app.
 
+## Connected Phone Test works but game-event sounds do not play on iPhone
+
+Install TaxiDriver 2.24.0 or newer, then reload Connected Phone and tap once anywhere inside the TaxiDriver page. Safari requires a user interaction before it allows Web Audio to run. Version 2.24.0 uses one unlocked audio context for all seven sound groups and queues eligible events for up to five seconds while that context is suspended or still decoding.
+
+If sound stops after switching applications, return to Safari and tap the page again. Also verify that the iPhone is not in Silent Mode, the browser tab is audible, TaxiDriver Silent Mode is disabled, and the relevant sound-group switch is enabled.
+
 ## Cheat Zone rating does not update or causes a Fatal Lua Error
 
 Install version 2.22.2 or newer. Version 2.22.0 could leave the old visible value after pressing **Set**. The short-lived 2.22.1 callback fix could generate invalid conditional Lua control flow. Version 2.22.2 uses a plain serialized command and republishes authoritative profile/HUD state.

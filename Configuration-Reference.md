@@ -31,7 +31,7 @@ en, de, fr, es, it, pl, uk, ru
 
 | Setting | Default | Range |
 | --- | ---: | ---: |
-| `fontBoost` | 2 | 0–5 |
+| `uiScalePercent` | 100% | 80–180% in 10% steps |
 | `appVolume` | 0.65 | 0–1 |
 | `dynamicZoomIntensity` | 100% | 0–200% |
 | `overspeedWarningKmh` | 10 km/h | 0–30 km/h |

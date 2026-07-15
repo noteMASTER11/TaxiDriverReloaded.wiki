@@ -12,7 +12,7 @@ Connected phone is the exception: it is session-only and is always off when the 
 | --- | --- | --- |
 | Language | English, Russian, German, French, Spanish, Italian, Polish, Ukrainian | Selects all phone UI strings |
 | Remember language | Boolean | Persists a non-default language; English is otherwise used initially |
-| Text size | 0–5 | Selects a phone font-scale class without resizing the UI App |
+| Interface scale | 80–180% in 10% steps | Scales the complete phone interface, including text, controls, icons, maps, spacing, and touch targets in both UI modes |
 | Units | Metric / Imperial | Formats distance, speed, cargo weight, fuel quantity, and related values |
 | Time format | 24-hour / 12-hour | Formats clock and arrival values |
 
@@ -136,7 +136,7 @@ Do not insert user-visible English or Russian strings directly into `app.html` w
 | `message` | `taxidriver_passenger_message.mp3` | Passenger emoji message |
 | `overspeed` | `taxidriver_overspeed.mp3` | Crossing the configurable overspeed warning trigger |
 
-Audio elements are pooled so repeated events can restart promptly. The external client embeds generated sound data so it can cache the complete sound set during its detailed loading phase.
+The in-game UI App pools HTML Audio elements so repeated events can restart promptly. Connected Phone embeds the complete generated sound set and decodes it into one Web Audio context. Independent buffer sources allow rapid game events to overlap without depending on a separately unlocked HTML Audio element for every pool slot.
 
 Effective in-game volume is:
 
@@ -144,7 +144,7 @@ Effective in-game volume is:
 pool base volume × BeamNG Interface Volume × TaxiDriver app volume
 ```
 
-Silent mode prevents both normal and test playback. Per-sound switches are checked before choosing a pooled player and are persisted with the ordinary settings document. Browser autoplay restrictions may require one touch before external-phone audio can start.
+Silent mode prevents both normal and test playback. Per-sound switches are checked before playback and are persisted with the ordinary settings document. Safari and other mobile browsers still require one interaction before audio may start. Connected Phone queues eligible events for up to five seconds, unlocks on pointer/touch/keyboard interaction, and attempts to resume audio when the page returns to the foreground.
 
 ## Cheat rating behavior
 
@@ -152,6 +152,6 @@ Version 2.22.2 validates the selected value, sends it through a plain serialized
 
 ## Legacy settings import and recovery
 
-Older UI versions stored settings in browser `localStorage` under `taxiDriverHUD.settings.v1`. If the Lua settings file is missing, the UI can import this data once and then removes the legacy entry after confirmation from the backend.
+Older UI versions stored settings in browser `localStorage` under `taxiDriverHUD.settings.v1`. If the Lua settings file is missing, the UI can import this data once and then removes the legacy entry after confirmation from the backend. Version 2.24.0 also migrates the former `fontBoost` range to `uiScalePercent`; the old default value `2` becomes 100%.
 
 Invalid JSON, unsupported schema versions, and out-of-range fields fall back to sanitized defaults and are rewritten canonically.

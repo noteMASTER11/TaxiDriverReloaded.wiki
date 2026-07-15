@@ -13,11 +13,11 @@ General settings, portable difficulty, profile, progress, and LAN pairing identi
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.23.0",
+  "modVersion": "2.24.0",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
-  "fontBoost": 2,
+  "uiScalePercent": 100,
   "appVolume": 0.65,
   "unitSystem": "metric",
   "timeFormat": "12h",
@@ -30,7 +30,7 @@ General settings, portable difficulty, profile, progress, and LAN pairing identi
 }
 ```
 
-`fontBoost` is rounded and clamped to 0–5. `appVolume` is clamped to 0–1. Unsupported languages and difficulties return to defaults. Connected phone is deliberately excluded and always starts disabled.
+`uiScalePercent` is rounded to 10% steps and clamped to 80–180%. Version 2.24.0 migrates a legacy `fontBoost` value automatically; the previous default `2` maps to 100%. `appVolume` is clamped to 0–1. Unsupported languages and difficulties return to defaults. Connected phone is deliberately excluded and always starts disabled.
 
 ## `difficulty.json`
 
@@ -41,7 +41,7 @@ This portable file contains the Custom difficulty slider values and the seven in
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.23.0",
+  "modVersion": "2.24.0",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -72,7 +72,7 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.23.0",
+  "modVersion": "2.24.0",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,

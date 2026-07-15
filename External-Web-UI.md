@@ -76,7 +76,13 @@ The browser cannot reuse the native CEF minimap canvas directly, so TaxiDriver e
 - terrain/minimap tile metadata when the map provides it;
 - player position and heading snapshots.
 
-The external canvas caches the complete road set, indexes it spatially, follows the vehicle arrow, rotates with heading, and applies the same speed-sensitive zoom concept as the in-game map. The phone page intentionally has no Minimize control.
+The external canvas caches the complete road set, indexes it spatially, follows the vehicle arrow, and rotates with heading. Its speed-sensitive zoom is tuned separately from the in-game minimap: it starts closer, eases outward gradually, interpolates camera radius smoothly, and caps the high-speed range so local roads remain useful on a small phone canvas. The phone page intentionally has no Minimize control.
+
+## Audio on iPhone and other mobile browsers
+
+Connected Phone 2.24.0 uses one Web Audio context with predecoded embedded sounds. This avoids the iOS failure mode where a manual Test sound works during a tap but later game-event sounds are assigned to other HTML Audio elements that Safari has not unlocked.
+
+After opening or reloading the page, tap anywhere inside TaxiDriver once. Events received immediately before this interaction are retained for up to five seconds. Audio is also resumed when Safari returns to the foreground, and rapid events can overlap instead of cutting each other off.
 
 Map completeness still depends on the road graph and minimap assets supplied by the current level.
 
@@ -116,4 +122,4 @@ TaxiDriver could not start the native External UI server or bind the LAN bridge.
 - The pairing token is visible in the QR URL and browser history.
 - No cloud relay, public server, telemetry upload, or third-party service is used.
 - Connectivity can be affected by BeamNG updates because the feature relies on the game's External UI protocol.
-- Browser audio may require the first user interaction before playback is permitted.
+- Mobile-browser autoplay policy still requires one interaction after opening or reloading the page; tap inside TaxiDriver once to unlock event audio.
