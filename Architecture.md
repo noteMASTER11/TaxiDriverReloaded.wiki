@@ -23,7 +23,13 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 
 | File | Responsibility |
 | --- | --- |
-| `lua/ge/extensions/taxiDriver/taxiDriver.lua` | Runtime controller, state machine, routes, fares, persistence, fuel/cargo integration, HUD payloads |
+| `lua/ge/extensions/taxiDriver/taxiDriver.lua` | Runtime controller, state machine, fares, fuel/cargo integration, and HUD orchestration |
+| `lua/ge/extensions/taxiDriver/persistence.lua` | Settings, difficulty, profile, progress schemas, validation, and JSON I/O |
+| `lua/ge/extensions/taxiDriver/routePlanner.lua` | Road-graph routing, semantic stop discovery, speed limits, and level caches |
+| `lua/ge/extensions/taxiDriver/vehicleControl.lua` | Telemetry, forced-stop/freeze control, and passenger/cargo access triggers |
+| `lua/ge/extensions/taxiDriver/vehicleHistory.lua` | Vehicle identity, previews, per-configuration odometer, and work history |
+| `lua/ge/extensions/taxiDriver/shiftTracker.lua` | Current and previous shift totals and net-income calculation |
+| `lua/ge/extensions/taxiDriver/tripEvents.lua` | Optional cancellations, route changes, tips, and fragile cargo rules |
 | `lua/ge/extensions/taxiDriver/config.lua` | Static runtime, offer, balance, difficulty, fuel, and phase configuration |
 | `lua/ge/extensions/taxiDriver/identity.lua` | Passenger-name pools and driver-avatar whitelist |
 | `lua/ge/extensions/taxiDriver/passengerMood.lua` | Pure mood calculations and event severity functions |
@@ -71,6 +77,7 @@ It additionally uses `gameplay/route/route`, `gameplay/traffic/trafficUtils`, ma
 - telemetry snapshot
 - station, refueling session, and fuel detour
 - minimap/navigation ownership
+- `shiftTracker` current totals and the active order's optional random event
 
 ### Cached map state
 
@@ -122,4 +129,4 @@ Realistic Mode uses reversible function wrapping rather than permanently modifyi
 
 ## LuaJIT local-variable constraint
 
-BeamNG's LuaJIT has a practical limit of 200 local variables in a function/chunk. The main extension is intentionally close to this limit. New independent configuration, pure calculations, or data pools should be placed in focused modules rather than adding top-level locals to `taxiDriver.lua`.
+BeamNG's LuaJIT has a practical limit of 200 local variables in a function/chunk. Version 2.25.0 moved persistence, routing, vehicle control/history, shift accounting, and random events into focused modules. New independent configuration, pure calculations, or data pools should continue to live outside the main orchestrator.

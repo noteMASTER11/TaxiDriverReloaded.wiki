@@ -69,6 +69,8 @@ The extension:
 
 The previous phase and route context are stored in `realisticFuel.detour`. The station becomes the priority target without deleting the active trip, offer pool, or queued request.
 
+If no compatible station exists, the phone opens **Magic Fuel** instead of failing the request. The fallback is visually distinct but deliberately reuses the ordinary vehicle-storage, wallet, refueling-duration, passenger-wait, and route-resume rules.
+
 ## Arrival and station overlay
 
 Station availability requires:
@@ -87,6 +89,8 @@ The phone aggregates all tanks of the same energy type and provides:
 - price per unit;
 - quantity affordable from the TaxiDriver wallet;
 - maximum purchase cost.
+
+The overlay additionally shows the fuel/charge level before and after the proposed purchase, unit price, total cost, projected range, and whether that range covers the current order. Quick presets select `+5 L`, `+10 L`, `50%`, or `Full` where applicable.
 
 The slider cannot exceed either missing tank capacity or wallet affordability.
 
@@ -131,7 +135,6 @@ The already travelled portion is retained when rebuilding trip progress.
 
 The phone reports a localized in-app warning when:
 
-- the map has no compatible station;
 - the vehicle exposes no supported energy storage;
 - route guidance to the station cannot be used in the current phase;
 - the wallet cannot purchase a positive quantity;

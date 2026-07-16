@@ -6,14 +6,14 @@ TaxiDriver stores user data outside the mod archive under:
 %LOCALAPPDATA%\BeamNG\BeamNG.drive\current\settings\TaxiDriver\
 ```
 
-General settings, portable difficulty, profile, progress, and LAN pairing identity are separate so one corrupt document does not reset unrelated data.
+General settings, portable difficulty, profile, progress, per-vehicle history, and LAN pairing identity are separate so one corrupt document does not reset unrelated data.
 
 ## `settings.json`
 
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.24.0",
+  "modVersion": "2.25.0",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
@@ -26,7 +26,8 @@ General settings, portable difficulty, profile, progress, and LAN pairing identi
   "deliveryOrderSharePercent": 50,
   "silentMode": false,
   "showRouteGuidance": true,
-  "realisticMode": false
+  "realisticMode": false,
+  "randomEventsEnabled": false
 }
 ```
 
@@ -41,7 +42,7 @@ This portable file contains the Custom difficulty slider values and the seven in
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.24.0",
+  "modVersion": "2.25.0",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -72,7 +73,7 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.24.0",
+  "modVersion": "2.25.0",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,
@@ -96,9 +97,26 @@ Representative structure:
 }
 ```
 
+`progress.json` also stores `lastShift`, including timestamps, ride count, gross income, fuel cost, penalty loss, net income, rating total, and average rating.
+
 Valid outcomes include passenger completion/exit/abandonment and delivery completion/abandonment.
 
 Reviews and history are not given a fixed retention limit. The UI paginates reviews in groups of six.
+
+## `vehicles.json`
+
+The vehicle journal is keyed by BeamNG model and configuration identity. A record is persisted only after that vehicle completes at least one ride. Each record can contain:
+
+- selector name and preview path;
+- total odometer distance tracked by TaxiDriver;
+- completed, passenger, and cargo ride counts;
+- total and average income;
+- rating total/count and average rating;
+- penalty and cargo-damage losses;
+- consumed fuel/energy and fuel cost;
+- work-route distance and profit per kilometre.
+
+The currently selected vehicle is available to the start screen even before it qualifies for history. Vehicle switching and level reloads refresh the card immediately. Implausible reset/teleport jumps are rejected from odometer accumulation.
 
 ## Validation and recovery
 
@@ -115,7 +133,8 @@ If `progress.json` does not exist, the extension can import balance/rating value
 
 - Settings and portable difficulty: automatically after a UI change debounce.
 - Profile: when the profile identity page is saved.
-- Progress: completed ride, passenger exit, driver abandonment, fuel purchase, mission end, and extension unload.
+- Progress: completed ride, passenger exit, driver abandonment, shift completion, fuel purchase, mission end, and extension unload.
+- Vehicle history: travelled distance debounce, completed ride, mission end, and extension unload.
 
 ## Backup and reset
 

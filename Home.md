@@ -2,7 +2,7 @@
 
 TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam. It runs as the `TaxiDriverHUD` UI App and combines dynamic road-graph orders, passenger behavior, navigation, fares, persistent progression, and optional paid refueling.
 
-> Documentation version: **2.24.0**<br>
+> Documentation version: **2.25.0 — Gameplay Overhaul**<br>
 > Target game version: **BeamNG.drive 0.38.6**
 
 ## Start here
@@ -21,14 +21,14 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 | Area | Implementation |
 | --- | --- |
 | Runtime model | Free Roam GE extension, not a scenario |
-| Dispatcher | 10–12 gradually generated regular, rush, multi-stop, and cargo requests |
+| Dispatcher | 10–12 gradually generated regular, rush, multi-stop, and cargo requests with sorting and income-efficiency estimates |
 | Route points | Semantic map objects plus road-edge fallbacks; no per-map coordinate list |
 | Navigation | Native rectangular minimap, ground route, ETA, speed limit, and dynamic zoom |
-| Passenger model | Random identity, emoji chat, dynamic mood, penalty tolerance, stress, and early exit |
-| Cargo model | 2–250 kg physical cargo mass, collision damage, weight premium, and delivery rating |
+| Passenger model | Random identity, emoji chat, dynamic mood, penalty tolerance, stress, early exit, and optional trip events |
+| Cargo model | 2–250 kg physical cargo mass, collision damage, weight premium, delivery rating, and optional fragile-cargo events |
 | Economy | Distance/time fare, rating bonus, cargo weight premium, capped penalties, persistent wallet |
-| Realistic mode | Paid fuel/energy, station routing, in-phone overlay, timed refueling |
-| Persistence | Separate general settings, shareable difficulty, profile, progress, and LAN identity JSON documents |
+| Realistic mode | Paid fuel/energy, station routing, Magic Fuel fallback, quick-fill presets, projections, and timed refueling |
+| Persistence | Separate general settings, shareable difficulty, profile, progress, per-vehicle history, and LAN identity JSON documents |
 | UI | Responsive AngularJS BeamNG UI App with a consistent type scale, 80–180% full-interface scaling, eight localizations, sticky trip controls, seven sound groups, and a separate minimized dashboard |
 | Connected phone | Experimental responsive Web UI with QR pairing, synchronized live state, phone-specific map zoom, iOS-safe event audio, full road-map export, and an in-mod LAN bridge |
 

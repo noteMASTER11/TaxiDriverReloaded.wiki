@@ -13,6 +13,7 @@ The methods below are public because BeamNG hooks or the phone UI call them. The
 | Method | Parameters | Behavior |
 | --- | --- | --- |
 | `startMode()` | — | Validates vehicle and road graph, installs realistic economy when selected, enables telemetry, starts dispatcher |
+| `openVehicleSelector()` | — | Opens BeamNG's native `menu.vehicles` state from either UI surface |
 | `stopMode()` | — | Stops immediately when no passenger/cargo is onboard; otherwise asks UI for confirmation |
 | `confirmDriverAbandonment()` | — | Applies abandonment penalty and begins forced passenger exit |
 | `acceptOrder(offerId)` | Numeric offer ID | Starts pickup for a dispatcher offer |
@@ -65,6 +66,7 @@ Minimap calls are ignored outside `toPickup`, `toStop`, `toDestination`, and `to
 | `onVehicleSwitched(oldId, newId)` | Active vehicle change |
 | `onVehicleResetted(vehicleId)` | GE vehicle reset hook |
 | `onExtensionLoaded()` | Loads and canonicalizes persistent JSON |
+| `onClientStartMission()` | Refreshes the selected vehicle identity, preview, energy, and odometer |
 | `onClientEndMission()` | Restores borrowed systems and writes progress |
 | `onExtensionUnloaded()` | Restores borrowed systems and writes progress |
 | `onSerialize()` | Legacy BeamNG extension serialization |
@@ -110,6 +112,7 @@ Emitted by `notifyHud()`. It is a full snapshot, not a patch. See [[HUD State Re
 {
   profile: { schemaVersion, modVersion, fullName, birthDate, avatar },
   progress: { /* complete progress.json model */ },
+  vehicles: [ /* persisted completed-work vehicle journal */ ],
   avatarOptions: [ /* 32 whitelisted emoji */ ]
 }
 ```

@@ -1,5 +1,47 @@
 # Changelog
 
+## 2.25.0 — Gameplay Overhaul
+
+### Gameplay
+
+- Added a complete shift lifecycle with rides, gross income, fuel costs, penalty losses, net income, average rating, and a previous-shift summary.
+- Renamed the primary action to **Start Shift** in all eight localizations.
+- Added optional **Random Events** behind a separate persistent toggle: cancellation before pickup, destination changes, additional stops, conditional tips, and fragile cargo.
+
+### Orders and active trips
+
+- Added order sorting by highest fare, nearest pickup, shortest duration, and income per kilometre/mile.
+- Replaced the native HTML order selector with a CEF-safe button menu so sorting works at every interface scale.
+- Added estimated income per minute and per kilometre/mile to order cards.
+- Added projected final payout, fuel sufficiency, next-stop information, and a collapsible violation summary to active trips.
+
+### Vehicles and profile
+
+- Added a persistent per-configuration odometer in `vehicles.json`.
+- Added the current vehicle's BeamNG preview, selector name, odometer, fuel/charge, and range to the start screen.
+- Made the vehicle card open BeamNG's native vehicle selector.
+- Made vehicle identity and mileage refresh immediately after switching vehicles or reloading a level.
+- Expanded the Vehicles journal with mileage, ride and income totals, averages, ratings, passenger/cargo split, losses, fuel use/cost, and profit per distance.
+- Added journal sorting and stopped retaining vehicles with zero completed work.
+
+### Refueling
+
+- Added a distinct **Magic Fuel** fallback for maps without a compatible station.
+- Added quick-fill presets, before/after level, unit price, total cost, projected range, and active-order sufficiency.
+
+### Architecture and fixes
+
+- Split the main GE extension into focused persistence, routing, vehicle-control, vehicle-history, shift-tracking, and trip-event modules.
+- Fixed Fatal Lua errors from unavailable `getRoadLink` and incorrect player-vehicle API usage.
+- Fixed stale selected-vehicle data and start-shift crashes.
+- Added a deterministic packaging script with archive-entry and installed-hash verification.
+
+### Testing
+
+- Expanded responsive visual and interaction coverage to 258 states across both interfaces, all eight locales, scaling, and HiDPI.
+- Added a 20-state UI settings/scenario matrix and Lua combinatorics for four settings combinations across four order types.
+- Added syntax checks for all 16 Lua files and regression coverage for sorting, vehicle selection/history, route lookup, refueling projections, and collapsed violations.
+
 ## 2.24.0 — Interface scaling, Connected Phone map, and iOS audio
 
 ### Added

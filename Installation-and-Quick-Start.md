@@ -20,14 +20,14 @@
 4. Enter a Free Roam session.
 5. Open the UI Apps editor and add **TaxiDriverHUD**.
 6. Position and resize the phone.
-7. Press **Start Driving**.
+7. Press **Start Shift**.
 
 > Do not keep packed and unpacked copies active at the same time. Duplicate GE extensions and UI files can produce inconsistent loading behavior.
 
 ## First shift
 
 1. On the home screen, optionally enable **Realistic Mode**.
-2. Press **Start Driving** to go online.
+2. Press **Start Shift** to go online.
 3. Wait while the dispatcher fills the 10–12 request slots. Generation is intentionally incremental, so complex maps can take longer.
 4. Compare pickup time, distance, duration, fare, passenger mood or cargo weight, rating bonus, and special order type.
 5. Accept a request and follow the highlighted route.

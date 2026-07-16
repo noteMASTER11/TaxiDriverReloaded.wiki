@@ -11,6 +11,17 @@ Going online creates a target pool of 10–12 offers. The plan is shuffled and n
 
 The final counts are clamped to the 10–12 offer target. Offers are inserted one at a time. The initial delay is 1.5 seconds and completed offers are separated by a random 1.2–2.2 seconds. The shuffled plan keeps a normal order first so long-distance delivery searches cannot block the first visible card.
 
+## Dispatcher comparison and sorting
+
+Every card includes estimated fare efficiency per minute and per kilometre/mile. The visible pool can be sorted without regenerating offers by:
+
+- highest fare;
+- nearest pickup;
+- shortest estimated duration;
+- highest income per kilometre/mile.
+
+The selector is implemented as a custom button menu because BeamNG's embedded CEF can misroute native HTML `select` popup clicks when the complete UI App is scaled.
+
 ## Incremental graph work
 
 Offer creation can involve map-object scans, road projection, random paths, and route-distance validation. These operations run inside a coroutine job managed by `offerGenerator.lua`.

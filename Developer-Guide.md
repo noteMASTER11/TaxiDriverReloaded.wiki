@@ -86,6 +86,8 @@ Recommended pre-release checks:
 - Run `git diff --check`.
 - Inspect archive entries for missing files, extra root folders, or backslashes.
 - Verify the installed archive hash matches the release artifact.
+- Run the Realistic Mode × Random Events combinatorics across regular, rush, multi-stop, and delivery work.
+- Exercise all order-sorting buttons because native CEF selectors are intentionally not used in the scaled UI.
 
 ## Runtime smoke test
 
@@ -104,12 +106,14 @@ At minimum test:
 11. paid refueling, interruption, completion, and route restoration;
 12. cargo mass application, collision damage, completion, cancellation, and reset cleanup;
 13. full-phone and minimized-dashboard map geometry;
-14. settings/profile/progress reload after restarting the session.
+14. vehicle switch, level reload, odometer continuity, and native selector opening;
+15. Magic Fuel, quick presets, projections, and active-order sufficiency;
+16. settings/profile/progress/vehicle-history reload after restarting the session.
 
 ## Release publication
 
 1. Commit and push source changes.
 2. Build `dist/taxidriver.zip` from the committed source.
-3. Create a version tag such as `v2.23.0` on the release commit.
+3. Create a version tag such as `v2.25.0` on the release commit.
 4. Upload the asset as `taxidriver.zip` without version text in the filename.
 5. Verify metadata version, asset digest, and download URL.

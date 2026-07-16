@@ -19,7 +19,7 @@ directly under the archive root. An extra folder around `lua`, `ui`, and `mod_in
 
 Also verify that only one TaxiDriver copy is active. Remove either the packed or unpacked duplicate, then reload UI or restart the game.
 
-## Start Driving does nothing
+## Start Shift does nothing
 
 The backend refuses startup when:
 

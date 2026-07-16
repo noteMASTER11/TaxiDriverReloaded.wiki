@@ -91,6 +91,10 @@ Cheat actions are not separated from normal progress history. Back up the settin
 
 Realistic Mode remains a pre-shift option on the start screen. It enables paid TaxiDriver refueling for the next shift and is persisted as a normal preference. See [[Realistic Refueling]].
 
+## Random Events
+
+Random Events are a separate pre-shift toggle and do not require Realistic Mode. When enabled, generated work may include cancellations, route changes, additional stops, conditional tips, or fragile cargo. The preference is persisted in `settings.json` and defaults to off.
+
 ## Persistence files
 
 ```text
@@ -98,6 +102,7 @@ current/settings/TaxiDriver/settings.json
 current/settings/TaxiDriver/difficulty.json
 current/settings/TaxiDriver/profile.json
 current/settings/TaxiDriver/progress.json
+current/settings/TaxiDriver/vehicles.json
 current/settings/TaxiDriver/lan.json
 ```
 

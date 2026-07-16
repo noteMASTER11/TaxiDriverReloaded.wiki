@@ -42,6 +42,31 @@ Arrival requires both:
 
 Boarding and alighting each use a three-second transfer timer. The extension attempts to find a passenger-side vehicle trigger, open the door, and close it at the end. Door animation is best-effort and does not block a ride on unsupported vehicles.
 
+## Shift lifecycle
+
+Pressing **Start Shift** creates a shift record before dispatcher search begins. The record accumulates:
+
+- completed rides;
+- gross ride income;
+- realistic-mode fuel costs;
+- fare lost to penalties;
+- fuel-adjusted net income;
+- average ride rating.
+
+Going offline closes the shift and persists its summary in `progress.json`. The next start screen shows the previous shift's ride count, net income, and average rating.
+
+## Optional Random Events
+
+Random Events are independent from Realistic Mode and are disabled by default. When enabled, a generated order may contain one event:
+
+- the passenger cancels 12–35 seconds after acceptance but before pickup;
+- the passenger changes destination after 22–48% route progress;
+- the passenger requests an additional stop after 18–42% route progress;
+- the passenger offers a 6–16% tip for a sufficiently careful ride or a successful rush ride;
+- a delivery is marked fragile and receives a 1.25–1.65 impact-damage multiplier.
+
+Rush and existing multi-stop rides do not receive route-changing events. Cancellation returns the driver to dispatcher search without loading a passenger.
+
 ## Cargo delivery sequence
 
 ```text
@@ -81,6 +106,10 @@ After route progress exceeds 80%, the app may display another offer for five sec
 - Ignoring it expires the offer completely.
 - A replacement may be generated after a random 5–10 second delay.
 - After drop-off or an involuntary passenger exit, an accepted queued offer becomes the next pickup when still valid.
+
+## Trip information
+
+The active-trip screen shows the projected final payout, whether the current fuel/range estimate is sufficient, and the next stop for multi-stage work. Penalty events are collapsed into one summary row by default and expand when selected.
 
 ## Going offline
 

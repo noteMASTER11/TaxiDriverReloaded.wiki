@@ -16,6 +16,8 @@
 | `completedRides` | Integer | Successfully completed rides |
 | `difficulty` | String | Active preset ID |
 | `realisticMode` | Boolean | Realistic economy is active for this shift |
+| `shift` | Object | Current and previous shift accounting snapshots |
+| `currentVehicle` | Object | Selected vehicle identity, preview, odometer, work totals, and availability |
 | `driverProfile` | Object | `{fullName, avatar}` header summary |
 | `passengerOnboard` | Boolean | Current phase logically contains a passenger |
 | `deliveryOnboard` | Boolean | Current phase logically contains loaded cargo |
@@ -45,7 +47,8 @@ rideDistance, etaMinutes,
 baseFare, ratingAdjustedFare, estimatedFare,
 ratingBonusPercent, ratingBonusAmount,
 isMultiStop, stopCount, stopWaitSeconds,
-isRush, bonusPercent, bonusAmount, timeLimitMinutes
+isRush, bonusPercent, bonusAmount, timeLimitMinutes,
+randomEvent
 ```
 
 ## Active passenger and mood
@@ -86,6 +89,9 @@ isRush, bonusPercent, bonusAmount, timeLimitMinutes
 | `progressLabel` | String | Backend progress label |
 | `speedLimit` | km/h | Closest road-link speed limit, or zero |
 | `currentSpeed` | km/h | Active vehicle speed |
+| `nextStopDistance` | Metres | Remaining distance to the current intermediate stop |
+| `fuelEnoughForTrip` | Boolean | Estimated current range covers the remaining route |
+| `tripEvent` | Object | Safe UI projection of the active optional random event |
 
 ## Pickup, stops, and rush
 
@@ -105,6 +111,7 @@ Every stop marker has `{index, progressPercent, active, completed}`.
 | --- | --- | --- |
 | `estimatedFare` | Currency | Offer value including rating/rush bonus before penalties |
 | `adjustedFare` | Currency | Current payable amount after penalties and lost rush bonus |
+| `tipAmount` | Currency | Earned conditional event tip, included in final/projected payout |
 | `ratingBonusPercent` | Number | Current rating bonus rate × 100 |
 | `ratingBonusAmount` | Currency | Rating bonus amount |
 | `penaltyPercent` | Number | Capped combined penalty × 100 |
@@ -125,7 +132,7 @@ Kinds currently include `speeding`, `collision`, `aggression`, `pickupDelay`, `b
 `vehicleEnergy` is refreshed through Vehicle Bridge at a throttled interval:
 
 ```text
-available, energyType, quantity, unit, estimatedRangeKm
+available, energyType, quantity, maxQuantity, percent, unit, estimatedRangeKm
 ```
 
 The full and minimized ride dashboards use it to show current fuel/charge and approximate range without polling Vehicle Lua every frame.
@@ -150,12 +157,13 @@ The UI uses the preview fields before calling `confirmDriverAbandonment()`.
   available,
   id,
   name,
+  magic,
   balance,
   options: [{
     energyType, unit,
     currentQuantity, maxQuantity, missingQuantity,
     affordableQuantity, currentPercent,
-    pricePerUnit, maxCost
+    pricePerUnit, maxCost, consumptionPer100Km
   }],
   refueling: {
     active, completing, energyType,
