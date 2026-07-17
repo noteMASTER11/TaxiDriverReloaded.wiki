@@ -26,11 +26,14 @@ The release ZIP must contain these paths directly at archive root. Do not wrap t
 
 ## Version locations
 
-Update all three values for a release:
+Update all four values for a release:
 
 1. `modVersion` in `lua/ge/extensions/taxiDriver/taxiDriver.lua`;
 2. `version` in `ui/modules/apps/TaxiDriverHUD/app.json`;
-3. `version` in `mod_info/TaxiDriver/info.json`.
+3. `version` in `mod_info/TaxiDriver/info.json`;
+4. `version` in `package.json`.
+
+Also update `externalUiRevision` and the matching `?v=` values in the external bootstrap and UI imports whenever browser-cached assets change.
 
 The archive filename remains exactly `taxidriver.zip`.
 
@@ -117,3 +120,4 @@ At minimum test:
 3. Create a version tag such as `v2.25.0` on the release commit.
 4. Upload the asset as `taxidriver.zip` without version text in the filename.
 5. Verify metadata version, asset digest, and download URL.
+6. Mark Beta builds as GitHub prereleases and use a SemVer prerelease tag such as `v3.0.0-beta`.

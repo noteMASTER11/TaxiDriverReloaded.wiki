@@ -13,7 +13,7 @@ General settings, portable difficulty, profile, progress, per-vehicle history, a
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.25.0",
+  "modVersion": "3.0.0-beta",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
@@ -42,7 +42,7 @@ This portable file contains the Custom difficulty slider values and the seven in
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.25.0",
+  "modVersion": "3.0.0-beta",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -73,7 +73,7 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "2.25.0",
+  "modVersion": "3.0.0-beta",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,

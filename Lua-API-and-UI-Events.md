@@ -24,7 +24,9 @@ The methods below are public because BeamNG hooks or the phone UI call them. The
 | `saveSettings(table)` | Settings table | Sanitizes, persists, applies difficulty/guidance, and emits HUD state |
 | `setDifficulty(presetId)` | String | Applies and persists a known difficulty preset |
 | `saveDriverProfile(table)` | Profile table | Sanitizes and persists name, birth date, and avatar |
-| `cheatSetRating(value)` | 0–5 | Replaces persistent rating, records history, and immediately emits profile/HUD snapshots |
+| `cheatSetRating(value)` | 0–5 | Re-rates complete driver, review, vehicle, and shift history and emits profile/HUD snapshots |
+| `cheatSetEnergyPercent(value)` | 0–100 | Sets compatible fuel and battery storages through the same bridge as Realistic Mode |
+| `hudClientHeartbeat(epoch, revision)` | Client state version | Requests recovery when the in-game client has missed state |
 | `cheatAddMoney(value)` | 1, 5, 10, or 50 | Adds an allowed wallet increment and records balance history |
 | `cheatAddRandomReview()` | — | Adds a synthetic review to persistent profile history |
 | `cheatResetProgress()` | — | Resets wallet, rating, reviews, and analytics after UI confirmation |
@@ -104,7 +106,11 @@ The GE extension controls both automatic extensions through queued Vehicle Lua c
 
 ### `TaxiDriverHUDState`
 
-Emitted by `notifyHud()`. It is a full snapshot, not a patch. See [[HUD State Reference]].
+Emitted by `notifyHud()` as a full authoritative snapshot with `hudEpoch` and `hudRevision`. See [[HUD State Reference]].
+
+### `TaxiDriverHUDPatch`
+
+Emitted for compact periodic updates while Connected Phone is active. It contains `epoch`, `baseRevision`, `revision`, `values`, and `removed`. A client must not merge a patch whose epoch or base revision differs from its current full state; it requests `requestExternalHudState()` instead.
 
 ### `TaxiDriverProfileData`
 

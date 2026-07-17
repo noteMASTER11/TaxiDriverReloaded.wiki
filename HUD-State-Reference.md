@@ -1,6 +1,6 @@
 # HUD State Reference
 
-`TaxiDriverHUDState` is the complete UI-facing snapshot emitted by the GE extension. The JavaScript controller merges it into `$scope.state` after normalizing list fields.
+`TaxiDriverHUDState` is the complete UI-facing snapshot emitted by the GE extension. Version 3.0.0 Beta also emits `TaxiDriverHUDPatch` while Connected Phone is active. Every full snapshot carries `hudEpoch` and `hudRevision`; every patch carries `epoch`, `baseRevision`, `revision`, changed `values`, and removed field names. The JavaScript controller accepts only a continuous revision chain and requests a full resynchronization after a gap.
 
 ## Session and profile
 

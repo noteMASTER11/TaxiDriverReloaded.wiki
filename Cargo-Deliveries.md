@@ -47,10 +47,10 @@ The weight premium is part of `baseFare`. The driver-rating bonus is applied aft
 When loading completes, the GE extension sends the selected mass to:
 
 ```text
-lua/vehicle/extensions/auto/taxiDriverCargo.lua
+lua/vehicle/extensions/taxiDriverCargo.lua
 ```
 
-The Vehicle Lua extension creates and maintains a cargo mass node coupled to the active vehicle. The additional mass affects acceleration, braking, handling, and energy consumption through normal BeamNG physics.
+The lazy-loaded Vehicle Lua extension creates and maintains a cargo mass node coupled to the active vehicle. The additional mass affects acceleration, braking, handling, and energy consumption through normal BeamNG physics. It unloads after the mass is cleared; Vehicle Config temporarily removes the mass and reapplies it after the replacement vehicle VM settles.
 
 During loading and unloading, TaxiDriver also attempts to open and close a compatible trunk, tailgate, or cargo-door trigger. This is best-effort because trigger names vary by vehicle; the loader and delivery lifecycle never depend on successful animation.
 

@@ -75,17 +75,22 @@ Each of the seven pools also has its own switch: interface clicks, new rides, go
 
 The experimental Connected phone category starts the in-mod LAN bridge, displays a private-network URL and QR code, and reports connection status. It requires free TCP port 8085 and firewall network permission for BeamNG.drive. The toggle is never restored automatically. See [[External Web UI]].
 
+Version 3.0.0 Beta adds persistent performance controls to this category: external map enablement, terrain-layer enablement, and Eco/Balanced/Smooth quality. They affect only the external browser. Sharing itself remains session-only and always starts disabled.
+
 ## Cheat Zone
 
 The red Cheat Zone intentionally modifies persistent progression:
 
 - set rating from 0.00 to 5.00 with a slider and **Set** button;
+- set every compatible fuel tank or battery in the current vehicle from 0% to 100%;
+- preserve an active trip across vehicle reset with **God Mode**;
+- enable or disable verbose structured `[TaxiDriver]` debug logging;
 - add a random review;
 - add $1, $5, $10, or $50 repeatedly;
 - set the fare/economy multiplier from 0.25× to 5.00×;
 - reset all player statistics after confirmation.
 
-Cheat actions are not separated from normal progress history. Back up the settings directory before testing if the profile matters.
+**Set rating** re-rates the complete stored history: driver totals, reviews, rating points, vehicle journal entries, and active/previous shift summaries. The energy slider uses the same BeamNG `energyStorage` bridge as Realistic Mode. God Mode defaults to off; debug logging defaults to on. Cheat actions are not separated from normal progress history, so back up the settings directory before testing if the profile matters.
 
 ## Realistic Mode
 
@@ -106,7 +111,7 @@ current/settings/TaxiDriver/vehicles.json
 current/settings/TaxiDriver/lan.json
 ```
 
-`settings.json` excludes custom difficulty, penalty switches, and the Connected phone enabled flag. `difficulty.json` is the portable difficulty document. `lan.json` preserves only pairing identity/address information; sharing remains disabled on startup.
+`settings.json` excludes custom difficulty, penalty switches, and the Connected phone enabled flag. It includes external-map performance preferences, God Mode, and debug logging. `difficulty.json` is the portable difficulty document. `lan.json` preserves only pairing identity/address information; sharing remains disabled on startup.
 
 ## Localization architecture
 
@@ -153,7 +158,7 @@ Silent mode prevents both normal and test playback. Per-sound switches are check
 
 ## Cheat rating behavior
 
-Version 2.22.2 validates the selected value, sends it through a plain serialized Lua statement, persists it to `progress.json`, and publishes fresh profile and HUD snapshots. This fixes both the stale value in 2.22.0 and the callback-generated Fatal Lua Error from the short-lived 2.22.1 build.
+Version 3.0.0 Beta retains the safe plain Lua command and applies the selected rating to every completed ride represented in progress, reviews, vehicle history, and shift summaries. This keeps the displayed profile approximation mathematically consistent.
 
 ## Legacy settings import and recovery
 

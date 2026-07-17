@@ -57,7 +57,11 @@ Cargo loading/unloading uses the same best-effort approach with trunk, tailgate,
 
 ## Boarding screen does not finish
 
-Boarding is controlled by a three-second simulation timer, not by confirmation that the door physically closed. Ensure the game is not paused and that the active vehicle has not changed. A vehicle reset intentionally terminates the shift.
+Boarding is controlled by a three-second simulation timer, not by confirmation that the door physically closed. Ensure the game is not paused and that the active vehicle has not changed. A vehicle reset normally terminates the shift; the Cheat Zone God Mode toggle can preserve it for testing.
+
+## Vehicle parts take several seconds to apply
+
+Install 3.0.0 Beta or newer. TaxiDriver telemetry and cargo support are now lazy-loaded, and Vehicle Config suspends the UI root plus vehicle-side scans while BeamNG rebuilds the vehicle VM. After leaving Vehicle Config, TaxiDriver waits 1.5 seconds before restoring telemetry, cargo mass, and energy reads. If the delay remains, enable Debug logging and include `[TaxiDriver] area=vehicle` records with the report.
 
 ## Map appears on the wrong screen
 
@@ -128,6 +132,10 @@ If sound stops after switching applications, return to Safari and tap the page a
 
 Install version 2.22.2 or newer. Version 2.22.0 could leave the old visible value after pressing **Set**. The short-lived 2.22.1 callback fix could generate invalid conditional Lua control flow. Version 2.22.2 uses a plain serialized command and republishes authoritative profile/HUD state.
 
+## Tank / battery level sends the wrong percentage
+
+Install 3.0.0 Beta or newer. The **Set** button reads the current HTML range value directly and sends it through the same `core_vehicleBridge` energy-storage path as Realistic Mode. With Debug logging enabled, verify the selected value in `[TaxiDriver] area=operation event=cheatSetEnergyPercent.begin` and the storage count in `energy_percent_applied`.
+
 ## Experimental External Web UI does not open
 
 Connected phone is experimental. It requires:
@@ -157,6 +165,12 @@ After updating, restart BeamNG so it reloads the ZIP, enable Connected Phone aga
 
 Wait for the detailed loader to finish the live-state and map phases. The complete navigation graph is sent in bounded chunks and cached by the browser. Sparse or custom maps may not expose terrain tiles or a complete road graph. Reload the external page after the level has fully loaded and keep the game running.
 
+In 3.0.0 Beta, also verify that **External map** is enabled. If roads appear but terrain does not, enable **Terrain layer** or confirm that the map exposes usable minimap tiles.
+
+## In-game and Connected Phone screens disagree
+
+Install 3.0.0 Beta or newer. HUD packets now carry an epoch and revision; a missed or delayed patch triggers an automatic full-state request. Restart BeamNG after replacing the ZIP so both the external bootstrap and game runtime use the same cache revision. Include `[TaxiDriver]` LAN/runtime records if divergence persists.
+
 ## Settings reset to defaults
 
 TaxiDriver deliberately recreates a file when JSON is invalid or its `schemaVersion` is unsupported. Inspect:
@@ -183,7 +197,7 @@ Potential conflict areas include mods that replace:
 - `freeroam_gasStations.onActivityAcceptGatherData`;
 - native minimap draw/transform functions;
 - ground-marker navigation settings;
-- vehicle input events or automatic Vehicle Lua extensions.
+- vehicle input events or Vehicle Lua extensions.
 
 TaxiDriver restores borrowed functions conditionally, but wrapper order still matters when multiple mods patch the same global function.
 
@@ -201,7 +215,7 @@ Include:
 - map and vehicle;
 - difficulty and Realistic Mode status;
 - steps to reproduce;
-- relevant `taxiDriver` log lines;
+- relevant lines beginning with `[TaxiDriver]`;
 - whether packed and unpacked copies were present;
 - whether Connected phone was active, the LAN URL used (remove its token), and whether TCP port 8085 was free;
 - screenshot or short video when the problem is visual.

@@ -65,6 +65,8 @@ Refreshing the page requests the current authoritative state again instead of cr
 
 Since version 2.23.0, the lightweight external bootstrap explicitly subscribes its WebSocket connection to BeamNG GUI hooks before requesting the first `TaxiDriverHUDState`. This prevents a connection from reaching the **Live trip state** stage while silently discarding the state event.
 
+Version 3.0.0 Beta adds an epoch and revision to the HUD stream. Periodic changes are sent as `TaxiDriverHUDPatch` packets with a required `baseRevision`. A client rejects duplicate, delayed, or discontinuous patches and requests a complete snapshot automatically. The same mechanism prevents order, trip, and settings screens from diverging between the in-game UI App and Connected Phone.
+
 The Connected Phone layout has dedicated responsive rules rather than inheriting the UI App dimensions. It supports phone and tablet portrait layouts, short landscape screens, safe-area insets, wide two-column order lists, and a persistent app bar.
 
 ## External map
@@ -78,11 +80,25 @@ The browser cannot reuse the native CEF minimap canvas directly, so TaxiDriver e
 
 The external canvas caches the complete road set, indexes it spatially, follows the vehicle arrow, and rotates with heading. Its speed-sensitive zoom is tuned separately from the in-game minimap: it starts closer, eases outward gradually, interpolates camera radius smoothly, and caps the high-speed range so local roads remain useful on a small phone canvas. The phone page intentionally has no Minimize control.
 
+### Performance and battery controls
+
+Connected Phone settings expose:
+
+| Control | Effect |
+| --- | --- |
+| External map | Disables route-map data and canvas work while preserving the rest of the app |
+| Terrain layer | Omits terrain metadata and terrain drawing while retaining roads and route guidance |
+| Eco | Up to 6 canvas frames/s, 0.5-second vehicle snapshots, 1× canvas pixel ratio |
+| Balanced | Up to 15 canvas frames/s and 0.25-second vehicle snapshots |
+| Smooth | Up to 30 canvas frames/s and 0.125-second vehicle snapshots |
+
+The browser redraws only after meaningful vehicle, heading, route, speed, or camera changes and becomes idle when the rendered map is stationary. Lua remains authoritative for whether a navigation route is active; hiding the in-game CEF layer must not freeze the independently visible phone map.
+
 ## Audio on iPhone and other mobile browsers
 
-Connected Phone 2.24.0 uses one Web Audio context with predecoded embedded sounds. This avoids the iOS failure mode where a manual Test sound works during a tap but later game-event sounds are assigned to other HTML Audio elements that Safari has not unlocked.
+Connected Phone uses one Web Audio context with predecoded embedded sounds. This avoids the iOS failure mode where a manual Test sound works during a tap but later game-event sounds are assigned to other HTML Audio elements that Safari has not unlocked.
 
-After opening or reloading the page, tap anywhere inside TaxiDriver once. Events received immediately before this interaction are retained for up to five seconds. Audio is also resumed when Safari returns to the foreground, and rapid events can overlap instead of cutting each other off.
+After opening or reloading the page, tap anywhere inside TaxiDriver once. Eligible events received before audio is ready are retained in a bounded queue. Audio is also resumed when Safari returns to the foreground, and rapid events can overlap instead of cutting each other off.
 
 Map completeness still depends on the road graph and minimap assets supplied by the current level.
 
@@ -105,6 +121,7 @@ Check all of the following:
 - Verify there is only one TaxiDriver installation.
 - Clear the phone browser cache for the LAN address.
 - Confirm that `taxidriver.zip` contains `ui/modules/apps/TaxiDriverHUD/external/`.
+- Version 3.0.0 Beta appends a build revision to external assets; after replacing the ZIP, restart BeamNG and load the newly generated QR URL.
 
 ### The loader stops at Live trip state
 

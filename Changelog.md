@@ -1,5 +1,64 @@
 # Changelog
 
+## 3.0.0 Beta — Runtime, Connected Phone, and Diagnostics Overhaul
+
+This prerelease contains every change made after `2.25.1`.
+
+### Connected Phone performance
+
+- Added independent external-map and terrain-layer switches.
+- Added Eco (6 FPS / 0.5 s telemetry / 1× DPR), Balanced (15 FPS / 0.25 s), and Smooth (30 FPS / 0.125 s) quality modes.
+- Replaced continuous canvas repainting with movement-, heading-, route-, speed-, and camera-driven rendering.
+- Added idle-frame suppression and stopped rendering while the map view is not visible.
+- Replaced repeated complete HUD documents with compact field-level patches while a phone is connected.
+- Increased heartbeat tolerance from 3.5 to 8 seconds for mobile-browser timer throttling.
+- Added cache revisions to external HTML, CSS, scripts, and localization requests.
+
+### Synchronization fixes
+
+- Added HUD epochs, revisions, and `baseRevision` validation.
+- Clients now reject missed, delayed, duplicated, and out-of-order patches and request a full snapshot automatically.
+- Fixed the in-game app remaining on an accepted-offer screen after Connected Phone entered the trip.
+- Fixed the phone map drawing one frame and then freezing while the vehicle moved.
+- Made Lua's trip phase authoritative so hiding the game CEF layer cannot freeze the independently visible phone.
+- Added explicit external view/visibility reporting and revision-aware client heartbeats.
+- Prevented older periodic packets from reverting freshly changed settings, toggles, or language.
+
+### Vehicle Config performance
+
+- Removed TaxiDriver telemetry and cargo extensions from BeamNG's automatic Vehicle Lua directory.
+- Telemetry and cargo support now load only while needed and unload when inactive.
+- Added a Vehicle Config guard that suspends the Angular root, minimap, scans, telemetry, cargo, and energy work before BeamNG rebuilds the vehicle VM.
+- Added a 1.5-second settle period and generation checks before deferred vehicle-side work resumes.
+- Prevented stale VM callbacks from overwriting the current vehicle.
+- Treats live part changes on the same BeamNG object as the same vehicle-history entry.
+- Prevented repeated detail scans, JSON writes, odometer jumps, and profile-row recreation during part changes.
+
+### Cheat Zone and logging
+
+- Added a 0–100% tank/battery control using the exact BeamNG energy-storage setter used by Realistic Mode.
+- Fixed the range control transmitting a stale Angular value; **Set** now reads the actual HTML slider value.
+- Updated rating assignment to re-rate all completed rides across profile totals, reviews, rating history, vehicle history, and shift summaries.
+- Added God Mode, disabled by default, to preserve active trips across vehicle reset.
+- Added Debug logging, enabled by default.
+- Added structured `[TaxiDriver]` operation, runtime, LAN, vehicle-lifecycle, warning, and error records.
+- Warnings and errors remain logged when verbose debug records are disabled.
+
+### Architecture, packaging, and tests
+
+- Added focused `hudPublisher.lua`, `vehicleScanGuard.lua`, and `logger.lua` modules.
+- Moved Vehicle Lua files from `extensions/auto` to lazy `extensions` loading.
+- Packaging now requires all new modules, rejects automatic TaxiDriver vehicle extensions, and verifies 40 archive entries.
+- Passed 258 responsive UI states, eight localizations, scaling, compact layouts, and DPR 2 HiDPI rendering.
+- Added 48 Connected Phone performance/God Mode/debug combinations.
+- Added revision-gap, settings-race, hidden-CEF, frame-budget, lazy-extension, and 500-respawn regression coverage.
+- Added a physical range-input test proving that selecting 73% transmits `cheatSetEnergyPercent(73)`.
+- Existing 2.25.1 settings and progression documents remain compatible.
+
+## 2.25.1 — Stability & UI Polish
+
+See the [2.25.1 GitHub release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v2.25.1) for the complete native UI, minimap, mobile-audio, and long-route stability notes.
+
 ## 2.25.0 — Gameplay Overhaul
 
 ### Gameplay
@@ -41,6 +100,8 @@
 - Expanded responsive visual and interaction coverage to 258 states across both interfaces, all eight locales, scaling, and HiDPI.
 - Added a 20-state UI settings/scenario matrix and Lua combinatorics for four settings combinations across four order types.
 - Added syntax checks for all 16 Lua files and regression coverage for sorting, vehicle selection/history, route lookup, refueling projections, and collapsed violations.
+
+See also the [2.25.0 GitHub release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v2.25.0).
 
 ## 2.24.0 — Interface scaling, Connected Phone map, and iOS audio
 

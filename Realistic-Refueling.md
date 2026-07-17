@@ -22,6 +22,8 @@ On first initialization of a vehicle during the shift:
 
 Unsupported storage types are not changed. Vehicle IDs are tracked so repeated HUD updates do not reset the same vehicle again.
 
+Version 3.0.0 Beta exposes this same `energyStorage` request/action path to the Cheat Zone percentage control. Realistic Mode still supplies its fixed 5% combustion / 30% electric values; the cheat supplies one user-selected percentage for both.
+
 ## Supported energy units
 
 BeamNG stores energy in joules. TaxiDriver converts it using:

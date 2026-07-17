@@ -37,6 +37,11 @@ en, de, fr, es, it, pl, uk, ru
 | `overspeedWarningKmh` | 10 km/h | 0–30 km/h |
 | `economyMultiplier` | 1.00× | 0.25–5.00× |
 | `deliveryOrderSharePercent` | 50% | 0–100% |
+| `externalMapEnabled` | true | Boolean |
+| `externalTerrainEnabled` | true | Boolean |
+| `externalMapQuality` | `balanced` | `eco`, `balanced`, or `smooth` |
+| `godMode` | false | Boolean |
+| `debugLogging` | true | Boolean |
 
 ## Offer configuration
 

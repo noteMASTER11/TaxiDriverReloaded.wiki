@@ -23,7 +23,7 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 
 | File | Responsibility |
 | --- | --- |
-| `lua/ge/extensions/taxiDriver/taxiDriver.lua` | Runtime controller, state machine, fares, fuel/cargo integration, and HUD orchestration |
+| `lua/ge/extensions/taxiDriver/taxiDriver.lua` | Runtime orchestrator, state machine, fares, fuel/cargo integration, and public UI API |
 | `lua/ge/extensions/taxiDriver/persistence.lua` | Settings, difficulty, profile, progress schemas, validation, and JSON I/O |
 | `lua/ge/extensions/taxiDriver/routePlanner.lua` | Road-graph routing, semantic stop discovery, speed limits, and level caches |
 | `lua/ge/extensions/taxiDriver/vehicleControl.lua` | Telemetry, forced-stop/freeze control, and passenger/cargo access triggers |
@@ -37,8 +37,11 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/routeDiversity.lua` | Spatial route-pair history and endpoint diversity validation |
 | `lua/ge/extensions/taxiDriver/delivery.lua` | Cargo weight, fare premium, impact damage, and delivery-rating calculations |
 | `lua/ge/extensions/taxiDriver/lanBridge.lua` | External UI lifecycle, stable pairing identity, LAN address selection, raw TCP bridge, complete road export, and external vehicle snapshots |
-| `lua/vehicle/extensions/auto/taxiDriverTelemetry.lua` | Damage/g-force telemetry and forced-stop inputs |
-| `lua/vehicle/extensions/auto/taxiDriverCargo.lua` | Physical cargo mass attached to the active vehicle |
+| `lua/ge/extensions/taxiDriver/hudPublisher.lua` | Full HUD snapshots, compact field patches, epochs, revisions, and resynchronization checks |
+| `lua/ge/extensions/taxiDriver/vehicleScanGuard.lua` | Vehicle Config suspension, VM lifecycle generations, and stable-VM settle timing |
+| `lua/ge/extensions/taxiDriver/logger.lua` | Structured `[TaxiDriver]` operations, runtime, LAN, vehicle, warning, and error records |
+| `lua/vehicle/extensions/taxiDriverTelemetry.lua` | Lazy-loaded damage/g-force telemetry and forced-stop inputs |
+| `lua/vehicle/extensions/taxiDriverCargo.lua` | Lazy-loaded physical cargo mass attached to the active vehicle |
 | `ui/modules/apps/TaxiDriverHUD/app.js` | Angular controller, Lua bridge, UI-only state, sounds, chat, minimap geometry |
 | `ui/modules/apps/TaxiDriverHUD/app.html` | Phone screens and Angular bindings |
 | `ui/modules/apps/TaxiDriverHUD/app.css` | Complete phone styling and animation |
@@ -87,23 +90,26 @@ It additionally uses `gameplay/route/route`, `gameplay/traffic/trafficUtils`, ma
 
 ## Main update loop
 
-`M.onUpdate(dtReal, dtSim)` always services the optional LAN bridge, then advances taxi gameplay while the mode is active.
+`M.onUpdate(dtReal, dtSim)` services vehicle identity, energy, optional LAN state, and taxi gameplay while the mode is active. Vehicle Config temporarily suspends this work before BeamNG rebuilds the current vehicle VM.
 
 - `updateActiveMode(dtSim)` advances gameplay and refuses to advance timers when `dtSim <= 0`.
 - HUD emission is throttled with `dtReal` to approximately every 0.2 seconds.
-- Refueling can request more frequent HUD updates (0.1 seconds) while its progress bar is active.
+- With Connected Phone active, periodic updates use revisioned field-level patches; full snapshots remain available for load and recovery.
+- Refueling progress uses the same configured HUD interval instead of a separate 0.1-second stream.
+- Vehicle lifecycle callbacks start a 1.5-second quiet period before telemetry, cargo, energy, and identity work resume.
 - External HTTP and WebSocket proxy traffic is pumped non-blockingly before heartbeat evaluation, including while gameplay is paused or offline.
 
 The split means pause-safe gameplay with a responsive CEF interface.
 
 ## UI communication
 
-The UI never mutates the Lua state directly. It calls public extension methods using `bngApi.engineLua`. Lua emits complete snapshots through:
+The UI never mutates the Lua state directly. It calls public extension methods using `bngApi.engineLua`. Lua emits authoritative data through:
 
-- `TaxiDriverHUDState`;
+- `TaxiDriverHUDState` for full snapshots;
+- `TaxiDriverHUDPatch` for revisioned field-level changes;
 - `TaxiDriverProfileData`.
 
-The controller normalizes Lua empty tables because they can arrive as JavaScript objects instead of arrays.
+Every HUD stream has an epoch and revision. Clients reject stale or out-of-order patches and request a full snapshot when `baseRevision` does not match. The controller also normalizes Lua empty tables because they can arrive as JavaScript objects instead of arrays.
 
 ## Experimental External Web UI
 
