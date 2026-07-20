@@ -196,7 +196,7 @@ Traffic stopped at a red/yellow signal should be classified as a signal queue. T
 
 ## AI does not start the engine or select Reverse
 
-TaxiDriver temporarily switches the vehicle controller to Arcade gearbox behavior and repeats ignition/starter requests until the combustion powertrain reports ready. It restores the previous gearbox behavior when AI is disabled. Community vehicles with a custom main controller may not expose the standard methods; include `taxiDriverAutopilotRecovery` log records and the exact vehicle/configuration.
+TaxiDriver switches a supported vehicle controller to Arcade once and repeats ignition/starter requests until the combustion powertrain reports ready. Version 3.1.1 RC deliberately leaves Arcade selected after AI is disabled, avoiding repeated mode changes and allowing BeamNG to handle the clutch during reverse recovery. Community vehicles with a custom main controller may not expose the standard methods; include `taxiDriverAutopilotRecovery` log records and the exact vehicle/configuration.
 
 ## A saved shift disappeared or cannot be restored
 

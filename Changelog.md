@@ -1,5 +1,50 @@
 # Changelog
 
+## 3.1.1 RC — Experimental AI Driver Tuning
+
+This release candidate contains every change made after `3.1.0-beta`.
+
+> **Experimental AI notice:** the AI driver remains a little clumsy and is provided mainly for fun. It is an experiment built around BeamNG's native vehicle AI, with an additional TaxiDriver supervisor that tries to make the built-in behavior more sensible in a visible passenger, delivery, and refueling scenario. It is not intended to behave like a production autonomous-driving system on every map, vehicle, junction, or traffic layout.
+
+### Presets and settings
+
+- Added **Modest Novice**, **Cautious Driver**, **Balanced**, **Assertive**, **Mad Racer**, and **Custom** AI profiles.
+- Ready-made profiles apply all driving, rule, maneuver, and recovery parameters together. Manual controls appear only for **Custom**.
+- Split traffic-rule obedience into independent **Obey speed limits** and **Obey traffic signals** switches.
+- Added a nested **Maneuvers and recovery** section for overtaking, lane-change clearance, oncoming-lane recovery, reverse recovery, recovery-attempt count, and exact-approach speed.
+- Existing 3.1.0 Beta settings migrate to **Custom** without losing values; new installations default to **Balanced**.
+- Added the new settings to all nine interface localizations.
+
+### Recovery and collision checks
+
+- Added rear-facing collision-fan planning across multiple steering angles.
+- When no forward angle is available, AI can reverse 3–6 metres through the clearest rear corridor and then recalculate its minimum-offset forward bypass.
+- Rear geometry and nearby vehicles are rescanned during the escape; a newly blocked path aborts and brakes.
+- Added a configurable maximum recovery-attempt count so an unsuccessful AI stops for player intervention instead of repeating aggressive maneuvers indefinitely.
+- Lane-change safety margin now scales required clearance both ahead and behind; exact-approach speed is independently configurable.
+
+### Powertrain and waiting behavior
+
+- Made Arcade gearbox selection idempotent and persistent for the current vehicle session.
+- Removed direct gear-index manipulation so BeamNG Arcade remains responsible for clutch and direction selection.
+- Stopped vehicles now remain in Drive under the service brake rather than cycling Drive/Neutral at traffic lights and slow queues.
+- Added a parking-brake-protected handoff from Neutral/Reverse to forward motion and improved startup holding while ignition and powertrain state settle.
+
+### Refueling
+
+- Removed automatic low-energy fuel detours from AI mode.
+- Low fuel or charge no longer interrupts or redirects a route on its own.
+- Refueling now begins only after the player presses **Refuel**. AI can then be enabled explicitly on the fuel-route screen.
+- Creating a fuel route releases the previous AI route, leaving the handoff decision to the player.
+
+### Testing and compatibility
+
+- Expanded Lua combinatorics for rear-fan planning, blocked reverse paths, Arcade idempotence, Drive holding, preset migration, independent rule combinations, and all recovery-setting bounds.
+- Added functional checks for atomic presets, Custom-only controls, and the nested settings expander.
+- Verified 301 responsive states across both UI surfaces, all nine locales, compact/full layouts, and HiDPI rendering.
+- Kept the deterministic 44-entry archive and bumped the asset revision to `311-rc`.
+- Existing 3.1.0 Beta persistence remains compatible.
+
 ## 3.1.0 Beta — Shift Memory and AI Driver
 
 ### Restorable shifts

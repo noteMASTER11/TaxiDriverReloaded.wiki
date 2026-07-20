@@ -71,11 +71,11 @@ The extension:
 
 The previous phase and route context are stored in `realisticFuel.detour`. The station becomes the priority target without deleting the active trip, offer pool, or queued request.
 
-Version 3.1.0 Beta lets the AI driver request this same priority detour automatically before pickup/loading when supported combustion energy is at or below 5%, or EV charge is at or below 15%. The accepted order is retained. Once a passenger or cargo is onboard, critical energy does not interrupt the active order; refueling is deferred until completion. Fuel targets use exact physical approach so native road-node completion cannot leave the vehicle outside the station trigger.
+Version 3.1.1 RC makes refueling explicit again: low fuel or charge never redirects AI automatically. Press **Refuel** to create the priority detour, then enable AI from the fuel-route map if you want it to drive to the station. The accepted order remains retained, and fuel targets use exact physical approach so native road-node completion cannot leave the vehicle outside the station trigger.
 
 If no compatible station exists, the phone opens **Magic Fuel** instead of failing the request. The fallback is visually distinct but deliberately reuses the ordinary vehicle-storage, wallet, refueling-duration, passenger-wait, and route-resume rules.
 
-When AI initiated the request and no compatible station exists, the vehicle stops and Magic Fuel waits for the player to choose the amount. The AI button remains accessible above the fuel map. See [[AI Driver and Recovery]].
+When no compatible station exists, Magic Fuel waits for the player to choose the amount. The AI button remains accessible above an ordinary fuel-route map. See [[AI Driver and Recovery]].
 
 ## Arrival and station overlay
 

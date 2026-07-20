@@ -42,9 +42,15 @@ en, de, fr, es, it, pl, uk, ru, zh-CN
 | `aiDriver.followingTimeGap` | 2.2 s | 1.2–3.5 s |
 | `aiDriver.brakingDeceleration` | 2.8 m/s² | 1.5–4.5 m/s² |
 | `aiDriver.stuckDelaySeconds` | 15 s | 8–30 s |
-| `aiDriver.obeyTrafficRules` | true | Boolean |
+| `aiDriver.preset` | `balanced` | `novice`, `cautious`, `balanced`, `assertive`, `racer`, `custom` |
+| `aiDriver.obeySpeedLimits` | true | Boolean |
+| `aiDriver.obeyTrafficSignals` | true | Boolean |
 | `aiDriver.allowOvertaking` | true | Boolean |
+| `aiDriver.laneChangeClearancePercent` | 100% | 50–175% |
 | `aiDriver.allowOncomingRecovery` | true | Boolean |
+| `aiDriver.allowReverseRecovery` | true | Boolean |
+| `aiDriver.recoveryMaxAttempts` | 3 | 1–5 |
+| `aiDriver.finalApproachSpeedKmh` | 12 km/h | 5–20 km/h |
 | `externalMapEnabled` | true | Boolean |
 | `externalTerrainEnabled` | true | Boolean |
 | `externalMapQuality` | `balanced` | `eco`, `balanced`, or `smooth` |
@@ -78,6 +84,9 @@ The user-facing values above are combined with internal safety constants from `c
 | `laneChangeLeadDistance` | 35 m | Slow-lead overtaking consideration distance |
 | `laneChangeCooldown` | 20 s | Minimum interval between lane changes |
 | `laneChangeFreeAhead` / `Behind` | 55 / 22 m | Adjacent-lane clearance |
+| `reverseEscapeMinDistance` / `MaxDistance` | 3 / 6 m | Rear-fan escape target range |
+| `reverseEscapeSpeed` | 2.2 m/s | Controlled reverse target speed |
+| `reverseEscapeTimeout` | 10 s | Reverse-controller timeout |
 
 See [[AI Driver and Recovery]] for how these values interact with BeamNG AI and Vehicle Lua safety rays.
 

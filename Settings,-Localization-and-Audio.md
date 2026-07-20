@@ -57,15 +57,23 @@ Custom difficulty values and penalty switches are stored separately in `difficul
 
 ## AI driver
 
+The section starts with complete profiles: **Modest Novice**, **Cautious Driver**, **Balanced**, **Assertive**, **Mad Racer**, and **Custom**. Ready-made profiles apply a coherent set of values and hide the detailed controls. Selecting **Custom** reveals the individual parameters and the nested **Maneuvers and recovery** expander.
+
 | Setting | Values/default | Effect |
 | --- | --- | --- |
+| Preset | Balanced | Complete driving style; Custom exposes manual controls |
 | Aggression | 10–80%, 30% | BeamNG AI aggression and recovery behavior |
 | Following gap | 1.2–3.5 s, 2.2 s | Desired lead-vehicle time gap |
 | Braking | 1.5–4.5 m/s², 2.8 | Comfortable signal/following/safety deceleration |
 | Stuck delay | 8–30 s, 15 s | No-progress duration before obstruction recovery |
-| Obey traffic rules | On | Legal speed mode plus red/yellow signal supervision |
+| Obey speed limits | On | Legal route speed, independent from signal handling |
+| Obey traffic signals | On | Red/yellow signal supervision, independent from legal speed |
 | Allow overtaking | On | Same-direction adjacent-lane overtaking when road metadata and clearance permit it |
+| Lane-change clearance | 50–175%, 100% | Required free space ahead and behind |
 | Allow oncoming recovery | On | Locally validated opposite-side bypass around a stationary obstruction |
+| Reverse recovery | On | Rear-fan escape when forward angles are blocked |
+| Recovery attempts | 1–5, 3 | Automatic recovery ceiling before waiting for the player |
+| Exact-approach speed | 5–20 km/h, 12 | Final physical trigger approach speed |
 
 These preferences affect only TaxiDriver's optional AI control. They do not alter normal player driving or global traffic AI. See [[AI Driver and Recovery]].
 

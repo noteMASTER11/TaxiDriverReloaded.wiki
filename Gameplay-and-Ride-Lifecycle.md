@@ -66,7 +66,7 @@ Version 3.1.0 Beta also maintains `shiftshistory.json`. Once a shift completes i
 
 The optional AI driver follows the same phase state machine; it does not create a parallel trip. It may control `toPickup`, `toStop`, `toDestination`, and `toFuelStation`, then pauses while TaxiDriver performs boarding, waiting, loading, refueling, unloading or completion.
 
-If AI is enabled and energy is critical before pickup/loading, TaxiDriver inserts `toFuelStation` as a priority detour while keeping the accepted order intact. Critical energy never interrupts a passenger or cargo already onboard. See [[AI Driver and Recovery]] for the supervisor, signal, exact-approach and collision-safety design.
+AI does not insert fuel stops automatically. The player may press **Refuel** to insert `toFuelStation` while keeping the accepted order intact, then explicitly enable AI on that route. See [[AI Driver and Recovery]] for the supervisor, signal, exact-approach and collision-safety design.
 
 ## Optional Random Events
 

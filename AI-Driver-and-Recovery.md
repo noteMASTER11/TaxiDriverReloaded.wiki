@@ -1,18 +1,20 @@
 # AI Driver and Recovery
 
-Version 3.1.0 Beta adds an optional supervisor around BeamNG's built-in vehicle AI. TaxiDriver does not replace the native road follower and does not require BeamNGpy. Game Engine Lua decides which trip target is authoritative, BeamNG AI follows the road-graph path, and a lazy Vehicle Lua controller handles only the final approach, local obstruction bypass and collision-safety inputs.
+Version 3.1.1 RC expands the optional supervisor around BeamNG's built-in vehicle AI. TaxiDriver does not replace the native road follower and does not require BeamNGpy. Game Engine Lua decides which trip target is authoritative, BeamNG AI follows the road-graph path, and a lazy Vehicle Lua controller handles final approach, local obstruction bypass, reverse escape, gearbox coordination, and collision-safety inputs.
 
-The button is available over the active trip map and fuel-route map in both the in-game UI App and Connected Phone. Taking control disables TaxiDriver's AI layer and restores the vehicle's previous gearbox behavior.
+The button is available over the active trip map and fuel-route map in both the in-game UI App and Connected Phone. Taking control disables TaxiDriver's AI route layer and releases its filtered inputs.
+
+> **Experimental behavior:** this feature is deliberately made more for entertainment than dependable autonomy. BeamNG's built-in vehicle AI can still hesitate, choose an awkward lane, misread community-map metadata, or make a poor recovery decision. TaxiDriver is an attempt to make that native AI more sensible in a clear passenger/cargo route scenario, not a promise of production-grade autonomous driving.
 
 ## Component boundaries
 
 | Component | Runs in | Responsibility |
 | --- | --- | --- |
-| `taxiDriver.lua` | Game Engine Lua | Selects the current trip/fuel target, records AI use, inserts critical-energy detours, forwards lifecycle callbacks |
+| `taxiDriver.lua` | Game Engine Lua | Selects the current trip/fuel target, records AI use, handles explicit Refuel routes, forwards lifecycle callbacks |
 | `autopilot.lua` | Game Engine Lua | Supervises native AI, following distance, signals, lane changes, early route completion and recovery state |
 | `autopilotPerception.lua` | Game Engine Lua | Measures road/vehicle/obstacle geometry and produces a safe minimum-offset bypass path |
 | BeamNG `ai` module | Vehicle Lua | Normal road-graph path following and legal/off speed modes |
-| `taxiDriverAutopilotRecovery.lua` | Vehicle Lua | Exact target approach, bypass steering, powertrain/gearbox override, indicators and trajectory-ray braking |
+| `taxiDriverAutopilotRecovery.lua` | Vehicle Lua | Exact target approach, bypass/reverse steering, powertrain/gearbox coordination, indicators and trajectory-ray braking |
 
 ```mermaid
 flowchart LR
@@ -25,6 +27,8 @@ flowchart LR
   Decision -->|no| Recovery[Vehicle Lua exact approach]
   Supervisor -->|stationary blockage| Perception[autopilotPerception.lua]
   Perception -->|safe seven-point corridor| Recovery
+  Perception -->|no forward corridor| RearFan[Rear collision fan]
+  RearFan -->|clear 3–6 m escape| Recovery
   Recovery -->|complete / failed| Supervisor
   Recovery --> Rays[Curved trajectory rays]
   Rays -->|progressive or emergency brake| Vehicle[Vehicle inputs]
@@ -45,9 +49,10 @@ stateDiagram-v2
   Driving --> WaitingTraffic: Stationary obstruction has no safe corridor yet
   WaitingTraffic --> Driving: Lead moves or lane clears
   WaitingTraffic --> Recovering: Safe bypass becomes available
-  Driving --> Recovering: Stuck timeout + safe bypass
+  Driving --> Recovering: Stuck timeout + safe bypass/reverse escape
+  Recovering --> Recovering: Reverse clear, replan forward bypass
   Recovering --> Planning: Bypass completed; rebuild route
-  Recovering --> WaitingTraffic: Corridor becomes unsafe
+  Recovering --> WaitingTraffic: Corridor blocked / attempts exhausted
   Stopping --> Paused: Boarding, stop wait, loading or unloading
   Paused --> Planning: Next driving leg
   Planning --> Off: Player takes control / invalid phase
@@ -67,7 +72,7 @@ Statuses are UI-facing (`planning`, `driving`, `waitingSignal`, `waitingTraffic`
 
 ## Traffic lights and intersections
 
-When traffic-rule obedience is enabled, the supervisor reads `core_trafficSignals.getMapNodeSignals()` for the current route edge.
+When **Obey traffic signals** is enabled, the supervisor reads `core_trafficSignals.getMapNodeSignals()` for the current route edge. This is independent from legal-speed mode.
 
 - Red always requests a stop while the stop line remains ahead.
 - Yellow compares the available stopping distance with configured braking ability; an unsafe late stop commits to clearing the intersection.
@@ -114,7 +119,13 @@ sequenceDiagram
   P->>P: project traffic through corridor
   alt no safe corridor
     P-->>S: reason: tooClose / trafficConflict / roadBoundary
-    S->>S: WaitingTraffic and retry
+    S->>V: evaluate rear collision fan
+    alt rear corridor available
+      V->>V: reverse 3–6 m and rescan
+      V-->>S: replan forward bypass
+    else rear corridor blocked
+      V-->>S: wait / stop after attempt limit
+    end
   else safe minimum-offset corridor
     P-->>S: seven points + indicator + distance
     S->>V: start(points, speed, timeout, safety config)
@@ -125,6 +136,25 @@ sequenceDiagram
 ```
 
 The supervisor does not disable BeamNG collision avoidance during normal driving. Recovery is attempted only after progress has stopped for the configured delay and the geometry check finds an explicit safe corridor.
+
+## Reverse escape
+
+When every usable forward angle is blocked, Vehicle Lua samples a rear-facing fan across several steering values. Each candidate follows the predicted curved trajectory and checks static ray casts plus nearby vehicle boxes. The widest safe corridor wins; the target distance is clamped to 3–6 metres.
+
+During the maneuver, rear clearance is rescanned approximately every 0.08 seconds. A new obstacle aborts the reverse drive, and the controller brakes to a stop before notifying the GE supervisor. A successful escape does not count as route progress by itself: the supervisor immediately asks the forward perception planner for a fresh local bypass. A configurable attempt ceiling prevents an endless reverse/bypass loop.
+
+```mermaid
+flowchart TD
+  Blocked[Forward recovery blocked] --> Fan[Cast rear steering fan]
+  Fan --> Clear{Safe rear corridor?}
+  Clear -->|no| Wait[Wait for traffic or player]
+  Clear -->|yes| Reverse[Reverse 3–6 m]
+  Reverse --> Rescan{Rear path still clear?}
+  Rescan -->|no| Brake[Abort and brake]
+  Rescan -->|yes| Done{Target distance reached?}
+  Done -->|no| Reverse
+  Done -->|yes| Forward[Replan minimum-offset forward bypass]
+```
 
 ## Trajectory-ray collision safety
 
@@ -140,43 +170,47 @@ The stopping model uses current speed, closing speed, following-gap preference a
 While TaxiDriver AI is active:
 
 - combustion engines receive repeatable ignition/starter requests until rotation confirms that the powertrain is ready;
-- the main controller temporarily uses Arcade gearbox behavior, allowing reliable forward/reverse selection across vehicle configurations;
+- the main controller switches to Arcade gearbox behavior once, allowing BeamNG to handle the clutch and forward/reverse selection across vehicle configurations;
 - short stationary waits remain in Drive with the service brake held;
-- after ten seconds of an intentional hold, the controller requests the parked gear state where supported;
 - Neutral is not used as the waiting state;
-- disabling AI restores the previous Arcade/Realistic gearbox behavior and releases all TaxiDriver input filters.
+- if the controller is found in Neutral or Reverse while a forward departure is needed, a short forward-pedal/parking-brake handoff requests Drive without direct gear-index calls;
+- disabling AI releases all TaxiDriver input filters; Arcade remains selected to avoid repeated behavior switching and manual-clutch damage during the same vehicle session.
 
-## Critical-energy fuel detours
+## Explicit refueling routes
 
-Critical energy is `<= 5%` for supported combustion storage and `<= 15%` for electric storage.
+AI never creates a fuel detour solely because fuel or charge is low. The player starts the route with **Refuel** and then chooses whether to enable AI on the refueling map.
 
 ```mermaid
 flowchart TD
-  Check{AI enabled and<br/>energy critical?}
-  Check -->|no| Order[Continue order route]
-  Check -->|yes| Occupied{Passenger/cargo<br/>already aboard?}
-  Occupied -->|yes| Order
-  Occupied -->|no| Station{Compatible station?}
-  Station -->|yes| Detour[Insert priority fuel detour]
-  Station -->|no| Magic[Stop and open Magic Fuel]
-  Detour --> Refuel[Drive into exact station trigger]
-  Refuel --> Order
-  Magic --> Order
+  Player[Player presses Refuel] --> Station{Compatible station?}
+  Station -->|yes| Route[Create priority fuel route]
+  Station -->|no| Magic[Open Magic Fuel]
+  Route --> Choice{Player enables AI?}
+  Choice -->|yes| Drive[AI drives to exact station trigger]
+  Choice -->|no| Manual[Player drives manually]
+  Drive --> Refuel[Player selects amount]
+  Manual --> Refuel
 ```
 
-The accepted order remains intact. TaxiDriver never abandons or replaces it merely because a fuel detour is needed.
+The accepted order remains intact. Creating the refueling route releases any AI route that was already active so the player explicitly decides whether to enable it again.
 
 ## Settings and safe defaults
 
 | Setting | Range/default | Effect |
 | --- | --- | --- |
+| Preset | Balanced | Modest Novice, Cautious Driver, Balanced, Assertive, Mad Racer, or Custom |
 | Aggression | 10–80%, default 30% | Native AI aggression and recovery target speed profile |
 | Following gap | 1.2–3.5 s, default 2.2 s | Lead speed cap and comfortable braking horizon |
 | Braking | 1.5–4.5 m/s², default 2.8 | Signal decisions and safety braking distance |
 | Stuck delay | 8–30 s, default 15 | Time without progress before recovery analysis |
-| Obey traffic rules | On | Legal route speed and traffic-signal handling |
+| Obey speed limits | On | BeamNG legal route-speed mode; independent from signals |
+| Obey traffic signals | On | Red/yellow signal and queue supervision; independent from speed limits |
 | Allow overtaking | On | Same-direction adjacent-lane changes only |
+| Lane-change clearance | 50–175%, default 100% | Scales required free distance ahead and behind |
 | Allow oncoming recovery | On | Permits a locally validated bypass across the opposite side when necessary |
+| Allow reverse recovery | On | Permits a rear-fan 3–6 m escape when forward recovery is blocked |
+| Recovery attempts | 1–5, default 3 | Stops further automatic recovery after the limit |
+| Exact-approach speed | 5–20 km/h, default 12 | Vehicle Lua speed for the physical trigger handoff |
 
 AI remains an assistance feature built on BeamNG traffic and road metadata. Community maps or vehicles with incomplete graph, lane, controller or dimension data can still produce imperfect behavior; the player can take control at any time.
 

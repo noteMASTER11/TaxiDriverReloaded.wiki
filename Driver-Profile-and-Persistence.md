@@ -13,7 +13,7 @@ General settings, portable difficulty, profile, progress, per-vehicle history, r
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.1.0-beta",
+  "modVersion": "3.1.1-rc",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
@@ -30,9 +30,15 @@ General settings, portable difficulty, profile, progress, per-vehicle history, r
   "randomEventsEnabled": false,
   "unlimitedRouteDistance": false,
   "aiDriver": {
-    "obeyTrafficRules": true,
+    "preset": "balanced",
+    "obeySpeedLimits": true,
+    "obeyTrafficSignals": true,
     "allowOvertaking": true,
+    "laneChangeClearancePercent": 100,
     "allowOncomingRecovery": true,
+    "allowReverseRecovery": true,
+    "recoveryMaxAttempts": 3,
+    "finalApproachSpeedKmh": 12,
     "aggressionPercent": 30,
     "followingTimeGap": 2.2,
     "brakingDeceleration": 2.8,
@@ -41,7 +47,7 @@ General settings, portable difficulty, profile, progress, per-vehicle history, r
 }
 ```
 
-`uiScalePercent` is rounded to 10% steps and clamped to 80–180%. Version 2.24.0 migrates a legacy `fontBoost` value automatically; the previous default `2` maps to 100%. `appVolume` is clamped to 0–1. Unsupported languages and difficulties return to defaults. Connected phone is deliberately excluded and always starts disabled.
+`uiScalePercent` is rounded to 10% steps and clamped to 80–180%. Version 2.24.0 migrates a legacy `fontBoost` value automatically; the previous default `2` maps to 100%. Version 3.1.1 RC migrates the former `obeyTrafficRules` AI object to a `custom` preset and copies the value into both independent rule switches. `appVolume` is clamped to 0–1. Unsupported languages and difficulties return to defaults. Connected phone is deliberately excluded and always starts disabled.
 
 ## `difficulty.json`
 
@@ -52,7 +58,7 @@ This portable file contains the Custom difficulty slider values and the seven in
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.1.0-beta",
+  "modVersion": "3.1.1-rc",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -83,7 +89,7 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.1.0-beta",
+  "modVersion": "3.1.1-rc",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,
