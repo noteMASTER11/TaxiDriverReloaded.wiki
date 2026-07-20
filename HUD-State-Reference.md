@@ -1,6 +1,6 @@
 # HUD State Reference
 
-`TaxiDriverHUDState` is the complete UI-facing snapshot emitted by the GE extension. Version 3.0.0 Beta also emits `TaxiDriverHUDPatch` while Connected Phone is active. Every full snapshot carries `hudEpoch` and `hudRevision`; every patch carries `epoch`, `baseRevision`, `revision`, changed `values`, and removed field names. The JavaScript controller accepts only a continuous revision chain and requests a full resynchronization after a gap.
+`TaxiDriverHUDState` is the complete UI-facing snapshot emitted by the GE extension. Version 3.0.0 Beta and newer also emits `TaxiDriverHUDPatch` while Connected Phone is active. Every full snapshot carries `hudEpoch` and `hudRevision`; every patch carries `epoch`, `baseRevision`, `revision`, changed `values`, and removed field names. The JavaScript controller accepts only a continuous revision chain and requests a full resynchronization after a gap.
 
 ## Session and profile
 
@@ -17,7 +17,9 @@
 | `difficulty` | String | Active preset ID |
 | `realisticMode` | Boolean | Realistic economy is active for this shift |
 | `shift` | Object | Current and previous shift accounting snapshots |
+| `shiftHistory` | Object | Restorable shift cards plus current restore status/ID |
 | `currentVehicle` | Object | Selected vehicle identity, preview, odometer, work totals, and availability |
+| `autopilot` | Object | Availability, enabled/suspended state, supervisor status, reason, stuck time and recovery attempt |
 | `driverProfile` | Object | `{fullName, avatar}` header summary |
 | `passengerOnboard` | Boolean | Current phase logically contains a passenger |
 | `deliveryOnboard` | Boolean | Current phase logically contains loaded cargo |
@@ -26,6 +28,30 @@
 | `lan` | Object | Experimental external-phone listener, connection count, address, port, URL, and bridge diagnostics |
 
 `lan.enabled` reflects the current session only. The bridge additionally reports `bridgeReady` and `bridgeError`; `url` contains the stable token and should not be published in bug reports.
+
+### Shift history projection
+
+`shiftHistory.items` contains only sanitized, installed and non-zero-ride entries:
+
+```text
+id, startedAt, lastSavedAt, vehicleName, vehiclePreview,
+modelKey, configKey, rides, aiRides, grossIncome, fuelCost,
+penaltyLoss, netIncome, averageRating, energyType, energyPercent
+```
+
+`shiftHistory.restoring` and `restoringId` prevent concurrent restore actions while BeamNG replaces and settles the vehicle.
+
+### AI driver projection
+
+```js
+{
+  available, enabled, suspended,
+  status, reason,
+  stuckSeconds, recoveryAttempt
+}
+```
+
+Known statuses are `off`, `planning`, `driving`, `waitingSignal`, `waitingTraffic`, `recovering`, `approaching`, `stopping`, `paused`, and `unavailable`. See [[AI Driver and Recovery]].
 
 ## Dispatcher and queued offer
 

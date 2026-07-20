@@ -2,19 +2,40 @@
 
 ## Runtime layers
 
-```text
-TaxiDriverHUD (AngularJS / CEF)
-        ⇅ bngApi.engineLua + guihooks
-taxiDriver_taxiDriver (Game Engine Lua extension)
-        ⇅ core_vehicleBridge / queueLuaCommand
-taxiDriverTelemetry + taxiDriverCargo (Vehicle Lua extensions)
-        ⇅ BeamNG road, route, minimap, trigger, site, and station systems
-BeamNG.drive Free Roam
+```mermaid
+flowchart TB
+  subgraph Views[UI views]
+    HUD[In-game TaxiDriverHUD<br/>AngularJS / CEF]
+    Phone[Connected Phone browser<br/>same Angular app + Canvas map]
+  end
 
-External phone browser (experimental)
-        ⇅ HTTP + WebSocket bng-ext-app-v1
-lanBridge (private IPv4:8085 → native External UI on loopback)
-        ⇅ guihooks + the same taxiDriver_taxiDriver state
+  subgraph GE[Game Engine Lua — authoritative]
+    Orchestrator[taxiDriver.lua<br/>phase and public API]
+    Publisher[hudPublisher.lua<br/>epochs, snapshots, patches]
+    Domains[Routing, persistence, shifts,<br/>economy, profile, events]
+    Supervisor[autopilot.lua<br/>AI supervisor]
+    Bridge[lanBridge.lua<br/>LAN TCP proxy]
+  end
+
+  subgraph VL[Lazy Vehicle Lua]
+    Telemetry[taxiDriverTelemetry]
+    Cargo[taxiDriverCargo]
+    Recovery[taxiDriverAutopilotRecovery<br/>exact approach + safety rays]
+  end
+
+  BeamNG[BeamNG Free Roam systems<br/>road graph, traffic, triggers,<br/>stations, minimap, vehicles]
+
+  HUD <-->|engineLua / guihooks| Orchestrator
+  Phone <-->|HTTP + WebSocket| Bridge
+  Bridge <--> Publisher
+  Publisher <--> Orchestrator
+  Orchestrator <--> Domains
+  Orchestrator <--> Supervisor
+  Orchestrator <-->|Vehicle Bridge| Telemetry
+  Orchestrator <-->|lazy commands| Cargo
+  Supervisor <-->|path and completion callbacks| Recovery
+  GE <--> BeamNG
+  VL <--> BeamNG
 ```
 
 The GE extension is authoritative for gameplay state, routes, money, rating, penalties, persistence, realistic fuel, delivery state, and external-phone connectivity. The in-game and external UIs are views over the same Lua state. UI-only state includes open pages, local countdown animation, chat scheduling, audio players, and compact/full layout selection. Vehicle Lua supplies damage and g-force telemetry, can enforce an emergency stop, and applies physical cargo mass.
@@ -29,7 +50,10 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/vehicleControl.lua` | Telemetry, forced-stop/freeze control, and passenger/cargo access triggers |
 | `lua/ge/extensions/taxiDriver/vehicleHistory.lua` | Vehicle identity, previews, per-configuration odometer, and work history |
 | `lua/ge/extensions/taxiDriver/shiftTracker.lua` | Current and previous shift totals and net-income calculation |
+| `lua/ge/extensions/taxiDriver/shiftHistory.lua` | Sanitized 60-second shift snapshots, installed-vehicle validation, and vehicle/energy restoration |
 | `lua/ge/extensions/taxiDriver/tripEvents.lua` | Optional cancellations, route changes, tips, and fragile cargo rules |
+| `lua/ge/extensions/taxiDriver/autopilot.lua` | Native-AI route supervision, following, signals, overtaking, exact approach, and recovery state |
+| `lua/ge/extensions/taxiDriver/autopilotPerception.lua` | Road/obstacle geometry and collision-checked local bypass planning |
 | `lua/ge/extensions/taxiDriver/config.lua` | Static runtime, offer, balance, difficulty, fuel, and phase configuration |
 | `lua/ge/extensions/taxiDriver/identity.lua` | Passenger-name pools and driver-avatar whitelist |
 | `lua/ge/extensions/taxiDriver/passengerMood.lua` | Pure mood calculations and event severity functions |
@@ -42,10 +66,11 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/logger.lua` | Structured `[TaxiDriver]` operations, runtime, LAN, vehicle, warning, and error records |
 | `lua/vehicle/extensions/taxiDriverTelemetry.lua` | Lazy-loaded damage/g-force telemetry and forced-stop inputs |
 | `lua/vehicle/extensions/taxiDriverCargo.lua` | Lazy-loaded physical cargo mass attached to the active vehicle |
+| `lua/vehicle/extensions/taxiDriverAutopilotRecovery.lua` | Lazy exact-approach/bypass controller, powertrain/gearbox override, indicators, and trajectory-ray braking |
 | `ui/modules/apps/TaxiDriverHUD/app.js` | Angular controller, Lua bridge, UI-only state, sounds, chat, minimap geometry |
 | `ui/modules/apps/TaxiDriverHUD/app.html` | Phone screens and Angular bindings |
 | `ui/modules/apps/TaxiDriverHUD/app.css` | Complete phone styling and animation |
-| `ui/modules/apps/TaxiDriverHUD/locales.json` | Eight complete localization dictionaries |
+| `ui/modules/apps/TaxiDriverHUD/locales.json` | Nine complete localization dictionaries |
 | `ui/modules/apps/TaxiDriverHUD/app.json` | BeamNG UI App registration and default dimensions |
 | `ui/modules/apps/TaxiDriverHUD/external/` | Lightweight browser entry point, detailed loader, synchronized phone runtime, sounds, and canvas map renderer |
 | `mod_info/TaxiDriver/info.json` | Mod Manager metadata |
@@ -80,7 +105,31 @@ It additionally uses `gameplay/route/route`, `gameplay/traffic/trafficUtils`, ma
 - telemetry snapshot
 - station, refueling session, and fuel detour
 - minimap/navigation ownership
-- `shiftTracker` current totals and the active order's optional random event
+- `shiftTracker` current totals, `shiftHistory` active snapshot identity, AI-use flag, and the active order's optional random event
+
+### State publication and recovery
+
+```mermaid
+sequenceDiagram
+  participant GE as taxiDriver.lua
+  participant Pub as hudPublisher.lua
+  participant UI as In-game UI
+  participant LAN as lanBridge.lua
+  participant Phone as Connected Phone
+
+  GE->>Pub: authoritative state changed
+  Pub->>UI: TaxiDriverHUDState or Patch
+  Pub->>LAN: revisioned snapshot/patch
+  LAN->>Phone: GUI hook over WebSocket
+  Phone->>Phone: validate epoch + baseRevision
+  alt continuous revision
+    Phone->>Phone: merge changed fields
+  else missing or stale revision
+    Phone->>GE: request full state on heartbeat
+    GE->>Pub: force snapshot
+    Pub->>Phone: new authoritative state
+  end
+```
 
 ### Cached map state
 

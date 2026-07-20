@@ -77,6 +77,8 @@ Semantic parking and related anchors may allow private links with a lower minimu
 | Multi-stop segment | normally 3,000 m | 7,000 m |
 | Cargo delivery | 2,000 m | 25,000 m |
 
+Version 3.1.0 Beta adds **Unlimited route length**. When enabled, `routePlanner.isDistanceAllowed()` receives no maximum for passenger or cargo candidates, while the 1 km/2 km minimums, drivability, endpoint, diversity and route-validity checks stay active. Very long graph searches can take longer to yield a visible offer; generation remains incremental rather than blocking a simulation frame.
+
 After repeated multi-stop failures, the minimum segment length can relax in 500 m steps, but never below 1,500 m.
 
 All distances are route distances calculated by BeamNG's `Route` planner, not straight-line distances.

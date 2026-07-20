@@ -5,7 +5,7 @@ Static configuration lives in `lua/ge/extensions/taxiDriver/config.lua`. Values 
 ## Supported languages
 
 ```text
-en, de, fr, es, it, pl, uk, ru
+en, de, fr, es, it, pl, uk, ru, zh-CN
 ```
 
 ## Runtime configuration
@@ -37,11 +37,49 @@ en, de, fr, es, it, pl, uk, ru
 | `overspeedWarningKmh` | 10 km/h | 0–30 km/h |
 | `economyMultiplier` | 1.00× | 0.25–5.00× |
 | `deliveryOrderSharePercent` | 50% | 0–100% |
+| `unlimitedRouteDistance` | false | Boolean; removes the 25 km upper bound |
+| `aiDriver.aggressionPercent` | 30% | 10–80% |
+| `aiDriver.followingTimeGap` | 2.2 s | 1.2–3.5 s |
+| `aiDriver.brakingDeceleration` | 2.8 m/s² | 1.5–4.5 m/s² |
+| `aiDriver.stuckDelaySeconds` | 15 s | 8–30 s |
+| `aiDriver.obeyTrafficRules` | true | Boolean |
+| `aiDriver.allowOvertaking` | true | Boolean |
+| `aiDriver.allowOncomingRecovery` | true | Boolean |
 | `externalMapEnabled` | true | Boolean |
 | `externalTerrainEnabled` | true | Boolean |
 | `externalMapQuality` | `balanced` | `eco`, `balanced`, or `smooth` |
 | `godMode` | false | Boolean |
 | `debugLogging` | true | Boolean |
+
+`routePlanner.isDistanceAllowed()` receives no maximum when unlimited routes are enabled. Minimum passenger/delivery distances and drivability checks are unchanged.
+
+## AI supervisor configuration
+
+The user-facing values above are combined with internal safety constants from `config.autopilot` and `autopilot.lua`:
+
+| Key | Default | Meaning |
+| --- | ---: | --- |
+| `recoveryRetryInterval` | 8 s | Retry interval after a failed local recovery |
+| `recoverySuccessDistance` | 8 m | Progress needed before restoring normal routing |
+| `signalHoldDistance` | 120 m | Maximum signal/queue supervision distance |
+| `signalQueueReleaseDelay` | 4 s | Grace after a queued signal clears before obstacle recovery |
+| `approachDistance` / `finalApproachDistance` | 45 / 20 m | Normal path speed stages |
+| `stopDistance` | 8 m | Ordinary target stop radius |
+| exact completion radius | 1.25 m | Fuel/order trigger final approach |
+| `followMinimumGap` / `followEmergencyGap` | 7 / 3.5 m | Lead-vehicle bumper gaps |
+| `followScanDistance` | 160 m | Dynamic lead search horizon |
+| `followScanInterval` | 0.2 s | Lead/speed-cap update interval |
+| `signalLookAhead` | 160 m | Route-edge signal search horizon |
+| `intersectionClearDistance` | 30 m | Travel after stop-line commitment before signal supervision resumes |
+| `directApproachDistance` | 48 m | Maximum Vehicle Lua exact-approach handoff |
+| `directApproachSpeed` | 3.5 m/s | Exact-approach target speed |
+| `bypassControllerSpeed` | 7 m/s | Adaptive local bypass target speed |
+| `bypassControllerTimeout` | 14 s | Local controller timeout |
+| `laneChangeLeadDistance` | 35 m | Slow-lead overtaking consideration distance |
+| `laneChangeCooldown` | 20 s | Minimum interval between lane changes |
+| `laneChangeFreeAhead` / `Behind` | 55 / 22 m | Adjacent-lane clearance |
+
+See [[AI Driver and Recovery]] for how these values interact with BeamNG AI and Vehicle Lua safety rays.
 
 ## Offer configuration
 

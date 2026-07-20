@@ -14,6 +14,7 @@
 - [[Driver Profile and Persistence]]
 - [[Settings, Localization and Audio]]
 - [[External Web UI]]
+- [[AI Driver and Recovery]]
 - [[Troubleshooting and Compatibility]]
 
 ### Technical reference

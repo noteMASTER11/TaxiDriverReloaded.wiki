@@ -23,16 +23,21 @@ TaxiDriver is controlled by a phase-based state machine. UI screens, map visibil
 
 ## Normal ride sequence
 
-```text
-inactive
-  → searching
-  → toPickup
-  → boarding
-  → toStop ↔ stopWaiting       (multi-stop rides only)
-  → toDestination
-  → alighting
-  → complete
-  → searching
+```mermaid
+stateDiagram-v2
+  [*] --> inactive
+  inactive --> searching: Start Shift
+  searching --> toPickup: Accept order
+  toPickup --> boarding: Arrive at passenger/cargo
+  boarding --> toStop: Passenger + scheduled stop
+  boarding --> toDestination: Direct ride or cargo loaded
+  toStop --> stopWaiting: Arrive at stop
+  stopWaiting --> toStop: More stops
+  stopWaiting --> toDestination: Last stop complete
+  toDestination --> alighting: Arrive at destination
+  alighting --> complete: Transfer complete
+  complete --> searching: Continue shift
+  searching --> inactive: Go Offline
 ```
 
 Arrival requires both:
@@ -54,6 +59,14 @@ Pressing **Start Shift** creates a shift record before dispatcher search begins.
 - average ride rating.
 
 Going offline closes the shift and persists its summary in `progress.json`. The next start screen shows the previous shift's ride count, net income, and average rating.
+
+Version 3.1.0 Beta also maintains `shiftshistory.json`. Once a shift completes its first ride, a vehicle/energy snapshot is written every 60 seconds and at lifecycle boundaries. Previous shifts can be selected from the start screen or Driver Profile to restore their BeamNG vehicle configuration and fuel/charge state. Zero-ride sessions and missing vehicle-mod configurations are not retained.
+
+## AI driver participation
+
+The optional AI driver follows the same phase state machine; it does not create a parallel trip. It may control `toPickup`, `toStop`, `toDestination`, and `toFuelStation`, then pauses while TaxiDriver performs boarding, waiting, loading, refueling, unloading or completion.
+
+If AI is enabled and energy is critical before pickup/loading, TaxiDriver inserts `toFuelStation` as a priority detour while keeping the accepted order intact. Critical energy never interrupts a passenger or cargo already onboard. See [[AI Driver and Recovery]] for the supervisor, signal, exact-approach and collision-safety design.
 
 ## Optional Random Events
 

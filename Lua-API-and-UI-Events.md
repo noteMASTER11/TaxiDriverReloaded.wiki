@@ -13,6 +13,8 @@ The methods below are public because BeamNG hooks or the phone UI call them. The
 | Method | Parameters | Behavior |
 | --- | --- | --- |
 | `startMode()` | — | Validates vehicle and road graph, installs realistic economy when selected, enables telemetry, starts dispatcher |
+| `resumeShift(shiftId)` | Numeric history ID | Replaces the current vehicle with a validated saved configuration, waits for its VM, restores energy, and starts that session |
+| `toggleAutopilot()` | — | Hands the current route to TaxiDriver's AI supervisor or returns control to the player |
 | `openVehicleSelector()` | — | Opens BeamNG's native `menu.vehicles` state from either UI surface |
 | `stopMode()` | — | Stops immediately when no passenger/cargo is onboard; otherwise asks UI for confirmation |
 | `confirmDriverAbandonment()` | — | Applies abandonment penalty and begins forced passenger exit |
@@ -49,6 +51,13 @@ Connected phone actions otherwise call the same public GE methods as the in-game
 | `requestFuelStop()` | — | Finds and routes to the nearest compatible station |
 | `completeFuelStop()` | — | Leaves an arrived detour when no purchase is active |
 | `cancelFuelStop()` | — | Restores the previous route when no purchase is active |
+
+## AI completion callbacks
+
+| Method | Source | Behavior |
+| --- | --- | --- |
+| `onAutopilotRouteDone(vehicleId)` | Vehicle Lua Route Done observer | Verifies that native AI completion is physically inside the active target and starts exact approach when needed |
+| `onAutopilotBypassComplete(vehicleId, success, reason)` | Vehicle Lua recovery controller | Restores the native route, retries perception, or reports exact-approach completion |
 
 ## Minimap methods
 
@@ -87,20 +96,28 @@ Minimap calls are ignored outside `toPickup`, `toStop`, `toDestination`, and `to
 
 ## Vehicle extension API
 
-The automatic extension `taxiDriverTelemetry` exports:
+The lazy extension `taxiDriverTelemetry` exports:
 
 - `setEnabled(boolean)` — starts/stops telemetry updates;
 - `setForcedStop(boolean)` — overrides throttle, brake, and parking brake;
 - `updateGFX(dt)` — Vehicle Lua update hook;
 - `onReset()` — releases overrides and notifies GE Lua.
 
-The automatic extension `taxiDriverCargo` exports:
+The lazy extension `taxiDriverCargo` exports:
 
 - `setCargoMass(massKg)` — creates, updates, or clears the physical cargo mass;
 - `onReset()` — clears cargo state after a vehicle reset;
 - `onExtensionUnloaded()` — guarantees cleanup when Vehicle Lua unloads.
 
-The GE extension controls both automatic extensions through queued Vehicle Lua commands.
+The lazy extension `taxiDriverAutopilotRecovery` exports:
+
+- `start(points, speed, timeout, signal, stopAtEnd, completionRadius)` — starts a local bypass or exact-approach path;
+- `stop()` — releases recovery, safety and gearbox input filters;
+- `setSafetyConfig(table)` — applies following-gap and comfortable-deceleration preferences;
+- `updateGFX(dt)` — runs steering, engine/gearbox coordination and trajectory-ray braking;
+- `onReset()` — clears recovery state safely.
+
+The GE extension loads all three Vehicle Lua extensions only when their domain is required and controls them through queued Vehicle Lua commands.
 
 ## Lua → UI events
 

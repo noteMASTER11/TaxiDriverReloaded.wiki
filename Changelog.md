@@ -1,5 +1,64 @@
 # Changelog
 
+## 3.1.0 Beta — Shift Memory and AI Driver
+
+### Restorable shifts
+
+- Added `shiftshistory.json` and a focused `shiftHistory.lua` service.
+- Added previous-shift selection on the start screen and in the Driver Profile **Shifts** tab.
+- Stored vehicle model/configuration, preview, fuel/charge state, ride totals, AI rides, income, costs and rating.
+- Added 60-second active snapshots plus lifecycle saves so normal game shutdown does not require a finish button.
+- Restoring a shift replaces the current vehicle and reapplies its compatible fuel/battery percentages after the replacement VM settles.
+- Excluded zero-ride sessions, capped/sanitized history, and removed configurations whose vehicle mod is no longer installed.
+
+### AI driver
+
+- Added an AI control overlay to trip and refueling maps in both UI surfaces.
+- Added a route supervisor for passenger pickup, stops, destination, cargo and fuel phases around BeamNG's native vehicle AI.
+- Added aggression, following gap, braking, stuck-delay, traffic-rule, overtaking and oncoming-recovery settings.
+- Added speed-dependent lead following, emergency-gap handling and automatic release when traffic clears.
+- Added same-direction multi-lane overtaking with road metadata, clearance checks, cooldowns and turn signals.
+- Added red/yellow signal decisions, stop-line commitment and intersection-exit priority.
+- Fixed ordinary traffic-light queues entering permanent `Watching for clear lane`: the lane and lead are now rescanned, and route/speed control is restored immediately after traffic moves.
+- Added immediate native `Route Done` observation and physical-distance validation instead of trusting road-node completion.
+- Added exact low-speed final approach into order/fuel trigger volumes.
+- Added repeatable engine-start requests and temporary Arcade gearbox control, with short stops held in Drive and the previous gearbox behavior restored afterward.
+
+### Adaptive recovery and collision safety
+
+- Added `autopilotPerception.lua` to measure the road, obstacle dimensions, boundaries, traffic and both bypass sides.
+- Replaced fixed lateral recovery with the smallest collision-free seven-point smooth path.
+- Added projected-traffic checks along the complete bypass corridor.
+- Added lazy Vehicle Lua `taxiDriverAutopilotRecovery.lua` for exact approach, bypass steering, indicators and completion callbacks.
+- Added three-wide straight/curved trajectory rays against dynamic oriented vehicle boxes and static geometry.
+- Added progressive comfortable braking and immediate emergency braking from distance, closing speed and time-to-collision.
+
+### Energy-aware orders
+
+- Added critical-energy thresholds of 5% for combustion vehicles and 15% for EVs.
+- Before pickup/loading, AI inserts the normal priority fuel detour without cancelling the accepted order.
+- Passenger/cargo trips already underway are not interrupted; refueling waits until order completion.
+- Maps without a compatible station stop and open Magic Fuel for player input.
+- Kept the AI control accessible above the refueling map.
+
+### Profile and interface
+
+- Recorded AI use per order and exposed it in reviews, shifts, per-vehicle history and a cumulative Profile Analytics counter.
+- Separated customer/order score from resulting profile rating with colored comparison states.
+- Made review page size depend on actual available height and measured regular/AI row heights; recalculation covers resize, scale, locale, tab and data changes.
+- Added **Unlimited route length**, removing the standard 25 km maximum while retaining the minimum and validation rules.
+- Added complete Simplified Chinese localization, bringing the UI to nine languages.
+- Added responsive shift cards, preview loading and restore progress.
+
+### Architecture and verification
+
+- Kept shift persistence, AI supervision, perception and Vehicle Lua recovery in focused modules outside the LuaJIT-sensitive main chunk.
+- Updated cache revision to `310-beta` and deterministic packaging to 44 verified entries.
+- Passed **301 responsive UI states** across nine locales, both UI surfaces, compact/full layouts, 80–180% scaling and DPR 2 HiDPI.
+- Expanded Lua combinatorics for shift restoration, route limits, AI settings/phases, signals, queues, following, overtaking, early `Route Done`, adaptive bypass, trajectory rays, powertrain/gearbox behavior and 500 deferred vehicle respawns.
+
+The release remains a prerelease while AI behavior is tested across more maps, traffic configurations, powertrains and community vehicles. Existing 3.0.0 Beta persistence remains compatible.
+
 ## 3.0.0 Beta — Runtime, Connected Phone, and Diagnostics Overhaul
 
 This prerelease contains every change made after `2.25.1`.

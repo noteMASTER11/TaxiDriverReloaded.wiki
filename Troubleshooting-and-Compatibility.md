@@ -180,10 +180,27 @@ current/settings/TaxiDriver/settings.json
 current/settings/TaxiDriver/difficulty.json
 current/settings/TaxiDriver/profile.json
 current/settings/TaxiDriver/progress.json
+current/settings/TaxiDriver/shiftshistory.json
 current/settings/TaxiDriver/lan.json
 ```
 
 Restore a compatible backup or allow the file to be recreated.
+
+## AI reports Route Done before the destination
+
+Install 3.1.0 Beta or newer. TaxiDriver now observes BeamNG's native `Route Done` immediately, compares the vehicle against the physical trip/fuel target, and starts a low-speed exact approach when the road node ends outside the trigger. With debug logging enabled, look for `route_done_before_target`, `direct_approach_started`, and `direct_approach_completed` under `[TaxiDriver] area=autopilot`.
+
+## AI remains at Watching for clear lane
+
+Traffic stopped at a red/yellow signal should be classified as a signal queue. The supervisor rescans the lead and signal every update and restores normal route/speed control when the lead moves or disappears. In 3.1.0 Beta, `waiting_traffic_cleared` confirms that release. If it remains stopped, include the preceding `adaptive_bypass_waiting` reason, current map/intersection and traffic arrangement in the report.
+
+## AI does not start the engine or select Reverse
+
+TaxiDriver temporarily switches the vehicle controller to Arcade gearbox behavior and repeats ignition/starter requests until the combustion powertrain reports ready. It restores the previous gearbox behavior when AI is disabled. Community vehicles with a custom main controller may not expose the standard methods; include `taxiDriverAutopilotRecovery` log records and the exact vehicle/configuration.
+
+## A saved shift disappeared or cannot be restored
+
+`shiftshistory.json` intentionally retains only shifts with at least one completed ride. After BeamNG's vehicle registry loads, TaxiDriver also deletes history entries whose model/configuration no longer exists. Reinstall the missing vehicle mod before launching TaxiDriver if the configuration should remain selectable. A restore already in progress ignores duplicate clicks until the replacement VM settles.
 
 ## Invisible walls or tunnel collisions
 

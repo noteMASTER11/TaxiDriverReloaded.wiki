@@ -10,7 +10,7 @@ Connected phone is the exception: it is session-only and is always off when the 
 
 | Setting | Values | Effect |
 | --- | --- | --- |
-| Language | English, Russian, German, French, Spanish, Italian, Polish, Ukrainian | Selects all phone UI strings |
+| Language | English, Russian, German, French, Spanish, Italian, Polish, Ukrainian, Simplified Chinese | Selects all phone UI strings |
 | Remember language | Boolean | Persists a non-default language; English is otherwise used initially |
 | Interface scale | 80–180% in 10% steps | Scales the complete phone interface, including text, controls, icons, maps, spacing, and touch targets in both UI modes |
 | Units | Metric / Imperial | Formats distance, speed, cargo weight, fuel quantity, and related values |
@@ -37,6 +37,10 @@ Selecting **Custom** exposes sliders for:
 
 The passenger/delivery slider selects the desired delivery share from 0% to 100%. It affects dispatcher targets, but route validity and sparse-map fallback can still change the final visible ratio.
 
+### Route length
+
+**Unlimited route length** removes the normal 25 km upper bound from passenger and cargo offer generation. The normal minimum route length and all route-validity checks remain active. Extremely distant candidates cost more road-graph work and can therefore make the dispatcher populate more slowly.
+
 ### Individual penalty switches
 
 The following systems can be enabled independently:
@@ -50,6 +54,20 @@ The following systems can be enabled independently:
 - cargo damage.
 
 Custom difficulty values and penalty switches are stored separately in `difficulty.json` so players can share the file without sharing their language, UI, economy, or profile data.
+
+## AI driver
+
+| Setting | Values/default | Effect |
+| --- | --- | --- |
+| Aggression | 10–80%, 30% | BeamNG AI aggression and recovery behavior |
+| Following gap | 1.2–3.5 s, 2.2 s | Desired lead-vehicle time gap |
+| Braking | 1.5–4.5 m/s², 2.8 | Comfortable signal/following/safety deceleration |
+| Stuck delay | 8–30 s, 15 s | No-progress duration before obstruction recovery |
+| Obey traffic rules | On | Legal speed mode plus red/yellow signal supervision |
+| Allow overtaking | On | Same-direction adjacent-lane overtaking when road metadata and clearance permit it |
+| Allow oncoming recovery | On | Locally validated opposite-side bypass around a stationary obstruction |
+
+These preferences affect only TaxiDriver's optional AI control. They do not alter normal player driving or global traffic AI. See [[AI Driver and Recovery]].
 
 ## Navigation
 
@@ -108,6 +126,7 @@ current/settings/TaxiDriver/difficulty.json
 current/settings/TaxiDriver/profile.json
 current/settings/TaxiDriver/progress.json
 current/settings/TaxiDriver/vehicles.json
+current/settings/TaxiDriver/shiftshistory.json
 current/settings/TaxiDriver/lan.json
 ```
 
@@ -121,13 +140,13 @@ All UI strings live in:
 ui/modules/apps/TaxiDriverHUD/locales.json
 ```
 
-English is the fallback language. Every locale must contain the same key set. The currently supported codes are `en`, `ru`, `de`, `fr`, `es`, `it`, `pl`, and `uk`.
+English is the fallback language. Every locale must contain the same key set. The currently supported codes are `en`, `ru`, `de`, `fr`, `es`, `it`, `pl`, `uk`, and `zh-CN`.
 
 Phone notifications contain a localization key and value map rather than pre-rendered text. Notifications remain inside the phone and are not sent through the global game notification tray. Passenger emoji chat deliberately contains no words and does not require locale variants.
 
 ### Adding or changing a string
 
-1. Add the key to all eight objects in `locales.json`.
+1. Add the key to all nine objects in `locales.json`.
 2. Use `t("key")` or `t("key", values)` from the Angular scope.
 3. Keep placeholders identical across locales.
 4. Run the UI test suite, which validates locale key parity and renders representative states.

@@ -6,14 +6,14 @@ TaxiDriver stores user data outside the mod archive under:
 %LOCALAPPDATA%\BeamNG\BeamNG.drive\current\settings\TaxiDriver\
 ```
 
-General settings, portable difficulty, profile, progress, per-vehicle history, and LAN pairing identity are separate so one corrupt document does not reset unrelated data.
+General settings, portable difficulty, profile, progress, per-vehicle history, restorable shift history, and LAN pairing identity are separate so one corrupt document does not reset unrelated data.
 
 ## `settings.json`
 
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.0.0-beta",
+  "modVersion": "3.1.0-beta",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
@@ -27,7 +27,17 @@ General settings, portable difficulty, profile, progress, per-vehicle history, a
   "silentMode": false,
   "showRouteGuidance": true,
   "realisticMode": false,
-  "randomEventsEnabled": false
+  "randomEventsEnabled": false,
+  "unlimitedRouteDistance": false,
+  "aiDriver": {
+    "obeyTrafficRules": true,
+    "allowOvertaking": true,
+    "allowOncomingRecovery": true,
+    "aggressionPercent": 30,
+    "followingTimeGap": 2.2,
+    "brakingDeceleration": 2.8,
+    "stuckDelaySeconds": 15
+  }
 }
 ```
 
@@ -42,7 +52,7 @@ This portable file contains the Custom difficulty slider values and the seven in
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.0.0-beta",
+  "modVersion": "3.1.0-beta",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -73,12 +83,13 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.0.0-beta",
+  "modVersion": "3.1.0-beta",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,
   "ratingCount": 10,
   "completedRides": 10,
+  "aiRideCount": 3,
   "sequence": 10,
   "reviews": [
     {
@@ -87,7 +98,9 @@ Representative structure:
       "emoji": "😍",
       "quality": 94,
       "fare": 12.85,
+      "orderRating": 5.0,
       "rating": 4.82,
+      "usedAutopilot": true,
       "timestamp": 1784040000,
       "outcome": "completed"
     }
@@ -101,7 +114,7 @@ Representative structure:
 
 Valid outcomes include passenger completion/exit/abandonment and delivery completion/abandonment.
 
-Reviews and history are not given a fixed retention limit. The UI paginates reviews in groups of six.
+Reviews and history are not given a fixed retention limit. The UI measures the actual review panel and the rendered regular/AI-assisted row heights, then chooses the largest page size that fits without overlapping the sticky pager. It recalculates after viewport, interface-scale, locale, tab, or data changes.
 
 ## `vehicles.json`
 
@@ -117,6 +130,43 @@ The vehicle journal is keyed by BeamNG model and configuration identity. A recor
 - work-route distance and profit per kilometre.
 
 The currently selected vehicle is available to the start screen even before it qualifies for history. Vehicle switching and level reloads refresh the card immediately. Implausible reset/teleport jumps are rejected from odometer accumulation.
+
+## `shiftshistory.json`
+
+Shift history is intentionally separate from `progress.json`. It can be discarded without losing wallet, rating, reviews or vehicle lifetime statistics.
+
+Each retained entry contains:
+
+- a monotonically increasing shift ID and start/end/save timestamps;
+- BeamNG model key, configuration key/path, selector name and preview;
+- primary energy type plus fuel and/or electric percentages;
+- rides, AI rides, gross income, fuel cost, penalties, net income and average rating.
+
+Only shifts with at least one completed ride are written. At most 50 entries are retained. After BeamNG's vehicle registry is ready, entries whose model/configuration no longer exists are removed instead of offering an unrestorable shift.
+
+```mermaid
+sequenceDiagram
+  participant Shift as shiftTracker
+  participant History as shiftHistory.lua
+  participant Vehicle as BeamNG vehicle registry
+  participant Storage as shiftshistory.json
+
+  Shift->>History: begin(vehicle identity, energy, totals)
+  loop every 60 seconds while active
+    History->>Vehicle: capture compatible energy storage
+    History->>Storage: sanitized snapshot (only after first ride)
+  end
+  Shift->>History: finish or switch vehicle
+  History->>Storage: final snapshot
+  Note over History,Storage: game shutdown is not required to use a finish button
+  History->>Vehicle: validate installed model/configuration
+  History->>Storage: remove unavailable or zero-ride entries
+  History->>Vehicle: resume selected configuration
+  Vehicle-->>History: replacement VM settled
+  History->>Vehicle: restore fuel/charge percentages
+```
+
+The restore flow uses the same guarded vehicle-replacement lifecycle as normal selector changes. Energy is applied only after the replacement vehicle VM is available; stale callbacks from the previous vehicle are ignored.
 
 ## Validation and recovery
 
@@ -135,6 +185,7 @@ If `progress.json` does not exist, the extension can import balance/rating value
 - Profile: when the profile identity page is saved.
 - Progress: completed ride, passenger exit, driver abandonment, shift completion, fuel purchase, mission end, and extension unload.
 - Vehicle history: travelled distance debounce, completed ride, mission end, and extension unload.
+- Shift history: first completed ride, 60-second active snapshots, vehicle/shift transition, mission end, and extension unload.
 
 ## Backup and reset
 
