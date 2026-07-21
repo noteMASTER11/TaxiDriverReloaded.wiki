@@ -181,6 +181,7 @@ current/settings/TaxiDriver/difficulty.json
 current/settings/TaxiDriver/profile.json
 current/settings/TaxiDriver/progress.json
 current/settings/TaxiDriver/shiftshistory.json
+current/settings/TaxiDriver/fleet.json
 current/settings/TaxiDriver/lan.json
 ```
 
@@ -197,6 +198,20 @@ Traffic stopped at a red/yellow signal should be classified as a signal queue. T
 ## AI does not start the engine or select Reverse
 
 TaxiDriver switches a supported vehicle controller to Arcade once and repeats ignition/starter requests until the combustion powertrain reports ready. Version 3.1.1 RC deliberately leaves Arcade selected after AI is disabled, avoiding repeated mode changes and allowing BeamNG to handle the clutch during reverse recovery. Community vehicles with a custom main controller may not expose the standard methods; include `taxiDriverAutopilotRecovery` log records and the exact vehicle/configuration.
+
+## A fleet driver stops working
+
+Open **My Fleet** and inspect its status. **Waiting for salary** means the wallet could not cover the next ten-minute wage; the worker resumes when the wage becomes affordable. **Planning route** can appear temporarily while the current map graph cannot supply a route in the configured distance range. If the vehicle itself was deleted or replaced by another mod, TaxiDriver removes the stale live employee while retaining completed statistics.
+
+## Capturing a detailed AI failure
+
+Enable **AI trip debug log** in AI Driver settings before taking control. TaxiDriver immediately creates a streaming file in:
+
+```text
+%LOCALAPPDATA%\BeamNG\BeamNG.drive\current\taxidriver_ailog_<timestamp>.jsonl
+```
+
+Reproduce the problem, then disable AI manually. Attach that JSONL file together with `beamng.log`, the map, vehicle/configuration, target type, and the visible traffic arrangement. The AI journal is flushed record by record, so it is still useful after a crash. Leave the switch off during ordinary play when detailed telemetry is not required.
 
 ## A saved shift disappeared or cannot be restored
 
@@ -233,6 +248,7 @@ Include:
 - difficulty and Realistic Mode status;
 - steps to reproduce;
 - relevant lines beginning with `[TaxiDriver]`;
+- the matching `taxidriver_ailog_<timestamp>.jsonl` when the issue concerns AI driving;
 - whether packed and unpacked copies were present;
 - whether Connected phone was active, the LAN URL used (remove its token), and whether TCP port 8085 was free;
 - screenshot or short video when the problem is visual.

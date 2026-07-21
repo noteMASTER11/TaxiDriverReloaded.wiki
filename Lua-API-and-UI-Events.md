@@ -15,6 +15,7 @@ The methods below are public because BeamNG hooks or the phone UI call them. The
 | `startMode()` | — | Validates vehicle and road graph, installs realistic economy when selected, enables telemetry, starts dispatcher |
 | `resumeShift(shiftId)` | Numeric history ID | Replaces the current vehicle with a validated saved configuration, waits for its VM, restores energy, and starts that session |
 | `toggleAutopilot()` | — | Hands the current route to TaxiDriver's AI supervisor or returns control to the player |
+| `fleetCommand(action, args)` | Action string and validated payload | Hires a garage/traffic vehicle or dismisses an active fleet driver; applies the returned wallet delta authoritatively |
 | `openVehicleSelector()` | — | Opens BeamNG's native `menu.vehicles` state from either UI surface |
 | `stopMode()` | — | Stops immediately when no passenger/cargo is onboard; otherwise asks UI for confirmation |
 | `confirmDriverAbandonment()` | — | Applies abandonment penalty and begins forced passenger exit |
@@ -64,16 +65,17 @@ Connected phone actions otherwise call the same public GE methods as the in-game
 | Method | Parameters | Behavior |
 | --- | --- | --- |
 | `setMinimapTransform(x, y, width, height)` | Normalized screen rectangle | Positions the native map in the phone or minimized dashboard |
-| `setMinimapOcclusions(...)` | Three normalized rectangles | Protects route, speed, and notification overlays |
+| `setMinimapOcclusions(...)` | Five normalized rectangles plus fleet permission | Protects route, speed, notification, AI-control, and fleet-status overlays |
 | `hideMinimap()` | — | Releases native minimap ownership and transforms |
 
-Minimap calls are ignored outside `toPickup`, `toStop`, `toDestination`, and `toFuelStation`.
+Minimap calls are ignored outside `toPickup`, `toStop`, `toDestination`, and `toFuelStation` unless the explicit fleet-view flag is active.
 
 ## BeamNG lifecycle and hooks
 
 | Method | Source |
 | --- | --- |
 | `onUpdate(dtReal, dtSim)` | GE extension update loop |
+| `onPreRender()` | Draws localized nearby fleet labels while the UI App is visible and unblocked |
 | `onVehicleSwitched(oldId, newId)` | Active vehicle change |
 | `onVehicleResetted(vehicleId)` | GE vehicle reset hook |
 | `onExtensionLoaded()` | Loads and canonicalizes persistent JSON |
@@ -89,7 +91,7 @@ Minimap calls are ignored outside `toPickup`, `toStop`, `toDestination`, and `to
 
 | Method | Payload |
 | --- | --- |
-| `onTelemetry(vehicleId, data)` | `{damage, longitudinalG, lateralG}` every 0.2 seconds |
+| `onTelemetry(vehicleId, data)` | Damage, g-force, powertrain, gearbox, pedal, and autopilot-controller telemetry every 0.2 seconds |
 | `onTelemetryVehicleReset(vehicleId)` | Reset notification from Vehicle Lua |
 
 `onTelemetry` is ignored for non-active vehicles. Passenger penalties use passenger-driving phases; cargo deliveries use the same telemetry only for confirmed collision damage.

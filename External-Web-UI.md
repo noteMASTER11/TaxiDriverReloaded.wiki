@@ -75,10 +75,11 @@ The browser cannot reuse the native CEF minimap canvas directly, so TaxiDriver e
 
 - the complete available navigation-road graph, chunked to avoid one large UI message;
 - the active ground-marker route;
+- the live positions of player-owned fleet taxis as purple markers;
 - terrain/minimap tile metadata when the map provides it;
 - player position and heading snapshots.
 
-The external canvas caches the complete road set, indexes it spatially, follows the vehicle arrow, and rotates with heading. Its speed-sensitive zoom is tuned separately from the in-game minimap: it starts closer, eases outward gradually, interpolates camera radius smoothly, and caps the high-speed range so local roads remain useful on a small phone canvas. The phone page intentionally has no Minimize control.
+The external canvas caches the complete road set, indexes it spatially, follows the vehicle arrow, rotates with heading, and draws owned taxis from the authoritative fleet snapshot. Its speed-sensitive zoom is tuned separately from the in-game minimap: it starts closer, eases outward gradually, interpolates camera radius smoothly, and caps the high-speed range so local roads remain useful on a small phone canvas. Fleet monitoring keeps map publication active even without a personal route. The phone page intentionally has no Minimize control.
 
 ### Performance and battery controls
 

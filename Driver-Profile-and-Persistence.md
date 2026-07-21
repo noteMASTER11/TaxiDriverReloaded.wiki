@@ -6,14 +6,14 @@ TaxiDriver stores user data outside the mod archive under:
 %LOCALAPPDATA%\BeamNG\BeamNG.drive\current\settings\TaxiDriver\
 ```
 
-General settings, portable difficulty, profile, progress, per-vehicle history, restorable shift history, and LAN pairing identity are separate so one corrupt document does not reset unrelated data.
+General settings, portable difficulty, profile, progress, per-vehicle history, restorable shift history, fleet statistics, and LAN pairing identity are separate so one corrupt document does not reset unrelated data.
 
 ## `settings.json`
 
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.1.1-rc",
+  "modVersion": "3.2.0-beta",
   "language": "en",
   "rememberLanguage": false,
   "difficulty": "standard",
@@ -29,6 +29,7 @@ General settings, portable difficulty, profile, progress, per-vehicle history, r
   "realisticMode": false,
   "randomEventsEnabled": false,
   "unlimitedRouteDistance": false,
+  "aiDebugLogging": false,
   "aiDriver": {
     "preset": "balanced",
     "obeySpeedLimits": true,
@@ -43,6 +44,17 @@ General settings, portable difficulty, profile, progress, per-vehicle history, r
     "followingTimeGap": 2.2,
     "brakingDeceleration": 2.8,
     "stuckDelaySeconds": 15
+  },
+  "fleet": {
+    "enabled": true,
+    "aiPreset": "standard",
+    "ownerSharePercent": 35,
+    "hiringFee": 75,
+    "wagePerTenMinutes": 12,
+    "maxDrivers": 6,
+    "worldLabelDistance": 400,
+    "passengerJobs": true,
+    "deliveryJobs": true
   }
 }
 ```
@@ -58,7 +70,7 @@ This portable file contains the Custom difficulty slider values and the seven in
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.1.1-rc",
+  "modVersion": "3.2.0-beta",
   "fullName": "John Doe",
   "birthDate": "",
   "avatar": "🙂"
@@ -89,7 +101,7 @@ Representative structure:
 ```json
 {
   "schemaVersion": 1,
-  "modVersion": "3.1.1-rc",
+  "modVersion": "3.2.0-beta",
   "balance": 24.75,
   "rating": 4.82,
   "ratingTotal": 48.2,
@@ -174,6 +186,12 @@ sequenceDiagram
 
 The restore flow uses the same guarded vehicle-replacement lifecycle as normal selector changes. Energy is applied only after the replacement vehicle VM is available; stale callbacks from the previous vehicle are ignored.
 
+## `fleet.json`
+
+Fleet statistics are separate from personal progress and active workers. The file stores aggregate totals plus per-vehicle totals for rides, passenger/cargo split, distance, gross and owner revenue, wages, and hiring fees. Statistics are sanitized on load and written after a short dirty-state debounce and at session shutdown.
+
+Active employees are intentionally not restored across levels or game launches. They own live BeamNG vehicle IDs and are released when the session ends; only their completed economic history persists. See [[Fleet Operations]].
+
 ## Validation and recovery
 
 Every file has `schemaVersion = 1`. On extension load:
@@ -192,6 +210,7 @@ If `progress.json` does not exist, the extension can import balance/rating value
 - Progress: completed ride, passenger exit, driver abandonment, shift completion, fuel purchase, mission end, and extension unload.
 - Vehicle history: travelled distance debounce, completed ride, mission end, and extension unload.
 - Shift history: first completed ride, 60-second active snapshots, vehicle/shift transition, mission end, and extension unload.
+- Fleet statistics: completed fleet job, hiring/wage accounting after a five-second debounce, session end, and extension unload.
 
 ## Backup and reset
 

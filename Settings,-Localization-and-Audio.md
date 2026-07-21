@@ -74,8 +74,27 @@ The section starts with complete profiles: **Modest Novice**, **Cautious Driver*
 | Reverse recovery | On | Rear-fan escape when forward angles are blocked |
 | Recovery attempts | 1–5, 3 | Automatic recovery ceiling before waiting for the player |
 | Exact-approach speed | 5–20 km/h, 12 | Final physical trigger approach speed |
+| AI trip debug log | Off | Streams detailed route, controller, gearbox, obstacle, signal, recovery, and damage records to a dedicated JSONL file only while AI control is active |
 
 These preferences affect only TaxiDriver's optional AI control. They do not alter normal player driving or global traffic AI. See [[AI Driver and Recovery]].
+
+## Fleet
+
+The Fleet category controls background employees separately from the player's AI Driver:
+
+| Setting | Values/default | Effect |
+| --- | --- | --- |
+| Fleet enabled | On | Allows hiring and fleet simulation |
+| AI preset | Standard | Careful, Standard, or Fast fixed worker profile |
+| Owner share | 10–90%, 35% | Portion of a completed worker fare credited to the player |
+| Hiring fee | $0–1,000, $75 | One-time cost for each garage or traffic hire |
+| Wage per 10 minutes | $0–250, $12 | Recurring salary; an unpaid worker suspends its route |
+| Maximum drivers | 1–12, 6 | Active session employee limit |
+| World label distance | 50–1,000 m, 400 m | Range for the localized label over an owned taxi |
+| Passenger jobs | On | Allows passenger assignments |
+| Delivery jobs | On | Allows cargo assignments |
+
+If both job switches are turned off, validation restores passenger work so employees always have an eligible assignment type. See [[Fleet Operations]].
 
 ## Navigation
 
@@ -135,10 +154,11 @@ current/settings/TaxiDriver/profile.json
 current/settings/TaxiDriver/progress.json
 current/settings/TaxiDriver/vehicles.json
 current/settings/TaxiDriver/shiftshistory.json
+current/settings/TaxiDriver/fleet.json
 current/settings/TaxiDriver/lan.json
 ```
 
-`settings.json` excludes custom difficulty, penalty switches, and the Connected phone enabled flag. It includes external-map performance preferences, God Mode, and debug logging. `difficulty.json` is the portable difficulty document. `lan.json` preserves only pairing identity/address information; sharing remains disabled on startup.
+`settings.json` excludes custom difficulty, penalty switches, and the Connected phone enabled flag. It includes external-map performance preferences, player/fleet AI preferences, God Mode, and both logging switches. `difficulty.json` is the portable difficulty document. `fleet.json` stores fleet economic statistics but not live employees. `lan.json` preserves only pairing identity/address information; sharing remains disabled on startup.
 
 ## Localization architecture
 

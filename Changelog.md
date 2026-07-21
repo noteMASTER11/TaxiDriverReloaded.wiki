@@ -1,5 +1,37 @@
 # Changelog
 
+## 3.2.0 Beta — Fleet Operations
+
+This prerelease contains every change made after `3.1.1-rc`.
+
+### Fleet gameplay
+
+- Added **My Fleet** to the start screen and active-route map overlay.
+- Added separate garage spawning and recruitment of existing traffic cars.
+- Added one independent TaxiDriver AI worker per hired vehicle, with passenger/cargo assignments and Careful, Standard, or Fast background-driver presets.
+- Added hiring fees, ten-minute wages, configurable owner share, maximum driver count, and insufficient-funds suspension.
+- Added persistent fleet totals and per-vehicle statistics in `fleet.json`.
+- Added a live fleet screen with job state, speed, progress, distance, controls, player-centered map, purple markers, and access during the player's own route.
+- Added localized nearby world labels with a configurable 50–1,000 m range.
+- Added full fleet interface and settings translations for all nine languages.
+
+### AI logging and reliability
+
+- Added an opt-in streaming `taxidriver_ailog_<timestamp>.jsonl` journal from AI activation until manual deactivation/session shutdown.
+- Added route/target snapshots, graph progress, signal and lead state, speed caps, controller inputs, gearbox/ignition changes, recovery, collision safety, and damage records.
+- Added route-segment projection plus curve/junction look-ahead speed caps.
+- Added temporal and collision-ray validation for lead vehicles.
+- Added a startup preflight and improved repeated-stuck escalation through controlled forward creep or rescanned reverse escape.
+
+### Validation
+
+- Expanded Lua combinatorics for fleet presets, job combinations, hiring sources, economics, lifecycle, persistence, AI logging, recovery, and 500 deferred respawns.
+- Verified 343 responsive UI states across both surfaces, all nine locales, compact/full layouts, and HiDPI.
+- Passed LAN HTTP/WebSocket transport tests and deterministic 47-entry package validation.
+- Bumped the UI asset revision to `320-beta`; existing 3.1.1 RC settings and progress remain compatible.
+
+Release: [TaxiDriver Reloaded 3.2.0 Beta — Fleet Operations](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.2.0-beta)
+
 ## 3.1.1 RC — Experimental AI Driver Tuning
 
 This release candidate contains every change made after `3.1.0-beta`.

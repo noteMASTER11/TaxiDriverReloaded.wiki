@@ -15,6 +15,7 @@
 - [[Settings, Localization and Audio]]
 - [[External Web UI]]
 - [[AI Driver and Recovery]]
+- [[Fleet Operations]]
 - [[Troubleshooting and Compatibility]]
 
 ### Technical reference

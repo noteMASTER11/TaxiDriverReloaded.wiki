@@ -1,6 +1,6 @@
 # AI Driver and Recovery
 
-Version 3.1.1 RC expands the optional supervisor around BeamNG's built-in vehicle AI. TaxiDriver does not replace the native road follower and does not require BeamNGpy. Game Engine Lua decides which trip target is authoritative, BeamNG AI follows the road-graph path, and a lazy Vehicle Lua controller handles final approach, local obstruction bypass, reverse escape, gearbox coordination, and collision-safety inputs.
+Version 3.2.0 Beta continues the optional supervisor around BeamNG's built-in vehicle AI. TaxiDriver does not replace the native road follower and does not require BeamNGpy. Game Engine Lua decides which trip target is authoritative, BeamNG AI follows the road-graph path, and a lazy Vehicle Lua controller handles final approach, local obstruction bypass, reverse escape, gearbox coordination, and collision-safety inputs. The same supervisor can be instantiated independently by each [[Fleet Operations|fleet worker]].
 
 The button is available over the active trip map and fuel-route map in both the in-game UI App and Connected Phone. Taking control disables TaxiDriver's AI route layer and releases its filtered inputs.
 
@@ -66,9 +66,11 @@ Statuses are UI-facing (`planning`, `driving`, `waitingSignal`, `waitingTraffic`
 1. The current passenger, cargo, intermediate-stop or fuel target supplies a physical `pos` plus nearby road nodes.
 2. `autopilot.lua` merges TaxiDriver's route with the target road node and sends `ai.driveUsingPath` with obstacle avoidance enabled.
 3. Normal path following uses BeamNG AI. TaxiDriver periodically observes distance, speed, the closest same-lane lead and the next traffic signal.
-4. The Vehicle Lua controller wraps the `Route Done` GUI hook and reports it immediately to Game Engine Lua.
-5. TaxiDriver verifies Euclidean distance. Native completion outside the trigger never counts as arrival.
-6. An exact-approach path drives to the target with a 1.25 m completion radius and stops at the end. This is especially important for fuel and order triggers whose road node lies several metres away from their collision volume.
+4. A route-segment projection tracks remaining graph distance, current segment, and cross-track error; this prevents straight-line target distance from being the only progress signal.
+5. Curve and junction look-ahead applies an additional speed cap before a sharp graph transition instead of waiting to brake inside the turn.
+6. The Vehicle Lua controller wraps the `Route Done` GUI hook and reports it immediately to Game Engine Lua.
+7. TaxiDriver verifies physical and graph progress. Native completion outside the trigger never counts as arrival.
+8. An exact-approach path drives to the target with a 1.25 m completion radius and stops at the end. This is especially important for fuel and order triggers whose road node lies several metres away from their collision volume.
 
 ## Traffic lights and intersections
 
@@ -84,7 +86,7 @@ This prevents both aggressive bypass attempts around ordinary red-light traffic 
 
 ## Following and same-direction overtaking
 
-Lead selection projects nearby vehicles into the player's forward/lateral axes and ignores traffic outside the current lane corridor. The speed cap combines:
+Lead selection projects nearby vehicles into the player's forward/lateral axes and ignores traffic outside the current lane corridor. A candidate must remain consistent for a short confirmation period; close candidates are also checked against Vehicle Lua's current collision-ray observation before they can control speed or trigger a lane change. The speed cap combines:
 
 - configured following time gap;
 - minimum and emergency bumper gaps;
@@ -216,4 +218,29 @@ AI remains an assistance feature built on BeamNG traffic and road metadata. Comm
 
 ## Diagnostics
 
-With Cheat Zone debug logging enabled, filter `beamng.log` for `[TaxiDriver] area=autopilot`. Useful events include route start, lead acquisition/release, signal acquisition/release, queued-signal waiting, early route completion, exact approach, adaptive bypass reasons and completion. Vehicle-side powertrain and recovery records use the `taxiDriverAutopilotRecovery` source.
+Two logging layers are available:
+
+- **General debug mode** in Cheat Zone writes structured `[TaxiDriver]` records to `beamng.log` for runtime operations, warnings, and errors.
+- **AI trip logger** in AI Driver settings writes a dedicated `taxidriver_ailog_<timestamp>.jsonl` file in the BeamNG user `current` directory. It is disabled by default and runs continuously only while manually enabled AI control is active.
+
+```mermaid
+sequenceDiagram
+  participant AI as autopilot.lua
+  participant VL as Vehicle telemetry/recovery
+  participant Log as aiLogger.lua
+  participant File as taxidriver_ailog_TIMESTAMP.jsonl
+
+  AI->>Log: start(vehicle, phase, target)
+  loop each AI update
+    AI->>Log: structured route/signal/lead/recovery events
+    VL->>Log: gearbox, inputs, obstacle and damage telemetry
+    Log->>File: append one-second snapshot + immediate events
+    Log->>File: flush every record for crash readability
+  end
+  AI->>Log: stop(reason)
+  Log->>File: final session summary and close
+```
+
+Each snapshot records the phase, target, physical and graph distance, route segment, cross-track error, speed, speed caps, lead confirmation, traffic signal, recovery signature, controller state, gearbox, ignition, pedals, g-forces, and accumulated damage. Immediate records highlight route changes, safety braking, ignition/gearbox transitions, gear hunting, damage increases, and repeated recovery cycles.
+
+The journal is JSON Lines rather than one large JSON array, so a game crash still leaves every previously flushed record parseable. Disable the setting for normal play when this level of diagnosis is not required.

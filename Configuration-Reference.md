@@ -51,6 +51,17 @@ en, de, fr, es, it, pl, uk, ru, zh-CN
 | `aiDriver.allowReverseRecovery` | true | Boolean |
 | `aiDriver.recoveryMaxAttempts` | 3 | 1–5 |
 | `aiDriver.finalApproachSpeedKmh` | 12 km/h | 5–20 km/h |
+| `aiDebugLogging` | false | Boolean; streams dedicated AI JSONL diagnostics |
+| `fleet.enabled` | true | Boolean |
+| `fleet.aiPreset` | `standard` | `careful`, `standard`, or `fast` |
+| `fleet.ownerSharePercent` | 35% | 10–90% |
+| `fleet.hiringFee` | $75 | $0–1,000 |
+| `fleet.wagePerTenMinutes` | $12 | $0–250 |
+| `fleet.maxDrivers` | 6 | 1–12 |
+| `fleet.worldLabelDistance` | 400 m | 50–1,000 m in 50 m steps |
+| `fleet.minimumJobDistanceKm` | 1.5 km | 0.5–20 km |
+| `fleet.maximumJobDistanceKm` | 8 km | minimum–50 km |
+| `fleet.passengerJobs` / `deliveryJobs` | true / true | At least one remains enabled |
 | `externalMapEnabled` | true | Boolean |
 | `externalTerrainEnabled` | true | Boolean |
 | `externalMapQuality` | `balanced` | `eco`, `balanced`, or `smooth` |
@@ -89,6 +100,18 @@ The user-facing values above are combined with internal safety constants from `c
 | `reverseEscapeTimeout` | 10 s | Reverse-controller timeout |
 
 See [[AI Driver and Recovery]] for how these values interact with BeamNG AI and Vehicle Lua safety rays.
+
+## Fleet AI presets
+
+Fleet workers use fixed, simplified profiles rather than the player's six-profile/Custom editor. Each worker still receives a separate sanitized supervisor configuration.
+
+| Preset | Aggression | Gap | Braking | Stuck delay | Speed limits | Signals | Overtaking | Clearance | Oncoming | Reverse | Attempts | Approach |
+| --- | ---: | ---: | ---: | ---: | --- | --- | --- | ---: | --- | --- | ---: | ---: |
+| `careful` | 20% | 3.1 s | 2.3 m/s² | 20 s | On | On | Off | 145% | Off | On | 3 | 8 km/h |
+| `standard` | 30% | 2.4 s | 2.8 m/s² | 15 s | On | On | On | 110% | On | On | 3 | 11 km/h |
+| `fast` | 52% | 1.8 s | 3.5 m/s² | 11 s | Off | On | On | 75% | On | On | 4 | 15 km/h |
+
+See [[Fleet Operations]] for hiring, wages, assignments, persistence, and worker lifetime.
 
 ## Offer configuration
 

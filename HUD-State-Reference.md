@@ -20,6 +20,7 @@
 | `shiftHistory` | Object | Restorable shift cards plus current restore status/ID |
 | `currentVehicle` | Object | Selected vehicle identity, preview, odometer, work totals, and availability |
 | `autopilot` | Object | Availability, enabled/suspended state, supervisor status, reason, stuck time and recovery attempt |
+| `fleet` | Object | Fleet availability, economy, persistent totals, active drivers, garage/traffic candidates, and map markers |
 | `driverProfile` | Object | `{fullName, avatar}` header summary |
 | `passengerOnboard` | Boolean | Current phase logically contains a passenger |
 | `deliveryOnboard` | Boolean | Current phase logically contains loaded cargo |
@@ -52,6 +53,24 @@ penaltyLoss, netIncome, averageRating, energyType, energyPercent
 ```
 
 Known statuses are `off`, `planning`, `driving`, `waitingSignal`, `waitingTraffic`, `recovering`, `approaching`, `stopping`, `paused`, and `unavailable`. See [[AI Driver and Recovery]].
+
+### Fleet projection
+
+```js
+{
+  enabled, activeDrivers, maxDrivers,
+  hiringFee, wagePerTenMinutes, ownerSharePercent, canAffordHire,
+  stats: { rides, passengerRides, deliveryRides, distanceMeters,
+           grossRevenue, ownerRevenue, wages, hiringFees },
+  drivers: [{ id, vehicleId, name, preview, source, status, jobType,
+              progress, remainingMeters, ai, stats }],
+  markers: [{ id, position: [x, y, z], name }],
+  trafficCandidates: [{ vehicleId, name, distance }],
+  garage: [{ key, modelKey, configKey, name, preview }]
+}
+```
+
+`drivers` are live, session-scoped BeamNG vehicles. `stats` are persistent. Marker positions are also included in Connected Phone map publication, while the native minimap obtains equivalent markers from the fleet manager's renderer. See [[Fleet Operations]].
 
 ## Dispatcher and queued offer
 

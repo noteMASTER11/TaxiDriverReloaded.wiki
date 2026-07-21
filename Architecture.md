@@ -14,6 +14,9 @@ flowchart TB
     Publisher[hudPublisher.lua<br/>epochs, snapshots, patches]
     Domains[Routing, persistence, shifts,<br/>economy, profile, events]
     Supervisor[autopilot.lua<br/>AI supervisor]
+    Fleet[fleetManager.lua<br/>economy + worker lifecycle]
+    Workers[fleetWorker.lua<br/>one AI instance per taxi]
+    AIJournal[aiLogger.lua<br/>streaming JSONL diagnostics]
     Bridge[lanBridge.lua<br/>LAN TCP proxy]
   end
 
@@ -31,6 +34,10 @@ flowchart TB
   Publisher <--> Orchestrator
   Orchestrator <--> Domains
   Orchestrator <--> Supervisor
+  Orchestrator <--> Fleet
+  Fleet <--> Workers
+  Workers <--> Supervisor
+  Supervisor --> AIJournal
   Orchestrator <-->|Vehicle Bridge| Telemetry
   Orchestrator <-->|lazy commands| Cargo
   Supervisor <-->|path and completion callbacks| Recovery
@@ -54,6 +61,9 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/tripEvents.lua` | Optional cancellations, route changes, tips, and fragile cargo rules |
 | `lua/ge/extensions/taxiDriver/autopilot.lua` | Native-AI route supervision, following, signals, overtaking, exact approach, and recovery state |
 | `lua/ge/extensions/taxiDriver/autopilotPerception.lua` | Road/obstacle geometry and collision-checked local bypass planning |
+| `lua/ge/extensions/taxiDriver/aiLogger.lua` | Opt-in streaming JSONL journal for AI route, target, traffic, controller, gearbox, recovery, and damage events |
+| `lua/ge/extensions/taxiDriver/fleetManager.lua` | Fleet hiring, economy, persistence, native/world markers, and employee lifecycle |
+| `lua/ge/extensions/taxiDriver/fleetWorker.lua` | One isolated assignment state and `autopilot.lua` instance per hired vehicle |
 | `lua/ge/extensions/taxiDriver/config.lua` | Static runtime, offer, balance, difficulty, fuel, and phase configuration |
 | `lua/ge/extensions/taxiDriver/identity.lua` | Passenger-name pools and driver-avatar whitelist |
 | `lua/ge/extensions/taxiDriver/passengerMood.lua` | Pure mood calculations and event severity functions |
@@ -106,6 +116,7 @@ It additionally uses `gameplay/route/route`, `gameplay/traffic/trafficUtils`, ma
 - station, refueling session, and fuel detour
 - minimap/navigation ownership
 - `shiftTracker` current totals, `shiftHistory` active snapshot identity, AI-use flag, and the active order's optional random event
+- `fleetManager` session workers, worker routes, wage clocks, assignment state, and cached nearby traffic candidates
 
 ### State publication and recovery
 
@@ -147,6 +158,7 @@ sequenceDiagram
 - Refueling progress uses the same configured HUD interval instead of a separate 0.1-second stream.
 - Vehicle lifecycle callbacks start a 1.5-second quiet period before telemetry, cargo, energy, and identity work resume.
 - External HTTP and WebSocket proxy traffic is pumped non-blockingly before heartbeat evaluation, including while gameplay is paused or offline.
+- Fleet workers update independently with simulation time; aggregate HUD data is refreshed once per second, nearby traffic candidates are cached for two seconds, and dirty fleet statistics are flushed after a five-second debounce.
 
 The split means pause-safe gameplay with a responsive CEF interface.
 
@@ -170,11 +182,13 @@ The bridge accepts a bounded number of clients, uses non-blocking reads/writes a
 
 The map is not a screenshot or duplicated HTML renderer. TaxiDriver loads `ui_apps_minimap_minimap`, changes it to rectangular mode while owned, and reports the phone map rectangle in normalized screen coordinates.
 
-Three occlusion rectangles protect:
+Five occlusion rectangles protect:
 
 - route/arrival information;
 - speed-limit sign;
-- phone notifications.
+- phone notifications;
+- the AI control overlay;
+- the fleet **Active drivers** overlay.
 
 All transforms and prior minimap settings are reset when the route screen disappears.
 
