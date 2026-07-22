@@ -31,16 +31,36 @@ The feature is deliberately **off by default on every UI App start**. Enabling i
 ```text
 Phone browser
   → http://<private-ip>:8085
-  → TaxiDriver LuaSocket LAN bridge
-  → 127.0.0.1:8085
-  → BeamNG native External UI server
+  → BeamNG native all-interface External UI server
   → bng-ext-app-v1 WebSocket
   → TaxiDriver GE Lua state
 ```
 
-BeamNG.drive 0.38.6 can advertise a private IPv4 address while the native server actually listens only on loopback. TaxiDriver 2.21.8 adds an in-mod raw TCP bridge that binds to the computer's selected private IPv4 address. It transparently forwards HTTP and WebSocket traffic to the loopback server; no companion executable or background service is required.
+TaxiDriver 3.2.1 Beta starts BeamNG's native server on `any:8085`. No companion executable, background service, or second TCP proxy is used. Existing firewall permission for `BeamNG.drive.x64.exe` controls whether another device can reach the listener.
 
-The bridge runs inside the BeamNG.drive process. Existing firewall permission for BeamNG.drive therefore controls whether another device can reach it.
+### Windows IPv4 discovery
+
+BeamNG 0.38.6 may return `127.0.0.1` and an incomplete adapter list even though Windows has a usable Wi-Fi/Ethernet address. TaxiDriver therefore evaluates multiple sources:
+
+1. BeamNG's adapter list;
+2. the address returned by the native server;
+3. the local address selected by a UDP route probe, which sends no payload;
+4. all IPv4 results from LuaSocket `gethostname()` + Winsock `getaddrinfo()`;
+5. the previously confirmed address from `lan.json`, when present.
+
+Loopback, APIPA, malformed, and non-private addresses are rejected. Every remaining candidate must pass a real bind test. Physical Wi-Fi/Ethernet descriptions are preferred, common VPN/virtual adapters are penalized, and private-subnet/source scores break remaining ties.
+
+```mermaid
+flowchart TD
+  Start[Enable Share] --> Server[Start native any:8085 server]
+  Server --> Collect[Collect candidates from five sources]
+  Collect --> Filter[Private IPv4 validation]
+  Filter --> Bind[Per-address bind test]
+  Bind --> Rank[Rank physical/source/subnet signals]
+  Rank --> Winner{Winner found?}
+  Winner -->|yes| QR[Save identity and show QR]
+  Winner -->|no| Diagnostic[Hide empty QR and show diagnostic]
+```
 
 ## Pairing identity
 
@@ -50,7 +70,7 @@ TaxiDriver stores a stable random token and the last selected LAN address in:
 current/settings/TaxiDriver/lan.json
 ```
 
-Changing the toggle does not regenerate the token. The token prevents accidental use of an incomplete URL, but it is not a substitute for network isolation or HTTPS. Enable the feature only on a trusted local network and do not publish the URL.
+The file is written only after startup confirms a usable LAN address. Deleting it forces complete discovery and generates a new token. Changing the toggle normally keeps the token. The token prevents accidental use of an incomplete URL, but it is not a substitute for network isolation or HTTPS. Enable the feature only on a trusted local network and do not publish the URL.
 
 ## Loading and synchronization
 
@@ -132,7 +152,7 @@ Check all of the following:
 
 ### The URL is empty or the toggle returns to off
 
-TaxiDriver could not start the native External UI server or bind the LAN bridge. Search `beamng.log` for `taxiDriverLan`. A bind error usually means port 8085 is occupied or the selected network adapter disappeared.
+TaxiDriver could not start the native External UI server or select a bindable LAN address. Version 3.2.1 Beta hides the empty QR container and shows the immediate diagnostic in Settings. Search `beamng.log` for `[TaxiDriver] area=lan` and inspect `native_server_started`, `adapter_discovery`, `route_discovery`, `hostname_discovery`, `address_candidate`, `address_selected`, and `external_ui_unavailable`. A failed server start can mean port 8085 is occupied; zero viable candidates means Windows/BeamNG did not expose a private bindable IPv4.
 
 ## Security and limitations
 

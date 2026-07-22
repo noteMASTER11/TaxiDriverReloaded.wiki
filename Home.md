@@ -2,7 +2,7 @@
 
 TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam. It runs as the `TaxiDriverHUD` UI App and combines dynamic road-graph orders, passenger behavior, navigation, fares, persistent progression, and optional paid refueling.
 
-> Documentation version: **3.2.0 Beta**<br>
+> Documentation version: **3.2.1 Beta**<br>
 > Target game version: **BeamNG.drive 0.38.6**
 
 ## Start here
@@ -33,14 +33,14 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 | Fleet | Garage/traffic hiring, independent supervised AI workers, wages and owner share, live map/world markers, and persistent operating statistics |
 | Persistence | Separate general settings, shareable difficulty, profile, progress, per-vehicle history, restorable shift history, and LAN identity JSON documents |
 | UI | Responsive AngularJS BeamNG UI App with a consistent type scale, 80–180% full-interface scaling, nine localizations, adaptive review pagination, revisioned state recovery, sticky trip controls, seven sound groups, and a separate minimized dashboard |
-| Connected phone | Experimental responsive Web UI with QR pairing, revisioned live state, Eco/Balanced/Smooth map modes, optional terrain, phone-specific map zoom, iOS-safe event audio, full road-map export, and an in-mod LAN bridge |
+| Connected phone | Experimental responsive Web UI with QR pairing, native all-interface listening, ranked Windows LAN discovery, revisioned live state, Eco/Balanced/Smooth map modes, optional terrain, phone-specific map zoom, iOS-safe event audio, and full road-map export |
 | Vehicle integration | Lazy-loaded telemetry and cargo extensions with a guarded settle period around BeamNG Vehicle Config changes |
 | Diagnostics | Structured `[TaxiDriver]` runtime logging plus opt-in streaming JSONL journals for AI route, controller, gearbox, obstacle, signal, recovery, and damage analysis |
 
 ## Repository and releases
 
 - [Source repository](https://github.com/noteMASTER11/TaxiDriverReloaded)
-- [3.2.0 Beta prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.2.0-beta)
+- [3.2.1 Beta prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.2.1-beta)
 - [Latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest)
 - [Original TaxiDriver by Incognito](https://www.beamng.com/resources/taxidriver.28763/)
 

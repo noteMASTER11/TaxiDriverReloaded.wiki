@@ -17,7 +17,8 @@ flowchart TB
     Fleet[fleetManager.lua<br/>economy + worker lifecycle]
     Workers[fleetWorker.lua<br/>one AI instance per taxi]
     AIJournal[aiLogger.lua<br/>streaming JSONL diagnostics]
-    Bridge[lanBridge.lua<br/>LAN TCP proxy]
+    Bridge[lanBridge.lua<br/>native External UI + map export]
+    Network[networkAddress.lua<br/>LAN candidate ranking]
   end
 
   subgraph VL[Lazy Vehicle Lua]
@@ -30,6 +31,7 @@ flowchart TB
 
   HUD <-->|engineLua / guihooks| Orchestrator
   Phone <-->|HTTP + WebSocket| Bridge
+  Network --> Bridge
   Bridge <--> Publisher
   Publisher <--> Orchestrator
   Orchestrator <--> Domains
@@ -70,7 +72,8 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/offerGenerator.lua` | Incremental coroutine job scheduler |
 | `lua/ge/extensions/taxiDriver/routeDiversity.lua` | Spatial route-pair history and endpoint diversity validation |
 | `lua/ge/extensions/taxiDriver/delivery.lua` | Cargo weight, fare premium, impact damage, and delivery-rating calculations |
-| `lua/ge/extensions/taxiDriver/lanBridge.lua` | External UI lifecycle, stable pairing identity, LAN address selection, raw TCP bridge, complete road export, and external vehicle snapshots |
+| `lua/ge/extensions/taxiDriver/lanBridge.lua` | Native External UI lifecycle, stable pairing identity, Windows LAN discovery, complete road export, and external vehicle snapshots |
+| `lua/ge/extensions/taxiDriver/networkAddress.lua` | Private IPv4 validation, adapter classification, bind verification, candidate scoring, and deterministic selection |
 | `lua/ge/extensions/taxiDriver/hudPublisher.lua` | Full HUD snapshots, compact field patches, epochs, revisions, and resynchronization checks |
 | `lua/ge/extensions/taxiDriver/vehicleScanGuard.lua` | Vehicle Config suspension, VM lifecycle generations, and stable-VM settle timing |
 | `lua/ge/extensions/taxiDriver/logger.lua` | Structured `[TaxiDriver]` operations, runtime, LAN, vehicle, warning, and error records |
@@ -157,7 +160,7 @@ sequenceDiagram
 - With Connected Phone active, periodic updates use revisioned field-level patches; full snapshots remain available for load and recovery.
 - Refueling progress uses the same configured HUD interval instead of a separate 0.1-second stream.
 - Vehicle lifecycle callbacks start a 1.5-second quiet period before telemetry, cargo, energy, and identity work resume.
-- External HTTP and WebSocket proxy traffic is pumped non-blockingly before heartbeat evaluation, including while gameplay is paused or offline.
+- BeamNG's native External UI transport owns HTTP and WebSocket traffic; the update loop services heartbeats, state patches, and map publication without a second TCP relay.
 - Fleet workers update independently with simulation time; aggregate HUD data is refreshed once per second, nearby traffic candidates are cached for two seconds, and dirty fleet statistics are flushed after a five-second debounce.
 
 The split means pause-safe gameplay with a responsive CEF interface.
@@ -174,9 +177,27 @@ Every HUD stream has an epoch and revision. Clients reject stale or out-of-order
 
 ## Experimental External Web UI
 
-BeamNG 0.38.6 may create its native External UI listener only on `127.0.0.1` even when it reports a LAN address. `lanBridge.lua` therefore binds TCP port `8085` specifically to the selected private IPv4 address and proxies raw traffic to `127.0.0.1:8085`. Because the proxy is byte-transparent, it carries both static HTTP assets and the `bng-ext-app-v1` WebSocket without maintaining a second gameplay state.
+`lanBridge.lua` starts BeamNG's native `bng-ext-app-v1` server with listen address `any` on TCP port `8085`. The same native listener serves static HTTP assets and WebSocket traffic, so no companion process or duplicate gameplay state is required.
 
-The bridge accepts a bounded number of clients, uses non-blocking reads/writes and bounded buffers, and is started only after the player enables Connected phone. The setting is session-only and returns to off whenever the UI App or mod starts. See [[External Web UI]].
+BeamNG 0.38.6 can still report only `127.0.0.1` on some Windows installations. Address publication is therefore independent from the server's returned label. `networkAddress.lua` combines BeamNG adapter entries, the native result, a UDP route probe, Winsock hostname resolution, and the last confirmed address. It rejects loopback/APIPA/non-private values, verifies that BeamNG can bind each candidate, penalizes known virtual/VPN descriptions, and ranks the remaining interfaces.
+
+```mermaid
+flowchart LR
+  Toggle[Share enabled] --> Native[Create native server on any:8085]
+  Native --> Sources{Collect IPv4 candidates}
+  Sources --> Beam[BeamNG adapters]
+  Sources --> Route[Windows route socket]
+  Sources --> DNS[Winsock hostname resolution]
+  Sources --> Saved[Last confirmed address]
+  Beam --> Rank[Validate + bind-test + rank]
+  Route --> Rank
+  DNS --> Rank
+  Saved --> Rank
+  Rank -->|winner| Persist[Write lan.json and publish QR]
+  Rank -->|none| Error[Localized unavailable state + diagnostics]
+```
+
+The server is started only after the player enables Connected phone. Sharing is session-only and returns to off whenever the UI App or mod starts. See [[External Web UI]].
 
 ## Native minimap integration
 

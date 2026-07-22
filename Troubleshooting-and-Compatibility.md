@@ -145,15 +145,18 @@ Connected phone is experimental. It requires:
 - both devices on the same LAN without guest/client isolation;
 - the Connected phone toggle enabled for the current session.
 
-If another process occupies port 8085, TaxiDriver cannot bind its LAN bridge. If BeamNG.drive is denied network access, the bridge can run locally but the phone cannot reach it. A URL working at `127.0.0.1` tests only loopback and does not verify subnet access.
+If another process occupies port 8085, BeamNG cannot create the native all-interface listener. If BeamNG.drive is denied network access, the server can run locally but the phone cannot reach it. A URL working at `127.0.0.1` tests only loopback and does not verify subnet access.
 
-Search `beamng.log` for `taxiDriverLan`. Successful startup includes a line similar to:
+Install 3.2.1 Beta or newer when Share shows an empty QR or writes `127.0.0.1`. The mod now falls back to Windows hostname resolution when BeamNG exposes only loopback. Search `beamng.log` for `[TaxiDriver] area=lan`. Successful startup includes records similar to:
 
 ```text
-LAN bridge listening on 192.168.x.x:8085 -> 127.0.0.1:8085
+hostname_discovery count=2 hostname="DESKTOP-..." success=true
+address_candidate address="192.168.x.x" bindable=true score=50
+address_selected address="192.168.x.x" candidateCount=2
+external_ui_started address="192.168.x.x" port=8085 transport="native_any"
 ```
 
-Also check VPN/virtual adapters and router AP isolation. See [[External Web UI]] for the complete checklist.
+`lan.json` is written only after a candidate succeeds. Its absence after a failed attempt is therefore expected. Also check VPN/virtual adapters and router AP isolation. See [[External Web UI]] for the complete checklist.
 
 ## External Web UI connects but Live trip state fails
 

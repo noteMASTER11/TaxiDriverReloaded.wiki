@@ -118,7 +118,7 @@ Each of the seven pools also has its own switch: interface clicks, new rides, go
 
 ## Connected phone
 
-The experimental Connected phone category starts the in-mod LAN bridge, displays a private-network URL and QR code, and reports connection status. It requires free TCP port 8085 and firewall network permission for BeamNG.drive. The toggle is never restored automatically. See [[External Web UI]].
+The experimental Connected phone category starts BeamNG's native all-interface External UI server, discovers and verifies a private-network address, displays its URL and QR code, and reports connection status. It requires free TCP port 8085 and firewall network permission for BeamNG.drive. The toggle is never restored automatically. See [[External Web UI]].
 
 Version 3.0.0 Beta adds persistent performance controls to this category: external map enablement, terrain-layer enablement, and Eco/Balanced/Smooth quality. They affect only the external browser. Sharing itself remains session-only and always starts disabled.
 
