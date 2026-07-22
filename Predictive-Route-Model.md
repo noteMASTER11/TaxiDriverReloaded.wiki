@@ -58,7 +58,7 @@ Every drivable edge within the configured access radius is considered; edges are
 For an edge from $a$ to $b$, the closest point to the target is
 
 $$
-\tau_e=\operatorname{clamp}\left(
+\tau_e=\mathrm{clamp}\left(
 \frac{(t-a)\cdot(b-a)}{\lVert b-a\rVert^2},0,1
 \right),
 $$
@@ -90,7 +90,7 @@ flowchart TD
 TaxiDriver takes both nodes of the road closest to the vehicle and both nodes of every access edge. At most four start/end combinations are requested from BeamNG's graph for each access edge:
 
 $$
-P_{ij}=\operatorname{ShortestPath}_G(s_i,a_j),
+P_{ij}=\mathrm{ShortestPath}_G(s_i,a_j),
 \qquad s_i\in\{s_a,s_b\},\quad a_j\in\{a_a,a_b\}.
 $$
 
@@ -103,7 +103,7 @@ Shortest graph distance alone is insufficient near parallel roads, divided carri
 For segment $[r_j,r_{j+1}]$:
 
 $$
-\hat\tau_{ij}=\operatorname{clamp}\left(
+\hat\tau_{ij}=\mathrm{clamp}\left(
 \frac{(p_i-r_j)\cdot(r_{j+1}-r_j)}{\lVert r_{j+1}-r_j\rVert^2},0,1
 \right),
 $$
