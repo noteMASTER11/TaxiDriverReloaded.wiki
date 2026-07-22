@@ -16,7 +16,7 @@ flowchart TB
     Supervisor[autopilot.lua<br/>AI supervisor]
     Perception[autopilotPerception.lua<br/>predictive route + spatial model]
     Fleet[fleetManager.lua<br/>economy + worker lifecycle]
-    Workers[fleetWorker.lua<br/>one AI instance per taxi]
+    Workers[fleetWorker.lua<br/>lightweight native-route workers]
     AIJournal[aiLogger.lua<br/>streaming JSONL diagnostics]
     Bridge[lanBridge.lua<br/>native External UI + map export]
     Network[networkAddress.lua<br/>LAN candidate ranking]
@@ -40,7 +40,7 @@ flowchart TB
   Supervisor <--> Perception
   Orchestrator <--> Fleet
   Fleet <--> Workers
-  Workers <--> Supervisor
+  Workers --> BeamNG
   Supervisor --> AIJournal
   Orchestrator <-->|Vehicle Bridge| Telemetry
   Orchestrator <-->|lazy commands| Cargo
@@ -67,7 +67,7 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/autopilotPerception.lua` | Predictive road-access selection, reference alignment, vehicle-aligned sensor fans, surface/footprint checks, local suffixes, and spatial recovery graph |
 | `lua/ge/extensions/taxiDriver/aiLogger.lua` | Opt-in streaming JSONL journal for AI route, target, traffic, controller, gearbox, recovery, and damage events |
 | `lua/ge/extensions/taxiDriver/fleetManager.lua` | Fleet hiring, economy, persistence, native/world markers, and employee lifecycle |
-| `lua/ge/extensions/taxiDriver/fleetWorker.lua` | One isolated assignment state and `autopilot.lua` instance per hired vehicle |
+| `lua/ge/extensions/taxiDriver/fleetWorker.lua` | Lightweight per-vehicle assignment progress, native route dispatch, current-segment replanning, and bounded failure hand-off |
 | `lua/ge/extensions/taxiDriver/config.lua` | Static runtime, offer, balance, difficulty, fuel, and phase configuration |
 | `lua/ge/extensions/taxiDriver/identity.lua` | Passenger-name pools and driver-avatar whitelist |
 | `lua/ge/extensions/taxiDriver/passengerMood.lua` | Pure mood calculations and event severity functions |
@@ -165,9 +165,26 @@ sequenceDiagram
 - Refueling progress uses the same configured HUD interval instead of a separate 0.1-second stream.
 - Vehicle lifecycle callbacks start a 1.5-second quiet period before telemetry, cargo, energy, and identity work resume.
 - BeamNG's native External UI transport owns HTTP and WebSocket traffic when its LAN listener is reachable. Otherwise the update loop pumps a bounded non-blocking byte proxy from the selected private IPv4 to the game's loopback listener.
-- Fleet workers update independently with simulation time; aggregate HUD data is refreshed once per second, nearby traffic candidates are cached for two seconds, and dirty fleet statistics are flushed after a five-second debounce.
+- Fleet workers monitor independently every 250 ms with four staggered update phases; aggregate HUD data is refreshed once per second, nearby hiring candidates are cached for two seconds, and dirty fleet statistics are flushed after a five-second debounce.
 
 The split means pause-safe gameplay with a responsive CEF interface.
+
+## Player AI and Fleet AI boundary
+
+The player's optional AI Driver and hired Fleet drivers share BeamNG's road graph but no longer share a supervisor instance or perception workload.
+
+```mermaid
+flowchart LR
+  Route[TaxiDriver road route] --> Choice{Vehicle role}
+  Choice -->|Player vehicle| Player[autopilot.lua]
+  Player --> Predict[Predictive access model<br/>spatial rays and local A*]
+  Predict --> Recovery[Vehicle Lua exact approach<br/>collision and reverse recovery]
+  Choice -->|Hired Fleet vehicle| Worker[fleetWorker.lua]
+  Worker --> Native[BeamNG ai.driveUsingPath]
+  Worker --> Monitor[Staggered progress monitor<br/>bounded current-segment replans]
+```
+
+This boundary is intentional. Predictive AI remains an interactive, visualizable experiment for one player vehicle. Fleet employees favor predictable CPU cost: no per-worker scene scan, surface-ray fan, parked-vehicle enrollment, spatial graph, exact-approach controller, or gearbox override is created.
 
 ## UI communication
 

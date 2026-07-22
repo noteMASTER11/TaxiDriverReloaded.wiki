@@ -1,5 +1,28 @@
 # Changelog
 
+## 3.3.1 Beta — Lightweight Fleet Routing
+
+This focused prerelease separates hired Fleet drivers from the experimental predictive AI Driver used by the player's vehicle.
+
+### Fleet architecture and performance
+
+- Replaced a full predictive/spatial AI supervisor per hired vehicle with a lightweight worker using BeamNG's native `ai.driveUsingPath`.
+- Removed per-Fleet-worker scene scans, spatial sensor fans, local A* searches, parked-vehicle tracking, exact-approach controllers, and gearbox overrides.
+- Kept the player's predictive AI Driver unchanged and isolated from Fleet route decisions.
+- Staggered 250 ms employee monitoring across four update phases to prevent all workers checking on the same simulation tick.
+- Preserved persistent hired vehicles, purple map/world markers, assignments, wages, owner share, and operating statistics.
+
+### Route recovery
+
+- Rebuilds failed routes from the employee's current road segment and removes already passed nodes instead of sending the vehicle back toward the route origin.
+- Validates native `Route Done` against the physical target before accepting arrival.
+- Uses a minimum 45-second no-progress window, at most three replans, and safe job abandonment/replacement when a destination remains unreachable.
+- Added Lua combinatorics for native route dispatch, passed-node trimming, current-segment replanning, bounded recovery, and manager failure hand-off.
+
+Existing 3.3.0 Beta settings, progress, Fleet records, vehicle history, and shift history remain compatible. UI cache revision: `331-beta`.
+
+Release: [TaxiDriver Reloaded 3.3.1 Beta — Lightweight Fleet Routing](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.3.1-beta)
+
 ## 3.3.0 Beta — Predictive Routing and Spatial AI
 
 This cumulative prerelease contains every change made after `3.2.0-beta`, including the Connected Phone reliability changes first published in 3.2.1 Beta.

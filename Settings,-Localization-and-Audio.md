@@ -86,7 +86,7 @@ The Fleet category controls background employees separately from the player's AI
 | Setting | Values/default | Effect |
 | --- | --- | --- |
 | Fleet enabled | On | Allows hiring and fleet simulation |
-| AI preset | Standard | Careful, Standard, or Fast fixed worker profile |
+| AI preset | Standard | Careful, Standard, or Fast native aggression/speed profile |
 | Owner share | 10–90%, 35% | Portion of a completed worker fare credited to the player |
 | Hiring fee | $0–1,000, $75 | One-time cost for each garage or traffic hire |
 | Wage per 10 minutes | $0–250, $12 | Recurring salary; an unpaid worker suspends its route |
@@ -96,6 +96,8 @@ The Fleet category controls background employees separately from the player's AI
 | Delivery jobs | On | Allows cargo assignments |
 
 If both job switches are turned off, validation restores passenger work so employees always have an eligible assignment type. See [[Fleet Operations]].
+
+Fleet presets do not copy the player's predictive AI Driver settings. Background employees use BeamNG's native route follower plus a lightweight, staggered progress monitor and bounded current-segment replanning.
 
 ## Navigation
 

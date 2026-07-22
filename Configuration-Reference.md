@@ -111,13 +111,15 @@ See [[AI Driver and Recovery]] for runtime behavior and [[Predictive Route Model
 
 ## Fleet AI presets
 
-Fleet workers use fixed, simplified profiles rather than the player's six-profile/Custom editor. Each worker still receives a separate sanitized supervisor configuration.
+Fleet workers use fixed profiles rather than the player's six-profile/Custom editor. Since 3.3.1 Beta, only the fields relevant to the lightweight native route worker are applied; legacy detailed fields remain in the sanitized preset tables for save compatibility but do not instantiate the predictive supervisor.
 
-| Preset | Aggression | Gap | Braking | Stuck delay | Speed limits | Signals | Overtaking | Clearance | Oncoming | Reverse | Attempts | Approach |
-| --- | ---: | ---: | ---: | ---: | --- | --- | --- | ---: | --- | --- | ---: | ---: |
-| `careful` | 20% | 3.1 s | 2.3 m/s² | 20 s | On | On | Off | 145% | Off | On | 3 | 8 km/h |
-| `standard` | 30% | 2.4 s | 2.8 m/s² | 15 s | On | On | On | 110% | On | On | 3 | 11 km/h |
-| `fast` | 52% | 1.8 s | 3.5 m/s² | 11 s | Off | On | On | 75% | On | On | 4 | 15 km/h |
+| Preset | Native aggression | Native speed mode | Effective no-progress window | Replans |
+| --- | ---: | --- | ---: | ---: |
+| `careful` | 20% | Legal | 45 s minimum | 3 |
+| `standard` | 30% | Legal | 45 s minimum | 3 |
+| `fast` | 52% | Unrestricted | 45 s minimum | 3 |
+
+All Fleet workers use native `avoidCars="on"`, `driveInLane="on"`, recover-on-crash, and enabled electrics. Monitoring runs every 250 ms with per-worker phase offsets. A retry starts from the current closest road segment, and an assignment is abandoned after the bounded retry budget.
 
 See [[Fleet Operations]] for hiring, wages, assignments, persistence, and worker lifetime.
 

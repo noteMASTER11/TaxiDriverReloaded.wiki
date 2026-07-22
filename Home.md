@@ -2,7 +2,7 @@
 
 TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam. It runs as the `TaxiDriverHUD` UI App and combines dynamic road-graph orders, passenger behavior, navigation, fares, persistent progression, and optional paid refueling.
 
-> Documentation version: **3.3.0 Beta**<br>
+> Documentation version: **3.3.1 Beta**<br>
 > Target game version: **BeamNG.drive 0.38.6**
 
 ## Start here
@@ -31,7 +31,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 | Economy | Distance/time fare, rating bonus, cargo weight premium, capped penalties, persistent wallet |
 | Realistic mode | Paid fuel/energy, station routing, Magic Fuel fallback, quick-fill presets, projections, and timed refueling |
 | AI driver | Experimental configurable BeamNG AI supervisor with predictive road-access selection, vehicle-aligned 180° sensing, surface/footprint checks, forward/reverse recovery, trajectory braking, and world-space decision visualization |
-| Fleet | Garage/traffic hiring, independent supervised AI workers, wages and owner share, live map/world markers, and persistent operating statistics |
+| Fleet | Garage/traffic hiring, lightweight persistent native-route workers, bounded current-segment replanning, wages and owner share, live map/world markers, and persistent operating statistics |
 | Persistence | Separate general settings, shareable difficulty, profile, progress, per-vehicle history, restorable shift history, and LAN identity JSON documents |
 | UI | Responsive AngularJS BeamNG UI App with a consistent type scale, 80–180% full-interface scaling, nine localizations, adaptive review pagination, revisioned state recovery, sticky trip controls, seven sound groups, and a separate minimized dashboard |
 | Connected phone | Experimental responsive Web UI with QR pairing, native-listener/LAN-proxy fallback, ranked Windows LAN discovery, revisioned live state, Eco/Balanced/Smooth map modes, optional terrain, phone-specific map zoom, iOS-safe event audio, and full road-map export |
@@ -41,7 +41,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 ## Repository and releases
 
 - [Source repository](https://github.com/noteMASTER11/TaxiDriverReloaded)
-- [3.3.0 Beta prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.3.0-beta)
+- [3.3.1 Beta prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.3.1-beta)
 - [Latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest)
 - [Original TaxiDriver by Incognito](https://www.beamng.com/resources/taxidriver.28763/)
 

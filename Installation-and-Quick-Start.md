@@ -9,7 +9,7 @@
 
 ## Install the packaged mod
 
-1. Download `taxidriver.zip` from the [3.3.0 Beta prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.3.0-beta), or use the [latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest).
+1. Download `taxidriver.zip` from the [3.3.1 Beta prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.3.1-beta), or use the [latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest).
 2. Copy it to:
 
    ```text
