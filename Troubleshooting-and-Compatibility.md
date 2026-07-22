@@ -192,7 +192,7 @@ Restore a compatible backup or allow the file to be recreated.
 
 ## AI reports Route Done before the destination
 
-Install 3.1.0 Beta or newer. TaxiDriver now observes BeamNG's native `Route Done` immediately, compares the vehicle against the physical trip/fuel target, and starts a low-speed exact approach when the road node ends outside the trigger. With debug logging enabled, look for `route_done_before_target`, `direct_approach_started`, and `direct_approach_completed` under `[TaxiDriver] area=autopilot`.
+Install 3.3.0 Beta or newer. TaxiDriver observes BeamNG's native `Route Done`, compares the vehicle against the physical trip/fuel target, and uses a predictive graph-access plus free-space suffix before the last entrance when possible. With debug logging enabled, look for `proactive_graph_approach_started`, `direct_approach_started`, and `direct_approach_completed` under `[TaxiDriver] area=autopilot`. The planner record includes route cost, graph/access nodes, target error, candidate counts, and clearance.
 
 ## AI remains at Watching for clear lane
 
@@ -215,6 +215,8 @@ Enable **AI trip debug log** in AI Driver settings before taking control. TaxiDr
 ```
 
 Reproduce the problem, then disable AI manually. Attach that JSONL file together with `beamng.log`, the map, vehicle/configuration, target type, and the visible traffic arrangement. The AI journal is flushed record by record, so it is still useful after a crash. Leave the switch off during ordinary play when detailed telemetry is not required.
+
+For a visible planning error, also enable **Visualize AI decisions** and capture a screenshot showing the vehicle, target, colored rays, and green selected polyline. Blue rays are clear, red rays/candidates are blocked or rejected, amber paths are feasible alternatives, and green nodes/path are selected. Disable the overlay after diagnosis. See [[Predictive Route Model]] for the exact interpretation.
 
 ## A saved shift disappeared or cannot be restored
 

@@ -14,6 +14,7 @@ flowchart TB
     Publisher[hudPublisher.lua<br/>epochs, snapshots, patches]
     Domains[Routing, persistence, shifts,<br/>economy, profile, events]
     Supervisor[autopilot.lua<br/>AI supervisor]
+    Perception[autopilotPerception.lua<br/>predictive route + spatial model]
     Fleet[fleetManager.lua<br/>economy + worker lifecycle]
     Workers[fleetWorker.lua<br/>one AI instance per taxi]
     AIJournal[aiLogger.lua<br/>streaming JSONL diagnostics]
@@ -36,6 +37,7 @@ flowchart TB
   Publisher <--> Orchestrator
   Orchestrator <--> Domains
   Orchestrator <--> Supervisor
+  Supervisor <--> Perception
   Orchestrator <--> Fleet
   Fleet <--> Workers
   Workers <--> Supervisor
@@ -61,8 +63,8 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/shiftTracker.lua` | Current and previous shift totals and net-income calculation |
 | `lua/ge/extensions/taxiDriver/shiftHistory.lua` | Sanitized 60-second shift snapshots, installed-vehicle validation, and vehicle/energy restoration |
 | `lua/ge/extensions/taxiDriver/tripEvents.lua` | Optional cancellations, route changes, tips, and fragile cargo rules |
-| `lua/ge/extensions/taxiDriver/autopilot.lua` | Native-AI route supervision, following, signals, overtaking, exact approach, and recovery state |
-| `lua/ge/extensions/taxiDriver/autopilotPerception.lua` | Road/obstacle geometry and collision-checked local bypass planning |
+| `lua/ge/extensions/taxiDriver/autopilot.lua` | Native-AI route supervision, proactive target handoff, following, signals, overtaking, exact approach, and recovery state |
+| `lua/ge/extensions/taxiDriver/autopilotPerception.lua` | Predictive road-access selection, reference alignment, vehicle-aligned sensor fans, surface/footprint checks, local suffixes, and spatial recovery graph |
 | `lua/ge/extensions/taxiDriver/aiLogger.lua` | Opt-in streaming JSONL journal for AI route, target, traffic, controller, gearbox, recovery, and damage events |
 | `lua/ge/extensions/taxiDriver/fleetManager.lua` | Fleet hiring, economy, persistence, native/world markers, and employee lifecycle |
 | `lua/ge/extensions/taxiDriver/fleetWorker.lua` | One isolated assignment state and `autopilot.lua` instance per hired vehicle |
@@ -70,6 +72,7 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/identity.lua` | Passenger-name pools and driver-avatar whitelist |
 | `lua/ge/extensions/taxiDriver/passengerMood.lua` | Pure mood calculations and event severity functions |
 | `lua/ge/extensions/taxiDriver/offerGenerator.lua` | Incremental coroutine job scheduler |
+| `lua/ge/extensions/taxiDriver/nextOfferGuard.lua` | Real-time, phase-independent expiry validation for proposed next orders |
 | `lua/ge/extensions/taxiDriver/routeDiversity.lua` | Spatial route-pair history and endpoint diversity validation |
 | `lua/ge/extensions/taxiDriver/delivery.lua` | Cargo weight, fare premium, impact damage, and delivery-rating calculations |
 | `lua/ge/extensions/taxiDriver/lanBridge.lua` | Native External UI lifecycle, stable pairing identity, Windows LAN discovery, complete road export, and external vehicle snapshots |
@@ -156,11 +159,12 @@ sequenceDiagram
 `M.onUpdate(dtReal, dtSim)` services vehicle identity, energy, optional LAN state, and taxi gameplay while the mode is active. Vehicle Config temporarily suspends this work before BeamNG rebuilds the current vehicle VM.
 
 - `updateActiveMode(dtSim)` advances gameplay and refuses to advance timers when `dtSim <= 0`.
+- `nextOfferGuard` advances proposed-order lifetime from `dtReal` before Vehicle Config or gameplay-phase early returns, so a modal cannot survive a paused or corrupted simulation timer.
 - HUD emission is throttled with `dtReal` to approximately every 0.2 seconds.
 - With Connected Phone active, periodic updates use revisioned field-level patches; full snapshots remain available for load and recovery.
 - Refueling progress uses the same configured HUD interval instead of a separate 0.1-second stream.
 - Vehicle lifecycle callbacks start a 1.5-second quiet period before telemetry, cargo, energy, and identity work resume.
-- BeamNG's native External UI transport owns HTTP and WebSocket traffic; the update loop services heartbeats, state patches, and map publication without a second TCP relay.
+- BeamNG's native External UI transport owns HTTP and WebSocket traffic when its LAN listener is reachable. Otherwise the update loop pumps a bounded non-blocking byte proxy from the selected private IPv4 to the game's loopback listener.
 - Fleet workers update independently with simulation time; aggregate HUD data is refreshed once per second, nearby traffic candidates are cached for two seconds, and dirty fleet statistics are flushed after a five-second debounce.
 
 The split means pause-safe gameplay with a responsive CEF interface.
@@ -177,7 +181,11 @@ Every HUD stream has an epoch and revision. Clients reject stale or out-of-order
 
 ## Experimental External Web UI
 
-`lanBridge.lua` starts BeamNG's native `bng-ext-app-v1` server with listen address `any` on TCP port `8085`. The same native listener serves static HTTP assets and WebSocket traffic, so no companion process or duplicate gameplay state is required.
+`lanBridge.lua` starts BeamNG's native `bng-ext-app-v1` server with listen address `any` on TCP port `8085` and probes the selected private IPv4. If that endpoint is reachable, the native server directly serves static HTTP assets and WebSocket traffic. If BeamNG exposes only `127.0.0.1`, TaxiDriver binds the selected LAN address and proxies raw bytes to loopback. Both paths retain one authoritative gameplay state and require no companion process.
+
+## Predictive AI routing
+
+AI target approach is split between a graph-scale access search and a collision-checked local suffix. The remaining native route acts as a reference envelope, preventing a geometrically short graph candidate from starting backwards or jumping to an unrelated parallel road. See [[Predictive Route Model]] for the equations, branch-and-bound selection, 180° sensor model, local A* graph, and execution lifecycle.
 
 BeamNG 0.38.6 can still report only `127.0.0.1` on some Windows installations. Address publication is therefore independent from the server's returned label. `networkAddress.lua` combines BeamNG adapter entries, the native result, a UDP route probe, Winsock hostname resolution, and the last confirmed address. It rejects loopback/APIPA/non-private values, verifies that BeamNG can bind each candidate, penalizes known virtual/VPN descriptions, and ranks the remaining interfaces.
 

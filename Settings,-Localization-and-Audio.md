@@ -75,8 +75,9 @@ The section starts with complete profiles: **Modest Novice**, **Cautious Driver*
 | Recovery attempts | 1–5, 3 | Automatic recovery ceiling before waiting for the player |
 | Exact-approach speed | 5–20 km/h, 12 | Final physical trigger approach speed |
 | AI trip debug log | Off | Streams detailed route, controller, gearbox, obstacle, signal, recovery, and damage records to a dedicated JSONL file only while AI control is active |
+| Visualize AI decisions | Off | Draws the 180° sensor fan, evaluated paths, surface risk, spatial graph, chosen waypoints, and decision status in world space |
 
-These preferences affect only TaxiDriver's optional AI control. They do not alter normal player driving or global traffic AI. See [[AI Driver and Recovery]].
+These preferences affect only TaxiDriver's optional AI control. They do not alter normal player driving or global traffic AI. The visualization refreshes its strategic model every 330 ms and is intended for diagnosis. See [[AI Driver and Recovery]] and [[Predictive Route Model]].
 
 ## Fleet
 
@@ -118,7 +119,7 @@ Each of the seven pools also has its own switch: interface clicks, new rides, go
 
 ## Connected phone
 
-The experimental Connected phone category starts BeamNG's native all-interface External UI server, discovers and verifies a private-network address, displays its URL and QR code, and reports connection status. It requires free TCP port 8085 and firewall network permission for BeamNG.drive. The toggle is never restored automatically. See [[External Web UI]].
+The experimental Connected phone category starts BeamNG's External UI server, discovers and verifies a private-network address, tests native LAN reachability, falls back to a LAN-to-loopback proxy when required, displays its URL and QR code, and reports connection status. It requires free TCP port 8085 and firewall network permission for BeamNG.drive. The toggle is never restored automatically. See [[External Web UI]].
 
 Version 3.0.0 Beta adds persistent performance controls to this category: external map enablement, terrain-layer enablement, and Eco/Balanced/Smooth quality. They affect only the external browser. Sharing itself remains session-only and always starts disabled.
 

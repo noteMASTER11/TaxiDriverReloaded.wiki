@@ -31,12 +31,13 @@ The feature is deliberately **off by default on every UI App start**. Enabling i
 ```text
 Phone browser
   → http://<private-ip>:8085
-  → BeamNG native all-interface External UI server
-  → bng-ext-app-v1 WebSocket
+  → BeamNG native LAN listener, when reachable
+     OR TaxiDriver non-blocking LAN → loopback byte proxy
+  → BeamNG bng-ext-app-v1 WebSocket
   → TaxiDriver GE Lua state
 ```
 
-TaxiDriver 3.2.1 Beta starts BeamNG's native server on `any:8085`. No companion executable, background service, or second TCP proxy is used. Existing firewall permission for `BeamNG.drive.x64.exe` controls whether another device can reach the listener.
+TaxiDriver 3.3.0 Beta starts BeamNG's native server on `any:8085` and then probes the chosen private address. A reachable native endpoint is used directly. If BeamNG created only a loopback listener, TaxiDriver starts a bounded non-blocking TCP proxy on `<private-ip>:8085` and forwards raw bytes to `127.0.0.1:8085`. The proxy is transparent to both HTTP and WebSocket traffic; it does not run a second UI state or gameplay server. Existing firewall permission for `BeamNG.drive.x64.exe` still controls whether another device can connect.
 
 ### Windows IPv4 discovery
 
@@ -58,7 +59,11 @@ flowchart TD
   Filter --> Bind[Per-address bind test]
   Bind --> Rank[Rank physical/source/subnet signals]
   Rank --> Winner{Winner found?}
-  Winner -->|yes| QR[Save identity and show QR]
+  Winner -->|yes| Probe{Private endpoint reachable?}
+  Probe -->|yes| Native[Use native listener]
+  Probe -->|no| Proxy[Bind LAN proxy to loopback listener]
+  Native --> QR[Save identity and show QR]
+  Proxy --> QR
   Winner -->|no| Diagnostic[Hide empty QR and show diagnostic]
 ```
 

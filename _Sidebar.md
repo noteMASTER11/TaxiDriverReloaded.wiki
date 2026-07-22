@@ -15,6 +15,7 @@
 - [[Settings, Localization and Audio]]
 - [[External Web UI]]
 - [[AI Driver and Recovery]]
+- [[Predictive Route Model]]
 - [[Fleet Operations]]
 - [[Troubleshooting and Compatibility]]
 

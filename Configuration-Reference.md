@@ -52,6 +52,7 @@ en, de, fr, es, it, pl, uk, ru, zh-CN
 | `aiDriver.recoveryMaxAttempts` | 3 | 1–5 |
 | `aiDriver.finalApproachSpeedKmh` | 12 km/h | 5–20 km/h |
 | `aiDebugLogging` | false | Boolean; streams dedicated AI JSONL diagnostics |
+| `aiDecisionVisualization` | false | Boolean; draws the cached sensor/planner model in world space |
 | `fleet.enabled` | true | Boolean |
 | `fleet.aiPreset` | `standard` | `careful`, `standard`, or `fast` |
 | `fleet.ownerSharePercent` | 35% | 10–90% |
@@ -82,12 +83,15 @@ The user-facing values above are combined with internal safety constants from `c
 | `signalQueueReleaseDelay` | 4 s | Grace after a queued signal clears before obstacle recovery |
 | `approachDistance` / `finalApproachDistance` | 45 / 20 m | Normal path speed stages |
 | `stopDistance` | 8 m | Ordinary target stop radius |
-| exact completion radius | 1.25 m | Fuel/order trigger final approach |
+| exact completion radius | 0.7–0.8 m | Fuel/order trigger final approach |
 | `followMinimumGap` / `followEmergencyGap` | 7 / 3.5 m | Lead-vehicle bumper gaps |
 | `followScanDistance` | 160 m | Dynamic lead search horizon |
 | `followScanInterval` | 0.2 s | Lead/speed-cap update interval |
 | `signalLookAhead` | 160 m | Route-edge signal search horizon |
 | `intersectionClearDistance` | 30 m | Travel after stop-line commitment before signal supervision resumes |
+| `proactiveApproachDistance` | 75 m | Distance at which a graph-assisted target entrance may replace the final native leg |
+| `proactiveApproachRetryInterval` | 2 s | Retry interval while no aligned graph approach is available |
+| `proactiveApproachFailureCooldown` | 10 s | Cooldown after an active exact approach fails |
 | `directApproachDistance` | 48 m | Maximum Vehicle Lua exact-approach handoff |
 | `directApproachSpeed` | 3.5 m/s | Exact-approach target speed |
 | `bypassControllerSpeed` | 7 m/s | Adaptive local bypass target speed |
@@ -98,8 +102,12 @@ The user-facing values above are combined with internal safety constants from `c
 | `reverseEscapeMinDistance` / `MaxDistance` | 3 / 6 m | Rear-fan escape target range |
 | `reverseEscapeSpeed` | 2.2 m/s | Controlled reverse target speed |
 | `reverseEscapeTimeout` | 10 s | Reverse-controller timeout |
+| `parkedObstacleTrackingRange` | 180 m | Nearby parked scene vehicles temporarily enrolled in map tracking |
+| `parkedObstacleTrackingInterval` | 0.5 s | Parked-vehicle tracking refresh interval |
+| `staticContactRecoveryDelay` | 1.5 s | Close static-contact time before immediate replanning |
+| `staticContactDistance` | 1.65 m | Maximum obstacle distance for rapid static-contact recovery |
 
-See [[AI Driver and Recovery]] for how these values interact with BeamNG AI and Vehicle Lua safety rays.
+See [[AI Driver and Recovery]] for runtime behavior and [[Predictive Route Model]] for graph/access costs, route-reference envelopes, sensor geometry, and local A* search.
 
 ## Fleet AI presets
 

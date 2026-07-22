@@ -1,5 +1,65 @@
 # Changelog
 
+## 3.3.0 Beta — Predictive Routing and Spatial AI
+
+This cumulative prerelease contains every change made after `3.2.0-beta`, including the Connected Phone reliability changes first published in 3.2.1 Beta.
+
+> **Experimental AI notice:** AI Driver is still a gameplay experiment around BeamNG's native vehicle AI. Predictive routing and spatial recovery reduce several visible failure modes but cannot guarantee human-level behavior on every map, vehicle, or traffic layout.
+
+### Predictive routing
+
+- Added early final-entrance planning at up to 75 m from passenger, cargo, stop, and refueling triggers.
+- Evaluates all nearby drivable access edges, both graph start nodes, both access endpoints, and an exact local suffix into the physical trigger.
+- Rejects graph candidates that initially run backwards, jump away from the active native route, or exceed the early 10/16 m cross-track envelope.
+- Selects the shortest complete graph-prefix plus local-suffix route; local score and clearance break only near-equal costs.
+- Added lower-bound ordering and branch-and-bound pruning for access candidates.
+- Densifies the selected route to a maximum four-metre waypoint spacing and derives the controller timeout from path length.
+- Tightened physical arrival to a 0.7–0.8 m completion radius and retained explicit verification after native `Route Done`.
+
+### Spatial perception and recovery
+
+- Replaced narrow world-horizontal sensing with vehicle-aligned 180° forward and reverse fans sampled every 10 degrees.
+- Added five full-width static probes per direction/path segment to catch chargers, posts, fences, and other thin edge obstacles.
+- Added pitch/roll-aware rays plus ground height, step, slope, and cross-slope checks; traversable pavement can participate in a bypass while unsafe geometry is rejected.
+- Merged map traffic with all scene vehicles and temporarily tracks nearby parked cars that BeamNG normally omits from `map.objects`.
+- Added a bounded local A* graph over seven distance rings and 24 directions when a smooth minimum-offset bypass is insufficient.
+- Expanded reverse-space planning and live rear-path rescanning for collision-checked 3–6 m escape maneuvers.
+- Corrected the conversion between geometric left/right and BeamNG steering-input sign for forward and reverse recovery.
+- Added curved trajectory collision checks, progressive/emergency braking, and rapid 1.5-second static-contact recovery.
+- Fixed TaxiDriver's own safety-input override prematurely releasing a collision hold.
+
+### AI visualization and logs
+
+- Added a persisted **Visualize AI decisions** setting, disabled by default.
+- Draws clear/blocked sensor rays, rejected/feasible paths, surface samples, spatial-graph nodes, selected waypoints, and planner status in world space.
+- Strategic perception refreshes every 330 ms while rendering uses the cached result.
+- Expanded AI JSONL records with graph/access nodes, route/local costs, candidate counts, waypoint no-progress state, and reverse fan/trajectory clearance.
+
+### Queued-order fail-safe
+
+- Added an explicit close button that dismisses the displayed proposed next order.
+- Added a dedicated phase-independent Lua expiry guard using real time, including while Vehicle Config suspends normal gameplay updates.
+- Clamps corrupt timers and closes stale offers safely.
+- Added a browser-side monotonic deadline that stale HUD packets cannot extend.
+- Added the new dismissal and visualization strings to all nine localizations.
+
+### Connected Phone since 3.2.0
+
+- Added ranked Windows private-IPv4 discovery, bind validation, physical-adapter preference, VPN/virtual penalties, clean `lan.json` creation, and structured diagnostics.
+- Replaced the blank QR failure state with an actionable localized diagnostic.
+- Uses BeamNG's native LAN listener when reachable and falls back to a bounded non-blocking LAN-to-loopback byte proxy when the game exposes only `127.0.0.1`.
+- Added a live phone simulator covering the external HTML/assets, `bng-ext-app-v1` WebSocket, heartbeat, and authoritative `TaxiDriverHUDState` response.
+- Incorporated 156 native-speaker Simplified Chinese corrections while preserving newer keys.
+
+### Validation
+
+- Expanded Lua combinatorics for graph/reference alignment, candidate ordering, sensor coverage, footprint/surface checks, parked vehicles, steering direction, reverse/static recovery, offer expiry, and 500 deferred respawns.
+- Verified 343 responsive UI states across both surfaces, all nine locales, compact/full layouts, and DPR 2 HiDPI.
+- Passed LAN HTTP/WebSocket checks and deterministic 49-entry packaging.
+- Existing 3.2.0/3.2.1 Beta settings and progress remain compatible. UI cache revision: `330-beta`.
+
+Release: [TaxiDriver Reloaded 3.3.0 Beta — Predictive Routing and Spatial AI](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.3.0-beta)
+
 ## 3.2.1 Beta — Connected Phone Reliability
 
 This patch contains every change made after `3.2.0-beta`.
