@@ -1,5 +1,46 @@
 # Changelog
 
+## 3.4.0 Beta — Runtime Stability and Compact UI
+
+This cumulative prerelease contains every change made after `3.3.1-beta`.
+
+### In-game UI
+
+- Added full, compact-map, and button-only stages to the native UI App.
+- Added separate minimize and super-minimize controls with proper SVG icons and spacing.
+- Added a collapsed-state attention indicator for new queued orders and notifications without forcing the app open.
+- Every UI App session starts in the full interface; the Connected Phone layout remains independent.
+- Fixed the Vehicles history sort menu so its options render above vehicle cards.
+
+### Runtime architecture and stability
+
+- Reduced `taxiDriver.lua` to 174 top-level locals and extracted ride rules, offer planning, Vehicle Bridge guards, fault boundaries, and optional LAN loading.
+- Added per-subsystem protected updates and independent teardown cleanup. One optional service failure no longer aborts the rest of the game tick.
+- Added generation-checked asynchronous vehicle callbacks and re-resolution of the current object after Vehicle Config, reset, replacement, or level lifecycle changes.
+- Routed dashboard energy, Realistic Mode setup, cheat fuel/charge assignment, paid refueling, Magic Fuel, and shift restoration through the guarded bridge.
+- Fixed AI completion callbacks that could receive a missing vehicle.
+- Removed the unused telemetry reset entry point while preserving Vehicle Config suspension and lazy stable-VM refresh through `vehicleScanGuard`.
+
+### Performance and lifecycle
+
+- Periodic HUD updates now build scalar partial patches; offers, shifts, Fleet, garage previews, and settings are rebuilt only after explicit state changes or collection dirty events.
+- Fixed Fleet dirty-state consumption so collection changes are neither repeated forever nor lost between HUD intervals.
+- Connected Phone is now an optional lazy service and cannot prevent core taxi gameplay from loading.
+- Road-network export runs in a coroutine that yields every 500 links and rejects stale level builds.
+- Split normal collision and exact-approach raycasts into independent fixed 50 ms clocks, removed FPS-dependent braking scans, and reused one nearby-object snapshot per pass.
+- Filtered extended reset logging to the player and active TaxiDriver vehicle.
+- Scoped the native-AI route observer to active route watching and restores the original GUI hook afterward.
+- Stops heartbeat and LAN work at early UI or mission shutdown and restarts sharing safely for the next mission.
+
+### Localization and validation
+
+- Applied the second native-speaker Simplified Chinese revision and added collapse/restore labels in all supported languages.
+- Passed Lua syntax validation, gameplay combinatorics including 500 deferred respawns, 343 responsive locale/HiDPI UI states, and LAN HTTP/WebSocket proxy tests.
+- Existing `3.3.1-beta` settings, progress, vehicle history, shift history, Fleet data, and LAN identity remain compatible.
+- UI cache revision: `340-beta`.
+
+Release: [TaxiDriver Reloaded 3.4.0 Beta — Runtime Stability and Compact UI](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.4.0-beta)
+
 ## 3.3.1 Beta — Lightweight Fleet Routing
 
 This focused prerelease separates hired Fleet drivers from the experimental predictive AI Driver used by the player's vehicle.

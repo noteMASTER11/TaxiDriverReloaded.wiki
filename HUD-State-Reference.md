@@ -1,6 +1,8 @@
 # HUD State Reference
 
-`TaxiDriverHUDState` is the complete UI-facing snapshot emitted by the GE extension. Version 3.0.0 Beta and newer also emits `TaxiDriverHUDPatch` while Connected Phone is active. Every full snapshot carries `hudEpoch` and `hudRevision`; every patch carries `epoch`, `baseRevision`, `revision`, changed `values`, and removed field names. The JavaScript controller accepts only a continuous revision chain and requests a full resynchronization after a gap.
+`TaxiDriverHUDState` is the complete UI-facing snapshot emitted by the GE extension. Version 3.0.0 Beta and newer also emits `TaxiDriverHUDPatch`. Every full snapshot carries `hudEpoch` and `hudRevision`; every patch carries `epoch`, `baseRevision`, `revision`, changed `values`, and removed field names. The JavaScript controller accepts only a continuous revision chain and requests a full resynchronization after a gap.
+
+Since 3.4.0 Beta, both the native UI App and Connected Phone use periodic patches. The fast periodic builder omits `settings`, `shiftHistory`, `fleet`, `offers`, and `offerTargetCount`. These collections are included after an explicit full-state event or when Fleet/shift ownership reports a real change. A partial patch does not interpret omitted keys as removals; only a complete patch comparison may emit the `removed` list.
 
 ## Session and profile
 

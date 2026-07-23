@@ -92,6 +92,10 @@ Since version 2.23.0, the lightweight external bootstrap explicitly subscribes i
 
 Version 3.0.0 Beta adds an epoch and revision to the HUD stream. Periodic changes are sent as `TaxiDriverHUDPatch` packets with a required `baseRevision`. A client rejects duplicate, delayed, or discontinuous patches and requests a complete snapshot automatically. The same mechanism prevents order, trip, and settings screens from diverging between the in-game UI App and Connected Phone.
 
+Version 3.4.0 Beta moves Connected Phone behind `optionalLanBridge.lua`. The core taxi extension can load and run even if LAN/socket support is unavailable. LAN calls, pairing-identity writes, and mission shutdown are failure-contained, and the server is restarted on the next mission only when sharing remains enabled.
+
+Periodic HUD packets now build a fast scalar state. Offers, shift history, Fleet drivers, garage previews, and settings are included only after an explicit full-state event or when their owner reports a real collection change. This reduces Lua allocation, JSON encoding, WebSocket traffic, and browser merge work without changing epoch/revision recovery.
+
 The Connected Phone layout has dedicated responsive rules rather than inheriting the UI App dimensions. It supports phone and tablet portrait layouts, short landscape screens, safe-area insets, wide two-column order lists, and a persistent app bar.
 
 ## External map
@@ -103,6 +107,8 @@ The browser cannot reuse the native CEF minimap canvas directly, so TaxiDriver e
 - the live positions of player-owned fleet taxis as purple markers;
 - terrain/minimap tile metadata when the map provides it;
 - player position and heading snapshots.
+
+In 3.4.0 Beta, the complete road set is prepared by a coroutine rather than a synchronous level-wide scan. The builder yields after every 500 examined road links, resumes on later game updates, discards stale work after a level or terrain-setting change, and begins normal road-chunk publication only after a consistent build completes.
 
 The external canvas caches the complete road set, indexes it spatially, follows the vehicle arrow, rotates with heading, and draws owned taxis from the authoritative fleet snapshot. Its speed-sensitive zoom is tuned separately from the in-game minimap: it starts closer, eases outward gradually, interpolates camera radius smoothly, and caps the high-speed range so local roads remain useful on a small phone canvas. Fleet monitoring keeps map publication active even without a personal route. The phone page intentionally has no Minimize control.
 

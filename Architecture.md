@@ -11,6 +11,8 @@ flowchart TB
 
   subgraph GE[Game Engine Lua — authoritative]
     Orchestrator[taxiDriver.lua<br/>phase and public API]
+    Boundaries[faultBoundary.lua<br/>isolated periodic services]
+    VehicleGuard[vehicleBridgeGuard.lua<br/>stable vehicle VM callbacks]
     Publisher[hudPublisher.lua<br/>epochs, snapshots, patches]
     Domains[Routing, persistence, shifts,<br/>economy, profile, events]
     Supervisor[autopilot.lua<br/>AI supervisor]
@@ -18,7 +20,8 @@ flowchart TB
     Fleet[fleetManager.lua<br/>economy + worker lifecycle]
     Workers[fleetWorker.lua<br/>lightweight native-route workers]
     AIJournal[aiLogger.lua<br/>streaming JSONL diagnostics]
-    Bridge[lanBridge.lua<br/>native External UI + map export]
+    OptionalBridge[optionalLanBridge.lua<br/>lazy failure containment]
+    Bridge[lanBridge.lua<br/>native External UI + chunked map export]
     Network[networkAddress.lua<br/>LAN candidate ranking]
   end
 
@@ -34,7 +37,11 @@ flowchart TB
   Phone <-->|HTTP + WebSocket| Bridge
   Network --> Bridge
   Bridge <--> Publisher
+  OptionalBridge --> Bridge
   Publisher <--> Orchestrator
+  Orchestrator --> Boundaries
+  Orchestrator --> VehicleGuard
+  Orchestrator --> OptionalBridge
   Orchestrator <--> Domains
   Orchestrator <--> Supervisor
   Supervisor <--> Perception
@@ -55,7 +62,12 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 
 | File | Responsibility |
 | --- | --- |
-| `lua/ge/extensions/taxiDriver/taxiDriver.lua` | Runtime orchestrator, state machine, fares, fuel/cargo integration, and public UI API |
+| `lua/ge/extensions/taxiDriver/taxiDriver.lua` | Runtime orchestrator, authoritative state machine, domain coordination, and public UI API |
+| `lua/ge/extensions/taxiDriver/rideRules.lua` | Fare, ETA, pickup window, rating bonus, and effective passenger-phase rules |
+| `lua/ge/extensions/taxiDriver/offerPlan.lua` | Dispatcher-pool composition and order-type shuffling |
+| `lua/ge/extensions/taxiDriver/faultBoundary.lua` | Per-subsystem protected calls, circuit breaking, and independent cleanup |
+| `lua/ge/extensions/taxiDriver/vehicleBridgeGuard.lua` | Vehicle ID/generation validation and protected asynchronous Vehicle Bridge callbacks |
+| `lua/ge/extensions/taxiDriver/optionalLanBridge.lua` | Lazy, failure-contained adapter around Connected Phone support |
 | `lua/ge/extensions/taxiDriver/persistence.lua` | Settings, difficulty, profile, progress schemas, validation, and JSON I/O |
 | `lua/ge/extensions/taxiDriver/routePlanner.lua` | Road-graph routing, semantic stop discovery, speed limits, and level caches |
 | `lua/ge/extensions/taxiDriver/vehicleControl.lua` | Telemetry, forced-stop/freeze control, and passenger/cargo access triggers |
@@ -75,9 +87,9 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/nextOfferGuard.lua` | Real-time, phase-independent expiry validation for proposed next orders |
 | `lua/ge/extensions/taxiDriver/routeDiversity.lua` | Spatial route-pair history and endpoint diversity validation |
 | `lua/ge/extensions/taxiDriver/delivery.lua` | Cargo weight, fare premium, impact damage, and delivery-rating calculations |
-| `lua/ge/extensions/taxiDriver/lanBridge.lua` | Native External UI lifecycle, stable pairing identity, Windows LAN discovery, complete road export, and external vehicle snapshots |
+| `lua/ge/extensions/taxiDriver/lanBridge.lua` | Native External UI lifecycle, stable pairing identity, Windows LAN discovery, coroutine-chunked road export, and external vehicle snapshots |
 | `lua/ge/extensions/taxiDriver/networkAddress.lua` | Private IPv4 validation, adapter classification, bind verification, candidate scoring, and deterministic selection |
-| `lua/ge/extensions/taxiDriver/hudPublisher.lua` | Full HUD snapshots, compact field patches, epochs, revisions, and resynchronization checks |
+| `lua/ge/extensions/taxiDriver/hudPublisher.lua` | Full snapshots, partial collection-aware patches, epochs, revisions, and resynchronization checks |
 | `lua/ge/extensions/taxiDriver/vehicleScanGuard.lua` | Vehicle Config suspension, VM lifecycle generations, and stable-VM settle timing |
 | `lua/ge/extensions/taxiDriver/logger.lua` | Structured `[TaxiDriver]` operations, runtime, LAN, vehicle, warning, and error records |
 | `lua/vehicle/extensions/taxiDriverTelemetry.lua` | Lazy-loaded damage/g-force telemetry and forced-stop inputs |

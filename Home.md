@@ -2,7 +2,7 @@
 
 TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam. It runs as the `TaxiDriverHUD` UI App and combines dynamic road-graph orders, passenger behavior, navigation, fares, persistent progression, and optional paid refueling.
 
-> Documentation version: **3.3.1 Beta**<br>
+> Documentation version: **3.4.0 Beta**<br>
 > Target game version: **BeamNG.drive 0.38.6**
 
 ## Start here
@@ -14,7 +14,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 - **Experimental connected phone:** [[External Web UI]]
 - **Player-owned taxi company:** [[Fleet Operations]]
 - **AI routing internals:** [[Predictive Route Model]]
-- **Mod developers:** [[Architecture]] → [[Configuration Reference]] → [[Lua API and UI Events]] → [[HUD State Reference]] → [[Developer Guide]]
+- **Mod developers:** [[Architecture]] → [[Runtime Reliability and Performance]] → [[Configuration Reference]] → [[Lua API and UI Events]] → [[HUD State Reference]] → [[Developer Guide]]
 - **Problems and compatibility:** [[Troubleshooting and Compatibility]]
 - **Release history:** [[Changelog]]
 
@@ -33,15 +33,15 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 | AI driver | Experimental configurable BeamNG AI supervisor with predictive road-access selection, vehicle-aligned 180° sensing, surface/footprint checks, forward/reverse recovery, trajectory braking, and world-space decision visualization |
 | Fleet | Garage/traffic hiring, lightweight persistent native-route workers, bounded current-segment replanning, wages and owner share, live map/world markers, and persistent operating statistics |
 | Persistence | Separate general settings, shareable difficulty, profile, progress, per-vehicle history, restorable shift history, and LAN identity JSON documents |
-| UI | Responsive AngularJS BeamNG UI App with a consistent type scale, 80–180% full-interface scaling, nine localizations, adaptive review pagination, revisioned state recovery, sticky trip controls, seven sound groups, and a separate minimized dashboard |
-| Connected phone | Experimental responsive Web UI with QR pairing, native-listener/LAN-proxy fallback, ranked Windows LAN discovery, revisioned live state, Eco/Balanced/Smooth map modes, optional terrain, phone-specific map zoom, iOS-safe event audio, and full road-map export |
-| Vehicle integration | Lazy-loaded telemetry and cargo extensions with a guarded settle period around BeamNG Vehicle Config changes |
-| Diagnostics | Structured `[TaxiDriver]` runtime logging plus opt-in streaming JSONL journals for AI route, controller, gearbox, obstacle, signal, recovery, and damage analysis |
+| UI | Responsive AngularJS BeamNG UI App with full, compact-map, and button-only stages, collapsed-state attention indicators, 80–180% scaling, nine localizations, adaptive review pagination, revisioned partial state, sticky trip controls, and seven sound groups |
+| Connected phone | Experimental responsive Web UI with QR pairing, lazy optional loading, native-listener/LAN-proxy fallback, ranked Windows LAN discovery, revisioned live state, configurable map modes, iOS-safe audio, and coroutine-chunked road export |
+| Vehicle integration | Lazy-loaded telemetry and cargo extensions, generation-checked Vehicle Bridge callbacks, and a guarded settle period around BeamNG Vehicle Config changes |
+| Diagnostics | Per-subsystem fault boundaries, filtered structured `[TaxiDriver]` logging, and opt-in streaming JSONL journals for AI route, controller, gearbox, obstacle, signal, recovery, and damage analysis |
 
 ## Repository and releases
 
 - [Source repository](https://github.com/noteMASTER11/TaxiDriverReloaded)
-- [3.3.1 Beta prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.3.1-beta)
+- [3.4.0 Beta prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.4.0-beta)
 - [Latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest)
 - [Original TaxiDriver by Incognito](https://www.beamng.com/resources/taxidriver.28763/)
 
@@ -61,8 +61,9 @@ TaxiDriver Reloaded is an independent reimagining. It is not an official update 
 10. [[Predictive Route Model]]
 11. [[Fleet Operations]]
 12. [[Architecture]]
-13. [[Configuration Reference]]
-14. [[Lua API and UI Events]]
-15. [[HUD State Reference]]
-16. [[Developer Guide]]
-17. [[Troubleshooting and Compatibility]]
+13. [[Runtime Reliability and Performance]]
+14. [[Configuration Reference]]
+15. [[Lua API and UI Events]]
+16. [[HUD State Reference]]
+17. [[Developer Guide]]
+18. [[Troubleshooting and Compatibility]]

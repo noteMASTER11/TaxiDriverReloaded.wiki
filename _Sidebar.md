@@ -22,6 +22,7 @@
 ### Technical reference
 
 - [[Architecture]]
+- [[Runtime Reliability and Performance]]
 - [[Configuration Reference]]
 - [[Lua API and UI Events]]
 - [[HUD State Reference]]
