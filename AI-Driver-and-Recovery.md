@@ -1,255 +1,311 @@
 # AI Driver and Recovery
 
-Version 3.3.0 Beta continues the optional supervisor around BeamNG's built-in vehicle AI. TaxiDriver does not replace the native road follower and does not require BeamNGpy. Game Engine Lua decides which trip target is authoritative, BeamNG AI follows the normal road route, and a deterministic predictive layer selects the final graph entrance, evaluates local free space, and hands a densified physical path to a lazy Vehicle Lua controller. Since 3.3.1 Beta this full supervisor is reserved for the player vehicle; [[Fleet Operations|Fleet workers]] use a separate lightweight native-route implementation.
+TaxiDriver AI Driver is an adapter around BeamNG's built-in vehicle AI. TaxiDriver selects and validates the route, starts `ai.driveUsingPath`, observes traffic, controls the pickup hand-off, and verifies that the gameplay target was actually reached. BeamNG remains responsible for steering, lane following, ordinary obstacle avoidance, traffic-light behavior, throttle, braking and gearbox operation.
 
-The button is available over the active trip map and fuel-route map in both the in-game UI App and Connected Phone. Taking control disables TaxiDriver's AI route layer and releases its filtered inputs.
+> AI Driver is experimental. Its behavior still depends on the active map graph, BeamNG traffic AI, vehicle controllers and community content. It is intended for assisted gameplay and testing, not as a guarantee of human-level autonomous driving.
 
-> **Experimental behavior:** this feature is deliberately made more for entertainment than dependable autonomy. BeamNG's built-in vehicle AI can still hesitate, choose an awkward lane, misread community-map metadata, or make a poor recovery decision. TaxiDriver is an attempt to make that native AI more sensible in a clear passenger/cargo route scenario, not a promise of production-grade autonomous driving.
+The page name retains “Recovery” for compatibility with existing Wiki links. In the current implementation recovery means bounded native-route replanning. The previous local free-space planner, custom bypass controller, reverse-ray recovery and world decision visualizer are no longer part of the active AI runtime.
 
-## Component boundaries
-
-| Component | Runs in | Responsibility |
-| --- | --- | --- |
-| `taxiDriver.lua` | Game Engine Lua | Selects the current trip/fuel target, records AI use, handles explicit Refuel routes, forwards lifecycle callbacks |
-| `autopilot.lua` | Game Engine Lua | Supervises native AI, following distance, signals, lane changes, early route completion and recovery state |
-| `autopilotPerception.lua` | Game Engine Lua | Selects aligned graph entrances, evaluates 3D vehicle-relative free space/surfaces, and produces collision-checked approach or recovery paths |
-| BeamNG `ai` module | Vehicle Lua | Normal road-graph path following and legal/off speed modes |
-| `taxiDriverAutopilotRecovery.lua` | Vehicle Lua | Exact target approach, bypass/reverse steering, powertrain/gearbox coordination, indicators and trajectory-ray braking |
+## Runtime boundary
 
 ```mermaid
 flowchart LR
-  Target[Trip phase chooses<br/>physical target] --> Supervisor[autopilot.lua]
-  Supervisor -->|driveUsingPath| Native[BeamNG vehicle AI]
-  Native --> Road[Road graph and traffic]
-  Native -->|Route Done hook| Supervisor
-  Supervisor -->|distance verification| Decision{Inside target radius?}
-  Decision -->|yes| Stop[Stop and let trip trigger advance]
-  Decision -->|no| Recovery[Vehicle Lua exact approach]
-  Supervisor -->|target within 75 m or stationary blockage| Perception[autopilotPerception.lua]
-  Perception -->|graph prefix + local suffix or recovery path| Recovery
-  Perception -->|no forward corridor| RearFan[Rear collision fan]
-  RearFan -->|clear 3–6 m escape| Recovery
-  Recovery -->|complete / failed| Supervisor
-  Recovery --> Rays[Curved trajectory rays]
-  Rays -->|progressive or emergency brake| Vehicle[Vehicle inputs]
+  Trip["TaxiDriver trip target"] --> Supervisor["autopilot.lua"]
+  GPS["BeamNG ground-marker route"] --> Supervisor
+  Graph["BeamNG road graph"] --> Supervisor
+  Supervisor --> Native["Vehicle ai.driveUsingPath"]
+  Native --> Vehicle["Player vehicle"]
+  Traffic["Tracked traffic vehicles"] --> Guard["taxiDriverStockAiObserver"]
+  Vehicle --> Guard
+  Guard --> Speed["Smooth temporary speed limit"]
+  Speed --> Native
+  Native --> Done["Native Route Done"]
+  Done --> Supervisor
+  Supervisor --> Check{"Inside physical target?"}
+  Check -->|yes| Gameplay["Board / load / complete leg"]
+  Check -->|no| Replan["Rebuild from current road segment"]
+  Replan --> Native
 ```
 
-## Supervisor state machine
+| Component | Responsibility |
+| --- | --- |
+| `autopilot.lua` | Player identity, route selection, native-AI lifecycle, physical arrival verification and bounded replanning |
+| `taxiDriverStockAiObserver.lua` | Following gap, steering-arc traffic prediction, target-aligned final braking and protected `Route Done` observation |
+| `physicalPickup.lua` | Physical passenger/cargo props, horn sequence, walking passenger, boarding completion and passenger-hit detection |
+| `taxiDriverTelemetry.lua` | Vehicle telemetry, horn control and observer diagnostics |
+| `fleetWorker.lua` | Reduced-cost native routing and bounded job recovery for one hired vehicle |
+| `aiLogger.lua` | Optional streaming JSONL records for route, traffic, drivetrain, damage and lifecycle events |
+
+## Player-vehicle safety
+
+Only the current primary player vehicle may receive the player AI route. The supervisor compares the requested object with `be:getPlayerVehicleID(0)` before every native route command.
+
+This boundary prevents three earlier failure modes:
+
+- a stale callback cannot command a destroyed vehicle VM;
+- a Fleet or traffic vehicle ID cannot replace the player's active AI target;
+- the player vehicle cannot be processed through NPC traffic lifecycle logic.
+
+`ai.setRecoverOnCrash(false)` is enforced for the player. BeamNG normally permits traffic AI to use safe teleport when an NPC is stuck. That behavior is unsuitable for the player because a deliberate stop for boarding may look like a stuck traffic vehicle and can relocate or reset the active trip.
+
+## Route modes
+
+AI Driver has two route-selection modes. The mode is independent from the aggression preset.
+
+### Autonomous legal route
+
+This is the default.
+
+1. TaxiDriver resolves the road edge that contains the pickup, stop, destination or fuel target.
+2. The target direction determines the legal approach node and departure node.
+3. The current vehicle heading determines the directed road edge on which the search begins.
+4. A shortest-path search runs in directed-edge state `(previousNode, currentNode)`.
+5. Immediate reversal to `previousNode` is forbidden.
+6. One-way metadata is respected.
+7. The target departure node is appended so native AI crosses the target edge in the intended direction.
+
+The directed-edge state is important. A node-only path can reach the correct junction from the wrong side and ask native AI to make an immediate U-turn across opposing traffic.
+
+For a candidate transition from state `(p, v)` to `(v, u)`, the accumulated cost is:
+
+```text
+C(v, u) = C(p, v) + max(0.1, edgeLength(v, u))
+```
+
+The transition is rejected when `u = p` or when BeamNG marks `(v, u)` as the forbidden direction of a one-way edge.
+
+### Strict GPS route
+
+When **Strict GPS route** is enabled, TaxiDriver reads the ordered road-node sequence from `core_groundMarkers.routePlanner.path` and sends that exact sequence to native AI.
+
+Coordinate-only start/end entries are discarded. Only entries containing a valid waypoint ID are serialized. This prevents invalid strings such as `table: 0x...` from reaching BeamNG's `ai.lua`.
+
+```mermaid
+flowchart TD
+  Toggle{"Strict GPS enabled?"} -->|no| Legal["Directed legal route"]
+  Toggle -->|yes| Read["Read displayed ground-marker path"]
+  Read --> Valid{"At least two waypoint IDs?"}
+  Valid -->|yes| Exact["Send exact GPS node order"]
+  Valid -->|no| Legal
+  Reroute["BeamNG recalculates GPS"] --> Dirty["Mark AI route dirty"]
+  Dirty --> Read
+```
+
+Strict GPS affects path choice, not steering. BeamNG AI may still move within the road geometry to avoid traffic or complete a turn. If the displayed route cannot be read during a transient recalculation, TaxiDriver falls back to the legal autonomous route rather than disabling AI.
+
+## Native route command
+
+Before starting a route, TaxiDriver:
+
+- unloads any legacy custom recovery controller;
+- loads `taxiDriverStockAiObserver`;
+- enables native obstacle avoidance;
+- enables lane following where required;
+- applies the selected aggression, traffic-wait and legal-speed settings;
+- disables player safe-teleport recovery;
+- starts `ai.driveUsingPath` with the selected node list.
+
+The native route remains authoritative for steering. The traffic guard never writes steering input.
+
+## Physical arrival and premature Route Done
+
+BeamNG `Route Done` means that native AI considers its graph path complete. It does not prove that the TaxiDriver trigger was reached.
+
+TaxiDriver therefore measures physical distance to the current target:
+
+```text
+d = length(vehiclePosition - targetPosition)
+```
+
+If `d` exceeds the gameplay arrival radius, the completion is classified as premature. The route is immediately rebuilt from the current road segment. A maximum of three premature-completion retries prevents an infinite loop on an unreachable target.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Off
-  Off --> Planning: Enable with valid route
-  Planning --> Driving: Native path accepted
-  Driving --> WaitingSignal: Red/yellow or queued traffic at signal
-  WaitingSignal --> Driving: Signal/queue clears
-  Driving --> RouteDone: Native AI reports completion outside trigger
-  RouteDone --> Approaching: Exact low-speed path starts
-  Approaching --> Stopping: Physical target radius reached
-  Driving --> WaitingTraffic: Stationary obstruction has no safe corridor yet
-  WaitingTraffic --> Driving: Lead moves or lane clears
-  WaitingTraffic --> Recovering: Safe bypass becomes available
-  Driving --> Recovering: Stuck timeout + safe bypass/reverse escape
-  Recovering --> Recovering: Reverse clear, replan forward bypass
-  Recovering --> Planning: Bypass completed; rebuild route
-  Recovering --> WaitingTraffic: Corridor blocked / attempts exhausted
-  Stopping --> Paused: Boarding, stop wait, loading or unloading
-  Paused --> Planning: Next driving leg
-  Planning --> Off: Player takes control / invalid phase
-  Driving --> Off: Player takes control / vehicle unavailable
+  [*] --> Planning
+  Planning --> Driving: Native route issued
+  Driving --> Planning: GPS recalculated
+  Driving --> RouteDone: BeamNG reports Route Done
+  RouteDone --> Planning: Outside target and retries remain
+  RouteDone --> Waiting: Outside target and retry limit reached
+  RouteDone --> Arrived: Physical target reached
+  Driving --> Paused: UI / Vehicle Config suspension
+  Paused --> Planning: Resume
+  Driving --> Off: Player takes control
+  Arrived --> Off: Gameplay leg changes
 ```
 
-Statuses are UI-facing (`planning`, `driving`, `waitingSignal`, `waitingTraffic`, `recovering`, `approaching`, `stopping`, `paused`, `off`). The Lua state remains authoritative; the UI only sends `toggleAutopilot()`.
+Final-target speed limiting is enabled only when the vehicle heading agrees with the target-side road direction. The car is not asked to stop early on the opposite side of the road merely because its Euclidean distance to the target is small.
 
-## Route and target handling
+## Traffic Guard
 
-1. The current passenger, cargo, intermediate-stop or fuel target supplies a physical `pos` plus nearby road nodes.
-2. `autopilot.lua` merges TaxiDriver's route with the target road node and sends `ai.driveUsingPath` with obstacle avoidance enabled for ordinary road travel.
-3. Normal path following uses BeamNG AI. TaxiDriver periodically observes distance, speed, the closest same-lane lead and the next traffic signal.
-4. A route-segment projection tracks remaining graph distance, current segment, and cross-track error; the remaining polyline also becomes the reference envelope for predictive access-route selection.
-5. Curve and junction look-ahead applies an additional speed cap before a sharp graph transition instead of waiting to brake inside the turn.
-6. The Vehicle Lua controller wraps the `Route Done` GUI hook and reports it immediately to Game Engine Lua.
-7. TaxiDriver verifies physical and graph progress. Native completion outside the trigger never counts as arrival.
-8. At up to 75 m from the target, the predictive planner can replace the final native leg with an aligned road-graph prefix plus a collision-checked local suffix. The controller uses a 0.7–0.8 m completion radius and stops inside or as close as safely possible to the physical trigger.
+Native BeamNG AI handles ordinary avoidance, but it can follow too closely or miss a vehicle that enters the swept path during a turn. `taxiDriverStockAiObserver` adds a speed-only safety layer.
 
-## Predictive target approach
+### Straight following corridor
 
-The final-approach model evaluates all nearby drivable access edges rather than steering toward the closest road node or the target in a straight line. Candidate graph prefixes must initially follow the remaining native route, advance rather than run backwards, and remain inside an early cross-track envelope. A collision-checked exact suffix connects each feasible access point to the physical trigger.
+Nearby tracked vehicles are projected into the ego vehicle's forward and lateral axes. A vehicle becomes a lead candidate only when it is ahead and overlaps the current body-width corridor.
 
-Complete routes are selected primarily by graph-prefix length plus local-suffix length. Clearance and local quality break only near-equal costs. The selected graph polyline is resampled to a maximum four-metre waypoint spacing before Vehicle Lua receives it.
+Let:
 
-The complete equations, thresholds, branch-and-bound rule, candidate score, surface model, and lifecycle diagrams are documented in [[Predictive Route Model]].
+- `v` be ego speed;
+- `v_l` be lead speed;
+- `deltaV = max(0, v - v_l)` be closing speed;
+- `T` be configured following time;
+- `g_min` be configured minimum bumper gap;
+- `a_c` be comfortable deceleration.
 
-## Traffic lights and intersections
+The desired gap is:
 
-When **Obey traffic signals** is enabled, the supervisor reads `core_trafficSignals.getMapNodeSignals()` for the current route edge. This is independent from legal-speed mode.
+```text
+g_desired = g_min + v * T + deltaV^2 / (2 * a_c)
+```
 
-- Red always requests a stop while the stop line remains ahead.
-- Yellow compares the available stopping distance with configured braking ability; an unsafe late stop commits to clearing the intersection.
-- After crossing the stop line, `intersectionActive` suppresses new signal holds until the vehicle has travelled beyond the intersection-clear distance.
-- A stationary lead close to the same signal is classified as a queue, not a permanent obstruction.
-- The queue is rescanned every update. A moving/disappearing lead releases the zero speed cap and rebuilds the normal path immediately.
+The observer starts limiting speed when the measured gap is below `g_desired` or the time to collision becomes short:
 
-This prevents both aggressive bypass attempts around ordinary red-light traffic and stopping in the middle of a turn because the signal changed after entry.
+```text
+TTC = gap / deltaV
+```
 
-## Following and same-direction overtaking
+### Smooth braking
 
-Lead selection projects nearby vehicles into the player's forward/lateral axes and ignores traffic outside the current lane corridor. A candidate must remain consistent for a short confirmation period; close candidates are also checked against Vehicle Lua's current collision-ray observation before they can control speed or trigger a lane change. The speed cap combines:
+The requested deceleration rises with the gap deficit, but its rate of change is limited. The active speed cap is integrated using a jerk limit of `2.5 m/s^3`:
 
-- configured following time gap;
-- minimum and emergency bumper gaps;
-- relative lead speed;
-- comfortable deceleration;
-- a short scan interval to avoid command spam.
+```text
+a_next = approach(a_current, a_requested, jerkLimit * dt)
+v_limit_next = max(v_desired, v_limit - a_next * dt)
+```
 
-If overtaking is enabled, a slow lead held within the configured distance can trigger a lane change only when the road metadata exposes at least two lanes in the same travel direction. The adjacent lane must be clear ahead and behind. Intersections, cooldowns, inner-lane position and weak road alignment suppress the manoeuvre. TaxiDriver signals before changing and cancels the signal when the lane-change timer completes.
+When the path clears, the temporary limit is released progressively. Full immediate braking is used only when `TTC < 0.55 s` or the required physical deceleration reaches `8.5 m/s^2`.
 
-## Adaptive local bypass
+This distinction prevents ordinary distant traffic from producing repeated full-brake pulses.
 
-Recovery now starts from vehicle-relative space rather than assuming that every useful motion corresponds to a marked lane.
+### Steering-arc prediction
 
-1. Build the vehicle forward/left/up basis, including pitch and roll.
-2. Cast a complete 180° fan in the active travel direction, with five width probes per direction.
-3. Merge map-tracked traffic with ordinary parked scene vehicles and use oriented dimensions for clearance.
-4. Evaluate a smooth minimum-offset path on both sides of the obstruction.
-5. Check candidate surface height, steps, longitudinal slope, cross-slope, static geometry, and projected traffic motion.
-6. If no simple corridor is sufficient, run bounded A* over a seven-ring, 24-direction local spatial graph.
-7. Execute the shortest feasible path and then return control to the native road route.
+A straight corridor does not cover the outside corner of a turning vehicle. When steering magnitude is significant, the observer predicts the ego centre along the current turn radius and compares it with short-term motion of nearby vehicles.
+
+The player observer samples twelve points at 100 ms intervals. For sample time `t`, the approximate ego position in vehicle coordinates is:
+
+```text
+yaw(t) = min(1.45, v * t / turnRadius)
+forward(t) = sin(yaw(t)) * turnRadius
+lateral(t) = turnSide * (1 - cos(yaw(t))) * turnRadius
+```
+
+The closest predicted separation is reduced by the bounding radii of both vehicles. A small remaining clearance becomes a curved-path lead candidate and uses the same smooth braking model.
+
+## Passenger pickup sequence
+
+AI pickup requires all of the following:
+
+- the vehicle is within seven metres of the passenger target;
+- target-side direction alignment is valid;
+- vehicle speed reaches a complete-stop threshold;
+- the physical passenger flow has not already completed.
 
 ```mermaid
 sequenceDiagram
-  participant S as Supervisor
-  participant P as Perception
-  participant V as Vehicle recovery
-  participant M as BeamNG map/traffic
+  participant AI as Native AI
+  participant TD as TaxiDriver
+  participant Car as Taxi vehicle
+  participant Passenger as Physical passenger
 
-  S->>P: planLocalBypass(vehicle, leadId)
-  P->>M: road link + nearby objects
-  P->>P: test left/right boundaries
-  P->>P: project traffic through corridor
-  alt no safe corridor
-    P-->>S: reason: tooClose / trafficConflict / roadBoundary
-    S->>V: evaluate rear collision fan
-    alt rear corridor available
-      V->>V: reverse 3–6 m and rescan
-      V-->>S: replan forward bypass
-    else rear corridor blocked
-      V-->>S: wait / stop after attempt limit
-    end
-  else safe minimum-offset corridor
-    P-->>S: seven points + indicator + distance
-    S->>V: start(points, speed, timeout, safety config)
-    V->>V: steer/throttle/brake + trajectory rays
-    V-->>S: onAutopilotBypassComplete
-    S->>S: restore native route
-  end
+  AI->>TD: Arrive within pickup radius
+  TD->>Car: Hold vehicle stopped
+  TD->>TD: Confirm stable full stop
+  TD->>Car: Horn on for 600 ms
+  TD->>Car: Horn off for 200 ms
+  TD->>Car: Horn on for 600 ms
+  TD->>Car: Horn off
+  TD->>Passenger: Walk toward taxi
+  Passenger-->>TD: Boarding complete
+  TD->>Car: Release forced stop
+  TD->>AI: Start destination route
 ```
 
-The supervisor does not disable BeamNG collision avoidance during normal driving. A normal obstruction still uses the configured stuck delay. Direct static contact within 1.65 m starts recovery after 1.5 seconds so the vehicle does not continue pushing a charger, wall, or barrier while waiting for the long timer.
+The passenger prop is excluded from broad traffic prediction to avoid repeated all-vehicle work near pickup. A lightweight direct distance check still treats the passenger as a pickup obstacle. Hitting the passenger at speed cancels the order and applies a major fine.
 
-## Reverse escape
+Cargo uses BeamNG's small cardboard-box vehicle. Reaching the loading radius removes the prop and continues into the existing cargo-mass system. If either prop cannot be spawned, the order falls back to the logical loading sequence.
 
-When every usable forward angle is blocked, Vehicle Lua samples rear-facing space across several steering values. Each candidate follows the predicted curved trajectory and checks static ray casts plus nearby vehicle boxes. The widest safe corridor wins; the target distance is clamped to 3–6 metres. Geometric left/right angles are converted once into BeamNG's steering-input sign convention, preventing the controller from turning opposite to the selected path.
+## Presets and Custom settings
 
-During the maneuver, rear clearance is rescanned approximately every 0.08 seconds. A new obstacle aborts the reverse drive, and the controller brakes to a stop before notifying the GE supervisor. A successful escape does not count as route progress by itself: the supervisor immediately asks the forward perception planner for a fresh local bypass. A configurable attempt ceiling prevents an endless reverse/bypass loop.
+| Setting | Balanced default | Runtime effect |
+| --- | ---: | --- |
+| Aggression | 40% | Native BeamNG AI aggression |
+| Following time | 2.3 s | Time component of the desired traffic gap |
+| Minimum distance | 4 m | Minimum bumper gap |
+| Comfortable braking | 3.5 m/s² | Progressive following and arrival deceleration |
+| Traffic wait | 3 s | Native AI traffic-wait parameter |
+| Obey speed limits | On | Uses BeamNG legal route-speed mode |
+| Lane discipline | On | Requests native lane following |
+| Strict GPS route | Off | Uses displayed GPS nodes instead of autonomous legal routing |
+| AI trip debug log | Off | Writes a streaming per-session JSONL journal |
 
-```mermaid
-flowchart TD
-  Blocked[Forward recovery blocked] --> Fan[Cast rear steering fan]
-  Fan --> Clear{Safe rear corridor?}
-  Clear -->|no| Wait[Wait for traffic or player]
-  Clear -->|yes| Reverse[Reverse 3–6 m]
-  Reverse --> Rescan{Rear path still clear?}
-  Rescan -->|no| Brake[Abort and brake]
-  Rescan -->|yes| Done{Target distance reached?}
-  Done -->|no| Reverse
-  Done -->|yes| Forward[Replan minimum-offset forward bypass]
-```
+The complete presets are:
 
-## Trajectory-ray collision safety
+| Preset | Aggression | Following time | Minimum gap | Braking | Traffic wait | Legal speed | Lane discipline |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Modest Novice | 30% | 3.4 s | 7 m | 2.5 m/s² | 6 s | Yes | Yes |
+| Cautious Driver | 35% | 2.8 s | 5.5 m | 3.0 m/s² | 4 s | Yes | Yes |
+| Balanced | 40% | 2.3 s | 4 m | 3.5 m/s² | 3 s | Yes | Yes |
+| Assertive | 60% | 1.8 s | 3 m | 4.5 m/s² | 2 s | No | Yes |
+| Mad Racer | 85% | 1.3 s | 2 m | 6.0 m/s² | 1 s | No | No |
 
-Vehicle Lua and the GE planner sample five rays across the vehicle width along short segments of the predicted steering arc. They intersect those segments with:
+Strict GPS is deliberately independent from these presets and is preserved when the player changes temperament.
 
-- oriented boxes for nearby moving vehicles;
-- BeamNG static ray casts where available.
+## Fleet AI
 
-The stopping model uses current speed, closing speed, following-gap preference and comfortable deceleration. Braking rises progressively inside the comfortable distance. An emergency distance or a time-to-collision below 0.65 seconds immediately commands full braking. Brake release is slower than brake application to avoid oscillation.
+Every hired Fleet vehicle owns a separate native worker and a separate Vehicle Lua observer. It does not share target, route progress or traffic state with the player.
 
-## Powertrain and gearbox behavior
-
-While TaxiDriver AI is active:
-
-- combustion engines receive repeatable ignition/starter requests until rotation confirms that the powertrain is ready;
-- the main controller switches to Arcade gearbox behavior once, allowing BeamNG to handle the clutch and forward/reverse selection across vehicle configurations;
-- short stationary waits remain in Drive with the service brake held;
-- Neutral is not used as the waiting state;
-- if the controller is found in Neutral or Reverse while a forward departure is needed, a short forward-pedal/parking-brake handoff requests Drive without direct gear-index calls;
-- disabling AI releases all TaxiDriver input filters; Arcade remains selected to avoid repeated behavior switching and manual-clutch damage during the same vehicle session.
-
-## Explicit refueling routes
-
-AI never creates a fuel detour solely because fuel or charge is low. The player starts the route with **Refuel** and then chooses whether to enable AI on the refueling map.
-
-```mermaid
-flowchart TD
-  Player[Player presses Refuel] --> Station{Compatible station?}
-  Station -->|yes| Route[Create priority fuel route]
-  Station -->|no| Magic[Open Magic Fuel]
-  Route --> Choice{Player enables AI?}
-  Choice -->|yes| Drive[AI drives to exact station trigger]
-  Choice -->|no| Manual[Player drives manually]
-  Drive --> Refuel[Player selects amount]
-  Manual --> Refuel
-```
-
-The accepted order remains intact. Creating the refueling route releases any AI route that was already active so the player explicitly decides whether to enable it again.
-
-## Settings and safe defaults
-
-| Setting | Range/default | Effect |
+| Capability | Player AI Driver | Fleet worker |
 | --- | --- | --- |
-| Preset | Balanced | Modest Novice, Cautious Driver, Balanced, Assertive, Mad Racer, or Custom |
-| Aggression | 10–80%, default 30% | Native AI aggression and recovery target speed profile |
-| Following gap | 1.2–3.5 s, default 2.2 s | Lead speed cap and comfortable braking horizon |
-| Braking | 1.5–4.5 m/s², default 2.8 | Signal decisions and safety braking distance |
-| Stuck delay | 8–30 s, default 15 | Time without progress before recovery analysis |
-| Obey speed limits | On | BeamNG legal route-speed mode; independent from signals |
-| Obey traffic signals | On | Red/yellow signal and queue supervision; independent from speed limits |
-| Allow overtaking | On | Same-direction adjacent-lane changes only |
-| Lane-change clearance | 50–175%, default 100% | Scales required free distance ahead and behind |
-| Allow oncoming recovery | On | Permits a locally validated bypass across the opposite side when necessary |
-| Allow reverse recovery | On | Permits a rear-fan 3–6 m escape when forward recovery is blocked |
-| Recovery attempts | 1–5, default 3 | Stops further automatic recovery after the limit |
-| Exact-approach speed | 5–20 km/h, default 12 | Vehicle Lua speed for the physical trigger handoff |
+| Route source | Legal directed route or strict GPS | Worker assignment route |
+| Traffic observer | 100 ms | 200 ms |
+| Curved trajectory samples | 12 | 6 |
+| Target-aligned final braking | Yes | No player-specific target hand-off |
+| Premature Route Done handling | Up to 3 immediate retries | Current-segment replan after 1 s |
+| Stuck recovery | Native route reissue | Minimum 45 s, bounded replans |
+| Native safe teleport | Disabled | Enabled for non-player NPC recovery |
 
-AI remains an assistance feature built on BeamNG traffic and road metadata. Community maps or vehicles with incomplete graph, lane, controller or dimension data can still produce imperfect behavior; the player can take control at any time.
+Fleet route progress is checked every 250 ms and staggered across workers. Passed route nodes are removed before a replan. This keeps hired taxis persistent and traffic-aware without running the full player update cost for every vehicle.
+
+## Refueling
+
+AI never creates a fuel detour automatically. The player must:
+
+1. press **Refuel**;
+2. let TaxiDriver create a real or Magic Fuel route;
+3. enable AI from the refueling map if automatic travel is desired.
+
+The accepted passenger or cargo order remains intact. AI stops when the station route is complete and the player chooses the amount to refuel.
 
 ## Diagnostics
 
-Two logging layers are available:
+Enable **AI trip debug log** to create:
 
-- **General debug mode** in Cheat Zone writes structured `[TaxiDriver]` records to `beamng.log` for runtime operations, warnings, and errors.
-- **AI trip logger** in AI Driver settings writes a dedicated `taxidriver_ailog_<timestamp>.jsonl` file in the BeamNG user `current` directory. It is disabled by default and runs continuously only while manually enabled AI control is active.
-- **Visualize AI decisions** independently draws the 180° sensor fan, rejected/feasible candidates, surface samples, spatial-graph nodes, selected route, and planner reason in the game world. It is disabled by default and recalculates the strategic model every 330 ms.
-
-```mermaid
-sequenceDiagram
-  participant AI as autopilot.lua
-  participant VL as Vehicle telemetry/recovery
-  participant Log as aiLogger.lua
-  participant File as taxidriver_ailog_TIMESTAMP.jsonl
-
-  AI->>Log: start(vehicle, phase, target)
-  loop each AI update
-    AI->>Log: structured route/signal/lead/recovery events
-    VL->>Log: gearbox, inputs, obstacle and damage telemetry
-    Log->>File: append one-second snapshot + immediate events
-    Log->>File: flush every record for crash readability
-  end
-  AI->>Log: stop(reason)
-  Log->>File: final session summary and close
+```text
+taxidriver_ailog_<session-start-timestamp>.jsonl
 ```
 
-Each snapshot records the phase, target, physical and graph distance, route segment, cross-track error, speed, speed caps, lead confirmation, traffic signal, recovery signature, controller state, gearbox, ignition, pedals, g-forces, and accumulated damage. Immediate records highlight route changes, safety braking, ignition/gearbox transitions, gear hunting, damage increases, and repeated recovery cycles.
+The file is opened when AI control starts and is closed when the player disables AI or the game session ends. Records are flushed continuously so data before a crash remains readable.
 
-The journal is JSON Lines rather than one large JSON array, so a game crash still leaves every previously flushed record parseable. Disable the setting for normal play when this level of diagnosis is not required.
+Important records include:
+
+- selected route source and node preview;
+- target and physical distance;
+- premature native completion and retry count;
+- following gap, closing speed and time to collision;
+- curved-path risk;
+- temporary speed limit and applied deceleration;
+- pickup horn stages;
+- gearbox, ignition, pedals and vehicle damage;
+- route stop reason.
+
+General runtime messages remain available in `beamng.log` with the `[TaxiDriver]` prefix when general debug logging is enabled.
+
+## Known limitations
+
+- Native AI may still make poor lane choices or hesitate on incomplete community-map graphs.
+- Strict GPS can guarantee the requested node order, not human-like steering within every junction.
+- Parked objects that BeamNG does not expose as tracked vehicles may be handled only by native obstacle avoidance.
+- The traffic guard controls speed only; it intentionally does not replace native steering.
+- Fleet protection is lower frequency by design and prioritizes bounded CPU cost over player-level responsiveness.
+- The player should take control whenever native AI cannot resolve a map, traffic or vehicle-controller edge case safely.

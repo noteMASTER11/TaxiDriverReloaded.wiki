@@ -1,5 +1,59 @@
 # Changelog
 
+## 3.4.1 RC — Native AI Driver and Dynamic Events
+
+This release candidate contains every change made after `3.4.0-beta`.
+
+> **Experimental AI notice:** AI Driver remains an entertaining adapter around BeamNG's built-in vehicle AI. Map graphs, vehicle controllers and traffic behavior can still produce imperfect decisions.
+
+### Native AI Driver
+
+- Replaced active use of the predictive free-space planner, local A* bypass, reverse recovery and custom steering controller with native `ai.driveUsingPath`.
+- Added a strict player-vehicle identity boundary and disabled native traffic safe-teleport for the player's car.
+- Added legal directed-edge target approaches that cannot immediately reverse through the opposing lane.
+- Added **Strict GPS route**, independent from driving presets, to follow the exact displayed ground-marker node sequence.
+- Recalculating the GPS route now refreshes an active strict route.
+- Filtered coordinate-only ground-marker entries before native waypoint serialization.
+- Native `Route Done` is accepted only inside the physical target radius; early completion causes an immediate bounded current-position replan.
+- Simplified presets and Custom settings to native aggression, following time, minimum gap, braking, traffic wait, speed-limit compliance and lane discipline.
+- Removed the obsolete world decision-visualization setting.
+
+### Traffic guard and pickup
+
+- Added `taxiDriverStockAiObserver`, a speed-only safety layer that leaves steering to BeamNG.
+- Added smooth following with configurable time/minimum gaps, stopping-distance compensation and jerk-limited speed caps.
+- Added steering-arc traffic prediction for vehicles entering the swept path during a turn.
+- Full emergency braking is reserved for critical TTC or physically excessive required deceleration.
+- Added target-aligned final braking.
+- AI passenger pickup now requires a full stop inside seven metres, emits two 600 ms horn pulses, waits for boarding and only then starts the passenger route.
+- Physical passenger and cargo props use BeamNG's unicycle and small cardboard box with a safe logical fallback.
+- Hitting the passenger cancels the order, records the incident and applies a major fine.
+
+### Random Events and history
+
+- Added independent enable switches and 0–100% probabilities for every Random Event.
+- Added passenger no-show, VIP/quiet ride, forgotten item and temporary reroute.
+- Added an opt-in native police inspection with installed-content selection, asynchronous preload, 500–600 m activation, pursuit flow and a possible administrative fine.
+- Police inspection is disabled by default and requires a load-stall warning confirmation.
+- Reviews now expand into trip records containing outcome, fare, date, penalties and Random Event history.
+
+### Fleet and runtime
+
+- The Fleet button remains available as `F 0` during an active personal shift so hiring is always reachable.
+- Fleet map labels and controls remain CEF overlays above the native map.
+- Every hired vehicle now receives a reduced-rate traffic guard: 200 ms and six curved samples versus the player's 100 ms and twelve.
+- Fleet route/traffic state remains isolated per worker and never depends on the player's position.
+- Extracted native map ownership, dynamic zoom, occlusions and navigation restoration into `navigationUi.lua`.
+- Reduced `taxiDriver.lua` from 4,199 to 4,026 lines and from 179 to 166 main-chunk locals.
+
+### Validation
+
+- Passed Lua combinatorics for native/strict-GPS routing, premature completion, traffic safety, physical pickup, event/police lifecycle, Fleet routing/economy and 500 deferred respawns.
+- Passed 357 responsive native/Connected Phone UI states across all localizations and HiDPI.
+- Built and verified a deterministic 59-entry archive.
+- Existing `3.4.0-beta` saves remain compatible.
+- UI cache revision: `341-rc`.
+
 ## 3.4.0 Beta — Runtime Stability and Compact UI
 
 This cumulative prerelease contains every change made after `3.3.1-beta`.

@@ -38,21 +38,19 @@ en, de, fr, es, it, pl, uk, ru, zh-CN
 | `economyMultiplier` | 1.00× | 0.25–5.00× |
 | `deliveryOrderSharePercent` | 50% | 0–100% |
 | `unlimitedRouteDistance` | false | Boolean; removes the 25 km upper bound |
-| `aiDriver.aggressionPercent` | 30% | 10–80% |
-| `aiDriver.followingTimeGap` | 2.2 s | 1.2–3.5 s |
-| `aiDriver.brakingDeceleration` | 2.8 m/s² | 1.5–4.5 m/s² |
-| `aiDriver.stuckDelaySeconds` | 15 s | 8–30 s |
+| `aiDriver.aggressionPercent` | 40% | 30–100% |
+| `aiDriver.followingTimeGap` | 2.3 s | 1–4 s |
+| `aiDriver.minimumFollowingDistance` | 4 m | 2–10 m |
+| `aiDriver.brakingDeceleration` | 3.5 m/s² | 2–8 m/s² |
+| `aiDriver.trafficWaitSeconds` | 3 s | 1–10 s |
 | `aiDriver.preset` | `balanced` | `novice`, `cautious`, `balanced`, `assertive`, `racer`, `custom` |
 | `aiDriver.obeySpeedLimits` | true | Boolean |
-| `aiDriver.obeyTrafficSignals` | true | Boolean |
-| `aiDriver.allowOvertaking` | true | Boolean |
-| `aiDriver.laneChangeClearancePercent` | 100% | 50–175% |
-| `aiDriver.allowOncomingRecovery` | true | Boolean |
-| `aiDriver.allowReverseRecovery` | true | Boolean |
-| `aiDriver.recoveryMaxAttempts` | 3 | 1–5 |
-| `aiDriver.finalApproachSpeedKmh` | 12 km/h | 5–20 km/h |
+| `aiDriver.laneDiscipline` | true | Boolean |
+| `aiDriver.strictGpsRoute` | false | Boolean; independent from the preset |
 | `aiDebugLogging` | false | Boolean; streams dedicated AI JSONL diagnostics |
-| `aiDecisionVisualization` | false | Boolean; draws the cached sensor/planner model in world space |
+| `randomEvents.<event>.enabled` | Event-specific | Boolean |
+| `randomEvents.<event>.chancePercent` | Event-specific | 0–100% |
+| `randomEvents.policeCheck.preloadConfirmed` | false | Must be true before police preload is allowed |
 | `fleet.enabled` | true | Boolean |
 | `fleet.aiPreset` | `standard` | `careful`, `standard`, or `fast` |
 | `fleet.ownerSharePercent` | 35% | 10–90% |
@@ -73,45 +71,23 @@ en, de, fr, es, it, pl, uk, ru, zh-CN
 
 ## AI supervisor configuration
 
-The user-facing values above are combined with internal safety constants from `config.autopilot` and `autopilot.lua`:
+The native adapter has a small set of fixed safety rules:
 
-| Key | Default | Meaning |
-| --- | ---: | --- |
-| `recoveryRetryInterval` | 8 s | Retry interval after a failed local recovery |
-| `recoverySuccessDistance` | 8 m | Progress needed before restoring normal routing |
-| `signalHoldDistance` | 120 m | Maximum signal/queue supervision distance |
-| `signalQueueReleaseDelay` | 4 s | Grace after a queued signal clears before obstacle recovery |
-| `approachDistance` / `finalApproachDistance` | 45 / 20 m | Normal path speed stages |
-| `stopDistance` | 8 m | Ordinary target stop radius |
-| exact completion radius | 0.7–0.8 m | Fuel/order trigger final approach |
-| `followMinimumGap` / `followEmergencyGap` | 7 / 3.5 m | Lead-vehicle bumper gaps |
-| `followScanDistance` | 160 m | Dynamic lead search horizon |
-| `followScanInterval` | 0.2 s | Lead/speed-cap update interval |
-| `signalLookAhead` | 160 m | Route-edge signal search horizon |
-| `intersectionClearDistance` | 30 m | Travel after stop-line commitment before signal supervision resumes |
-| `proactiveApproachDistance` | 75 m | Distance at which a graph-assisted target entrance may replace the final native leg |
-| `proactiveApproachRetryInterval` | 2 s | Retry interval while no aligned graph approach is available |
-| `proactiveApproachFailureCooldown` | 10 s | Cooldown after an active exact approach fails |
-| `directApproachDistance` | 48 m | Maximum Vehicle Lua exact-approach handoff |
-| `directApproachSpeed` | 3.5 m/s | Exact-approach target speed |
-| `bypassControllerSpeed` | 7 m/s | Adaptive local bypass target speed |
-| `bypassControllerTimeout` | 14 s | Local controller timeout |
-| `laneChangeLeadDistance` | 35 m | Slow-lead overtaking consideration distance |
-| `laneChangeCooldown` | 20 s | Minimum interval between lane changes |
-| `laneChangeFreeAhead` / `Behind` | 55 / 22 m | Adjacent-lane clearance |
-| `reverseEscapeMinDistance` / `MaxDistance` | 3 / 6 m | Rear-fan escape target range |
-| `reverseEscapeSpeed` | 2.2 m/s | Controlled reverse target speed |
-| `reverseEscapeTimeout` | 10 s | Reverse-controller timeout |
-| `parkedObstacleTrackingRange` | 180 m | Nearby parked scene vehicles temporarily enrolled in map tracking |
-| `parkedObstacleTrackingInterval` | 0.5 s | Parked-vehicle tracking refresh interval |
-| `staticContactRecoveryDelay` | 1.5 s | Close static-contact time before immediate replanning |
-| `staticContactDistance` | 1.65 m | Maximum obstacle distance for rapid static-contact recovery |
+| Value | Current behavior |
+| --- | --- |
+| Player observer interval | 100 ms |
+| Curved-path samples | 12 |
+| Observer jerk limit | 2.5 m/s³ |
+| Emergency threshold | TTC below 0.55 s or required deceleration at least 8.5 m/s² |
+| Pickup radius | 7 m plus complete stop |
+| Premature `Route Done` retries | 3 |
+| Horn sequence | 600 ms on, 200 ms off, 600 ms on |
 
-See [[AI Driver and Recovery]] for runtime behavior and [[Predictive Route Model]] for graph/access costs, route-reference envelopes, sensor geometry, and local A* search.
+The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 3.4.1 RC runtime. See [[AI Driver and Recovery]].
 
 ## Fleet AI presets
 
-Fleet workers use fixed profiles rather than the player's six-profile/Custom editor. Since 3.3.1 Beta, only the fields relevant to the lightweight native route worker are applied; legacy detailed fields remain in the sanitized preset tables for save compatibility but do not instantiate the predictive supervisor.
+Fleet workers use fixed profiles rather than the player's six-profile/Custom editor. They apply only native aggression/legal-speed values and the following/braking values used by the reduced-rate traffic guard.
 
 | Preset | Native aggression | Native speed mode | Effective no-progress window | Replans |
 | --- | ---: | --- | ---: | ---: |
@@ -119,7 +95,7 @@ Fleet workers use fixed profiles rather than the player's six-profile/Custom edi
 | `standard` | 30% | Legal | 45 s minimum | 3 |
 | `fast` | 52% | Unrestricted | 45 s minimum | 3 |
 
-All Fleet workers use native `avoidCars="on"`, `driveInLane="on"`, recover-on-crash, and enabled electrics. Monitoring runs every 250 ms with per-worker phase offsets. A retry starts from the current closest road segment, and an assignment is abandoned after the bounded retry budget.
+All Fleet workers use native `avoidCars="on"`, `driveInLane="on"`, recover-on-crash, and enabled electrics. Traffic observation runs every 200 ms with six curved-path samples. Route monitoring runs every 250 ms with per-worker phase offsets. A retry starts from the current closest road segment, and an assignment is abandoned after the bounded retry budget.
 
 See [[Fleet Operations]] for hiring, wages, assignments, persistence, and worker lifetime.
 

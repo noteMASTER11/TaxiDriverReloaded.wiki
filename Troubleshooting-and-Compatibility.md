@@ -192,15 +192,17 @@ Restore a compatible backup or allow the file to be recreated.
 
 ## AI reports Route Done before the destination
 
-Install 3.3.0 Beta or newer. TaxiDriver observes BeamNG's native `Route Done`, compares the vehicle against the physical trip/fuel target, and uses a predictive graph-access plus free-space suffix before the last entrance when possible. With debug logging enabled, look for `proactive_graph_approach_started`, `direct_approach_started`, and `direct_approach_completed` under `[TaxiDriver] area=autopilot`. The planner record includes route cost, graph/access nodes, target error, candidate counts, and clearance.
+Install 3.4.1 RC or newer. TaxiDriver observes BeamNG's native `Route Done` and compares the vehicle with the physical trip/fuel target. A completion outside the gameplay radius immediately rebuilds the route from the current road segment, up to three times.
 
-## AI remains at Watching for clear lane
+With debug logging enabled, look for `stock_route_done_before_target`, `stock_route_started` and `stock_route_done`. The route-start record includes route source (`gps`, `autonomous`, or fallback), node preview, target-edge direction and retry count.
 
-Traffic stopped at a red/yellow signal should be classified as a signal queue. The supervisor rescans the lead and signal every update and restores normal route/speed control when the lead moves or disappears. In 3.1.0 Beta, `waiting_traffic_cleared` confirms that release. If it remains stopped, include the preceding `adaptive_bypass_waiting` reason, current map/intersection and traffic arrangement in the report.
+If the map repeatedly completes outside the target, try toggling **Strict GPS route**. Enabled follows the displayed shortest route; disabled lets TaxiDriver select a legal target-edge approach.
 
-## AI does not start the engine or select Reverse
+## AI follows or brakes incorrectly
 
-TaxiDriver switches a supported vehicle controller to Arcade once and repeats ignition/starter requests until the combustion powertrain reports ready. Version 3.1.1 RC deliberately leaves Arcade selected after AI is disabled, avoiding repeated mode changes and allowing BeamNG to handle the clutch during reverse recovery. Community vehicles with a custom main controller may not expose the standard methods; include `taxiDriverAutopilotRecovery` log records and the exact vehicle/configuration.
+Native BeamNG AI owns steering, traffic lights, engine and gearbox behavior. TaxiDriver's traffic guard only applies a temporary speed limit for a lead vehicle or a predicted curved-path conflict. Check `followingTimeGap`, `minimumFollowingDistance` and `brakingDeceleration`, then include the exact vehicle/configuration and whether the issue reproduces with ordinary BeamNG traffic AI.
+
+The AI journal fields `obstacleDistance`, `timeToCollision`, `curvedPathRisk`, `targetSpeed` and `appliedDeceleration` show why TaxiDriver requested a lower speed.
 
 ## A fleet driver stops working
 
@@ -216,7 +218,7 @@ Enable **AI trip debug log** in AI Driver settings before taking control. TaxiDr
 
 Reproduce the problem, then disable AI manually. Attach that JSONL file together with `beamng.log`, the map, vehicle/configuration, target type, and the visible traffic arrangement. The AI journal is flushed record by record, so it is still useful after a crash. Leave the switch off during ordinary play when detailed telemetry is not required.
 
-For a visible planning error, also enable **Visualize AI decisions** and capture a screenshot showing the vehicle, target, colored rays, and green selected polyline. Blue rays are clear, red rays/candidates are blocked or rejected, amber paths are feasible alternatives, and green nodes/path are selected. Disable the overlay after diagnosis. See [[Predictive Route Model]] for the exact interpretation.
+Capture a screenshot showing the map route, target, vehicle position and nearby traffic. State whether **Strict GPS route** was enabled. The previous world-space ray/path visualization was removed with the custom predictive controller and is no longer a diagnostic option.
 
 ## A saved shift disappeared or cannot be restored
 

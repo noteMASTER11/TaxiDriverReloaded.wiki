@@ -57,27 +57,22 @@ Custom difficulty values and penalty switches are stored separately in `difficul
 
 ## AI driver
 
-The section starts with complete profiles: **Modest Novice**, **Cautious Driver**, **Balanced**, **Assertive**, **Mad Racer**, and **Custom**. Ready-made profiles apply a coherent set of values and hide the detailed controls. Selecting **Custom** reveals the individual parameters and the nested **Maneuvers and recovery** expander.
+The section starts with complete profiles: **Modest Novice**, **Cautious Driver**, **Balanced**, **Assertive**, **Mad Racer**, and **Custom**. Ready-made profiles apply a coherent set of native-AI and traffic-guard values. Selecting **Custom** reveals the focused parameters used by the current implementation.
 
 | Setting | Values/default | Effect |
 | --- | --- | --- |
 | Preset | Balanced | Complete driving style; Custom exposes manual controls |
-| Aggression | 10–80%, 30% | BeamNG AI aggression and recovery behavior |
-| Following gap | 1.2–3.5 s, 2.2 s | Desired lead-vehicle time gap |
-| Braking | 1.5–4.5 m/s², 2.8 | Comfortable signal/following/safety deceleration |
-| Stuck delay | 8–30 s, 15 s | No-progress duration before obstruction recovery |
-| Obey speed limits | On | Legal route speed, independent from signal handling |
-| Obey traffic signals | On | Red/yellow signal supervision, independent from legal speed |
-| Allow overtaking | On | Same-direction adjacent-lane overtaking when road metadata and clearance permit it |
-| Lane-change clearance | 50–175%, 100% | Required free space ahead and behind |
-| Allow oncoming recovery | On | Locally validated opposite-side bypass around a stationary obstruction |
-| Reverse recovery | On | Rear-fan escape when forward angles are blocked |
-| Recovery attempts | 1–5, 3 | Automatic recovery ceiling before waiting for the player |
-| Exact-approach speed | 5–20 km/h, 12 | Final physical trigger approach speed |
-| AI trip debug log | Off | Streams detailed route, controller, gearbox, obstacle, signal, recovery, and damage records to a dedicated JSONL file only while AI control is active |
-| Visualize AI decisions | Off | Draws the 180° sensor fan, evaluated paths, surface risk, spatial graph, chosen waypoints, and decision status in world space |
+| Aggression | 30–100%, 40% | BeamNG native AI aggression |
+| Following time | 1–4 s, 2.3 s | Time component of the desired lead-vehicle gap |
+| Minimum distance | 2–10 m, 4 m | Minimum bumper gap used by the traffic guard |
+| Braking | 2–8 m/s², 3.5 | Comfortable progressive traffic and target deceleration |
+| Traffic wait | 1–10 s, 3 s | BeamNG native traffic-wait parameter |
+| Obey speed limits | On | Uses BeamNG's legal route-speed mode |
+| Lane discipline | On | Requests native lane following |
+| Strict GPS route | Off | Sends the displayed GPS node sequence instead of the autonomous legal route |
+| AI trip debug log | Off | Streams route, target, traffic-guard, gearbox, collision and damage records to a dedicated JSONL file while AI is active |
 
-These preferences affect only TaxiDriver's optional AI control. They do not alter normal player driving or global traffic AI. The visualization refreshes its strategic model every 330 ms and is intended for diagnosis. See [[AI Driver and Recovery]] and [[Predictive Route Model]].
+These preferences affect only TaxiDriver's optional AI control. They do not alter normal player driving or global traffic AI. Strict GPS is independent from the temperament preset and survives preset changes. See [[AI Driver and Recovery]].
 
 ## Fleet
 
@@ -97,7 +92,7 @@ The Fleet category controls background employees separately from the player's AI
 
 If both job switches are turned off, validation restores passenger work so employees always have an eligible assignment type. See [[Fleet Operations]].
 
-Fleet presets do not copy the player's predictive AI Driver settings. Background employees use BeamNG's native route follower plus a lightweight, staggered progress monitor and bounded current-segment replanning.
+Fleet presets do not copy the player's target-specific AI Driver settings. Background employees use BeamNG's native route follower, a reduced-rate traffic guard, a staggered progress monitor and bounded current-segment replanning.
 
 ## Navigation
 
@@ -146,7 +141,11 @@ Realistic Mode remains a pre-shift option on the start screen. It enables paid T
 
 ## Random Events
 
-Random Events are a separate pre-shift toggle and do not require Realistic Mode. When enabled, generated work may include cancellations, route changes, additional stops, conditional tips, or fragile cargo. The preference is persisted in `settings.json` and defaults to off.
+Random Events are a separate pre-shift toggle and do not require Realistic Mode. The settings expander provides an independent enable switch and 0–100% probability for cancellation, destination change, additional stop, conditional tip, fragile cargo, passenger no-show, VIP/quiet ride, forgotten item, temporary reroute, and police inspection.
+
+Only one compatible event is selected for an order. The police inspection is disabled by default and requires a confirmation before it can be enabled because TaxiDriver must preload an installed police configuration. Starting a shift with this event enabled can stall for 5–15 seconds while BeamNG loads that vehicle.
+
+Passenger and cargo orders also use physical pickup props when BeamNG can create them. This is automatic rather than a user setting; failures fall back to the logical pickup flow.
 
 ## Persistence files
 

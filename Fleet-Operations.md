@@ -2,7 +2,7 @@
 
 Version 3.2.0 Beta added a player-owned taxi fleet alongside the normal personal shift. The player can continue driving, open **My Fleet** from the start screen or the map overlay, and monitor hired drivers without replacing the active passenger, cargo, or refueling state.
 
-Since 3.3.1 Beta, Fleet vehicles deliberately use lightweight native route workers rather than copies of the player's experimental predictive AI Driver. They follow purposeful TaxiDriver assignments and remain persistent in the world, but BeamNG's native traffic-aware road follower performs the actual driving. This keeps several employees from multiplying spatial scans, ray fans, local graph searches, and recovery controllers on the same frame.
+Fleet vehicles use lightweight native route workers rather than copies of the player's target-specific AI lifecycle. They follow purposeful TaxiDriver assignments and remain persistent in the world while BeamNG performs steering. Since 3.4.1 RC, every worker also receives a reduced-rate traffic guard for smooth following and curved-path conflict prediction.
 
 ## Hiring a vehicle
 
@@ -70,7 +70,7 @@ At least one job category always remains enabled after validation.
 | Standard | Moderate native aggression and legal speed mode |
 | Fast | Higher native aggression with the legal-speed cap disabled |
 
-These presets are deliberately narrower than the player's AI settings. Fleet workers use the native driver's collision avoidance, lane behavior, signals, and recovery. TaxiDriver applies aggression, native speed mode, a bounded no-progress timeout, and a retry limit; predictive perception and exact-approach parameters are not instantiated for background employees.
+These presets are deliberately narrower than the player's AI settings. Fleet workers use the native driver's collision avoidance, lane behavior, signals, and recovery. TaxiDriver applies aggression, native speed mode, following/braking preferences, a bounded no-progress timeout, and a retry limit. Their traffic observer runs every 200 ms with six curved-path samples.
 
 ## Lightweight route recovery
 
@@ -136,4 +136,4 @@ flowchart LR
   Publisher --> WebMap[Canvas purple markers]
 ```
 
-The main distinction is ownership: `fleetManager.lua` owns economy, persistence, hiring, markers, and lifetime; `fleetWorker.lua` owns one assignment state and issues bounded native route commands. No worker creates `autopilot.lua`, uses the player's predictive perception, or shares the player's active trip state.
+The main distinction is ownership: `fleetManager.lua` owns economy, persistence, hiring, markers, and lifetime; `fleetWorker.lua` owns one assignment state and issues bounded native route commands. No worker creates the player's `autopilot.lua` instance or shares the player's active trip, route, target or traffic state.

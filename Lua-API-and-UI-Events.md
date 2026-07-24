@@ -57,8 +57,8 @@ Connected phone actions otherwise call the same public GE methods as the in-game
 
 | Method | Source | Behavior |
 | --- | --- | --- |
-| `onAutopilotRouteDone(vehicleId)` | Vehicle Lua Route Done observer | Verifies that native AI completion is physically inside the active target and starts exact approach when needed |
-| `onAutopilotBypassComplete(vehicleId, success, reason)` | Vehicle Lua recovery controller | Restores the native route, retries perception, or reports exact-approach completion |
+| `onAutopilotRouteDone(vehicleId)` | Vehicle Lua Route Done observer | Dispatches Fleet IDs to their worker; for the player, verifies physical target distance and immediately replans a premature completion |
+| `onAutopilotBypassComplete(vehicleId, success, reason)` | Legacy compatibility callback | Returns Fleet compatibility handling; the current player AI does not start a custom bypass controller |
 
 ## Minimap methods
 
@@ -92,7 +92,6 @@ Minimap calls are ignored outside `toPickup`, `toStop`, `toDestination`, and `to
 | Method | Payload |
 | --- | --- |
 | `onTelemetry(vehicleId, data)` | Damage, g-force, powertrain, gearbox, pedal, and autopilot-controller telemetry every 0.2 seconds |
-| `onTelemetryVehicleReset(vehicleId)` | Reset notification from Vehicle Lua |
 
 `onTelemetry` is ignored for non-active vehicles. Passenger penalties use passenger-driving phases; cargo deliveries use the same telemetry only for confirmed collision damage.
 
@@ -111,15 +110,15 @@ The lazy extension `taxiDriverCargo` exports:
 - `onReset()` — clears cargo state after a vehicle reset;
 - `onExtensionUnloaded()` — guarantees cleanup when Vehicle Lua unloads.
 
-The lazy extension `taxiDriverAutopilotRecovery` exports:
+The lazy extension `taxiDriverStockAiObserver` exports:
 
-- `start(points, speed, timeout, signal, stopAtEnd, completionRadius)` — starts a local bypass or exact-approach path;
-- `stop()` — releases recovery, safety and gearbox input filters;
-- `setSafetyConfig(table)` — applies following-gap and comfortable-deceleration preferences;
-- `updateGFX(dt)` — runs steering, engine/gearbox coordination and trajectory-ray braking;
-- `onReset()` — clears recovery state safely.
+- `watch(config)` — installs the temporary native `Route Done` observer and configures following/arrival protection;
+- `unwatch()` — restores the original GUI hook and native route speed mode;
+- `updateGFX(dt)` — updates straight/curved traffic prediction at the configured fixed interval;
+- `getDebugState()` — exposes lead, TTC, speed-cap and curved-risk diagnostics;
+- `onExtensionUnloaded()` — guarantees hook and speed-limit restoration.
 
-The GE extension loads all three Vehicle Lua extensions only when their domain is required and controls them through queued Vehicle Lua commands.
+The GE extension loads telemetry, cargo and the stock-AI observer only when their domain is required and controls them through queued Vehicle Lua commands.
 
 ## Lua → UI events
 

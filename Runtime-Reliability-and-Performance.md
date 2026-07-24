@@ -150,14 +150,13 @@ Terrain-setting changes cancel an in-progress build. `lan.json` writes and LAN m
 
 ## AI safety cadence
 
-Vehicle Lua uses two independent fixed 50 ms clocks:
+The current native-AI traffic guard uses one accumulator per vehicle:
 
-- the collision supervisor for normal AI travel;
-- the exact-approach and recovery controller.
+- the player observer updates every 100 ms and samples twelve positions along a steering arc;
+- each Fleet observer updates every 200 ms and samples six positions;
+- Fleet route progress remains a separate 250 ms staggered monitor.
 
-This prevents the controllers from decrementing the same timer and removes the frame-rate-dependent path that scanned every frame while braking. A single nearby-vehicle snapshot is shared by the directional fan and curved predicted trajectory during each pass.
-
-Stationary preflight rays run only when the vehicle has actual forward or reverse movement intent. Strategic predictive perception remains separate and refreshes at 330 ms.
+No traffic-guard scan is tied directly to render FPS. Speed limiting is jerk-controlled, and the observer releases its temporary native speed cap after the path remains clear. The previous 50 ms exact-approach/recovery ray controllers and 330 ms strategic spatial model are not started by the current AI runtime.
 
 ## Logging and lifecycle filtering
 

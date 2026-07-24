@@ -21,7 +21,7 @@ Since 3.4.0 Beta, both the native UI App and Connected Phone use periodic patche
 | `shift` | Object | Current and previous shift accounting snapshots |
 | `shiftHistory` | Object | Restorable shift cards plus current restore status/ID |
 | `currentVehicle` | Object | Selected vehicle identity, preview, odometer, work totals, and availability |
-| `autopilot` | Object | Availability, enabled/suspended state, supervisor status, reason, stuck time and recovery attempt |
+| `autopilot` | Object | Availability, enabled/suspended state, native-route status, reason, stationary time and stock-AI marker |
 | `fleet` | Object | Fleet availability, economy, persistent totals, active drivers, garage/traffic candidates, and map markers |
 | `driverProfile` | Object | `{fullName, avatar}` header summary |
 | `passengerOnboard` | Boolean | Current phase logically contains a passenger |
@@ -50,11 +50,11 @@ penaltyLoss, netIncome, averageRating, energyType, energyPercent
 {
   available, enabled, suspended,
   status, reason,
-  stuckSeconds, recoveryAttempt
+  stuckSeconds, recoveryAttempt, stockAi
 }
 ```
 
-Known statuses are `off`, `planning`, `driving`, `waitingSignal`, `waitingTraffic`, `recovering`, `approaching`, `stopping`, `paused`, and `unavailable`. See [[AI Driver and Recovery]].
+Known statuses are `off`, `planning`, `driving`, `routeDone`, `routeUnavailable`, `playerVehicleChanged`, and `paused`. `recoveryAttempt` remains zero for UI compatibility; premature native completions are recorded in AI diagnostics rather than exposed as a custom recovery state. See [[AI Driver and Recovery]].
 
 ### Fleet projection
 

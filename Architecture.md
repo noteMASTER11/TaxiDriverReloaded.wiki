@@ -15,8 +15,9 @@ flowchart TB
     VehicleGuard[vehicleBridgeGuard.lua<br/>stable vehicle VM callbacks]
     Publisher[hudPublisher.lua<br/>epochs, snapshots, patches]
     Domains[Routing, persistence, shifts,<br/>economy, profile, events]
-    Supervisor[autopilot.lua<br/>AI supervisor]
-    Perception[autopilotPerception.lua<br/>predictive route + spatial model]
+    Supervisor[autopilot.lua<br/>native AI route adapter]
+    Navigation[navigationUi.lua<br/>minimap ownership + restoration]
+    Events[tripEvents / physicalPickup / policeCheck]
     Fleet[fleetManager.lua<br/>economy + worker lifecycle]
     Workers[fleetWorker.lua<br/>lightweight native-route workers]
     AIJournal[aiLogger.lua<br/>streaming JSONL diagnostics]
@@ -28,7 +29,7 @@ flowchart TB
   subgraph VL[Lazy Vehicle Lua]
     Telemetry[taxiDriverTelemetry]
     Cargo[taxiDriverCargo]
-    Recovery[taxiDriverAutopilotRecovery<br/>exact approach + safety rays]
+    Observer[taxiDriverStockAiObserver<br/>smooth traffic guard]
   end
 
   BeamNG[BeamNG Free Roam systems<br/>road graph, traffic, triggers,<br/>stations, minimap, vehicles]
@@ -44,14 +45,15 @@ flowchart TB
   Orchestrator --> OptionalBridge
   Orchestrator <--> Domains
   Orchestrator <--> Supervisor
-  Supervisor <--> Perception
+  Orchestrator <--> Navigation
+  Orchestrator <--> Events
   Orchestrator <--> Fleet
   Fleet <--> Workers
   Workers --> BeamNG
   Supervisor --> AIJournal
   Orchestrator <-->|Vehicle Bridge| Telemetry
   Orchestrator <-->|lazy commands| Cargo
-  Supervisor <-->|path and completion callbacks| Recovery
+  Supervisor <-->|native path and completion| Observer
   GE <--> BeamNG
   VL <--> BeamNG
 ```
@@ -74,12 +76,15 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/vehicleHistory.lua` | Vehicle identity, previews, per-configuration odometer, and work history |
 | `lua/ge/extensions/taxiDriver/shiftTracker.lua` | Current and previous shift totals and net-income calculation |
 | `lua/ge/extensions/taxiDriver/shiftHistory.lua` | Sanitized 60-second shift snapshots, installed-vehicle validation, and vehicle/energy restoration |
-| `lua/ge/extensions/taxiDriver/tripEvents.lua` | Optional cancellations, route changes, tips, and fragile cargo rules |
-| `lua/ge/extensions/taxiDriver/autopilot.lua` | Native-AI route supervision, proactive target handoff, following, signals, overtaking, exact approach, and recovery state |
-| `lua/ge/extensions/taxiDriver/autopilotPerception.lua` | Predictive road-access selection, reference alignment, vehicle-aligned sensor fans, surface/footprint checks, local suffixes, and spatial recovery graph |
+| `lua/ge/extensions/taxiDriver/tripEvents.lua` | Per-event enable/probability rules, lifecycle state and history projection |
+| `lua/ge/extensions/taxiDriver/tripHistory.lua` | Expandable review records containing penalties and Random Event history |
+| `lua/ge/extensions/taxiDriver/physicalPickup.lua` | Passenger/cargo props, horn sequence, walking/boarding and collision handling |
+| `lua/ge/extensions/taxiDriver/policeCheckEvent.lua` | Optional police preload, native pursuit lifecycle and administrative fine |
+| `lua/ge/extensions/taxiDriver/autopilot.lua` | Player validation, legal or strict-GPS route selection, native-AI lifecycle and physical arrival verification |
+| `lua/ge/extensions/taxiDriver/navigationUi.lua` | Native minimap ownership, dynamic zoom, overlay occlusions and navigation-setting restoration |
 | `lua/ge/extensions/taxiDriver/aiLogger.lua` | Opt-in streaming JSONL journal for AI route, target, traffic, controller, gearbox, recovery, and damage events |
 | `lua/ge/extensions/taxiDriver/fleetManager.lua` | Fleet hiring, economy, persistence, native/world markers, and employee lifecycle |
-| `lua/ge/extensions/taxiDriver/fleetWorker.lua` | Lightweight per-vehicle assignment progress, native route dispatch, current-segment replanning, and bounded failure hand-off |
+| `lua/ge/extensions/taxiDriver/fleetWorker.lua` | Native Fleet assignment, reduced-rate traffic guard, current-segment replanning, and bounded failure hand-off |
 | `lua/ge/extensions/taxiDriver/config.lua` | Static runtime, offer, balance, difficulty, fuel, and phase configuration |
 | `lua/ge/extensions/taxiDriver/identity.lua` | Passenger-name pools and driver-avatar whitelist |
 | `lua/ge/extensions/taxiDriver/passengerMood.lua` | Pure mood calculations and event severity functions |
@@ -94,7 +99,7 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/logger.lua` | Structured `[TaxiDriver]` operations, runtime, LAN, vehicle, warning, and error records |
 | `lua/vehicle/extensions/taxiDriverTelemetry.lua` | Lazy-loaded damage/g-force telemetry and forced-stop inputs |
 | `lua/vehicle/extensions/taxiDriverCargo.lua` | Lazy-loaded physical cargo mass attached to the active vehicle |
-| `lua/vehicle/extensions/taxiDriverAutopilotRecovery.lua` | Lazy exact-approach/bypass controller, powertrain/gearbox override, indicators, and trajectory-ray braking |
+| `lua/vehicle/extensions/taxiDriverStockAiObserver.lua` | Lazy speed-only traffic guard, curved-path prediction and protected native Route Done hook |
 | `ui/modules/apps/TaxiDriverHUD/app.js` | Angular controller, Lua bridge, UI-only state, sounds, chat, minimap geometry |
 | `ui/modules/apps/TaxiDriverHUD/app.html` | Phone screens and Angular bindings |
 | `ui/modules/apps/TaxiDriverHUD/app.css` | Complete phone styling and animation |
@@ -189,14 +194,15 @@ The player's optional AI Driver and hired Fleet drivers share BeamNG's road grap
 flowchart LR
   Route[TaxiDriver road route] --> Choice{Vehicle role}
   Choice -->|Player vehicle| Player[autopilot.lua]
-  Player --> Predict[Predictive access model<br/>spatial rays and local A*]
-  Predict --> Recovery[Vehicle Lua exact approach<br/>collision and reverse recovery]
+  Player --> NativePlayer[BeamNG ai.driveUsingPath]
+  NativePlayer --> PlayerGuard[100 ms traffic guard<br/>12 curved samples]
   Choice -->|Hired Fleet vehicle| Worker[fleetWorker.lua]
   Worker --> Native[BeamNG ai.driveUsingPath]
+  Worker --> FleetGuard[200 ms traffic guard<br/>6 curved samples]
   Worker --> Monitor[Staggered progress monitor<br/>bounded current-segment replans]
 ```
 
-This boundary is intentional. Predictive AI remains an interactive, visualizable experiment for one player vehicle. Fleet employees favor predictable CPU cost: no per-worker scene scan, surface-ray fan, parked-vehicle enrollment, spatial graph, exact-approach controller, or gearbox override is created.
+This boundary is intentional. Both roles use native BeamNG steering, but target and traffic state remain isolated per vehicle. Fleet employees use half the player observer frequency and half the curved-path samples to keep aggregate CPU cost bounded.
 
 ## UI communication
 
@@ -212,9 +218,9 @@ Every HUD stream has an epoch and revision. Clients reject stale or out-of-order
 
 `lanBridge.lua` starts BeamNG's native `bng-ext-app-v1` server with listen address `any` on TCP port `8085` and probes the selected private IPv4. If that endpoint is reachable, the native server directly serves static HTTP assets and WebSocket traffic. If BeamNG exposes only `127.0.0.1`, TaxiDriver binds the selected LAN address and proxies raw bytes to loopback. Both paths retain one authoritative gameplay state and require no companion process.
 
-## Predictive AI routing
+## Native AI routing
 
-AI target approach is split between a graph-scale access search and a collision-checked local suffix. The remaining native route acts as a reference envelope, preventing a geometrically short graph candidate from starting backwards or jumping to an unrelated parallel road. See [[Predictive Route Model]] for the equations, branch-and-bound selection, 180° sensor model, local A* graph, and execution lifecycle.
+`autopilot.lua` selects either a legal directed-edge route or the exact displayed GPS node sequence and delegates driving to BeamNG's `ai.driveUsingPath`. A Vehicle Lua observer adds a temporary speed limit for following and curved traffic conflicts but never writes steering input. Native `Route Done` is verified against the physical gameplay target and can trigger a bounded current-position replan. See [[AI Driver and Recovery]].
 
 BeamNG 0.38.6 can still report only `127.0.0.1` on some Windows installations. Address publication is therefore independent from the server's returned label. `networkAddress.lua` combines BeamNG adapter entries, the native result, a UDP route probe, Winsock hostname resolution, and the last confirmed address. It rejects loopback/APIPA/non-private values, verifies that BeamNG can bind each candidate, penalizes known virtual/VPN descriptions, and ranks the remaining interfaces.
 
