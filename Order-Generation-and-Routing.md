@@ -60,6 +60,28 @@ The lateral offset is clamped to `1.5–14 m`. This is intended to place a taxi 
 
 If no semantic point passes route validation, the generator asks BeamNG's graph path system for a random route from the closest road. A desired distance is selected with a short-distance bias and the result is projected to the road edge.
 
+Dispatcher search immediately creates a map-specific cache below BeamNG's
+active user folder:
+
+```text
+settings/TaxiDriver/route_cache/routes_[map-name]_[map-id].json
+```
+
+Every successfully generated offer is appended when it becomes visible in the
+dispatcher UI. Each `routes` record contains its pickup, optional stops,
+destination, per-leg distances, route type, and displayed fare metadata. If
+live offer generation later returns an error, TaxiDriver selects a compatible
+cached record, refreshes the pickup distance when routing remains available,
+assigns a new offer ID, and publishes it through the normal UI path.
+
+BeamNG virtual settings paths follow a user folder moved through the Launcher;
+the mod does not assume that it remains under `%LOCALAPPDATA%`. The JSON file
+contains complete UI-published offers only. A separate in-memory sampler builds
+validated road-edge points from usable public roads. Bus-stop, Sites, and POI
+enumeration failures are isolated, so a broken community module can remove
+semantic candidates without disabling cached-offer restoration or ordinary
+road-graph order generation.
+
 Usable public road links require:
 
 - drivability of at least `0.7`;

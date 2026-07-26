@@ -72,6 +72,7 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/optionalLanBridge.lua` | Lazy, failure-contained adapter around Connected Phone support |
 | `lua/ge/extensions/taxiDriver/persistence.lua` | Settings, difficulty, profile, progress schemas, validation, and JSON I/O |
 | `lua/ge/extensions/taxiDriver/routePlanner.lua` | Road-graph routing, semantic stop discovery, speed limits, and level caches |
+| `lua/ge/extensions/taxiDriver/routeCache.lua` | Per-map JSON history of UI-published dispatcher offers and restoration after live-generation failures |
 | `lua/ge/extensions/taxiDriver/vehicleControl.lua` | Telemetry, forced-stop/freeze control, and passenger/cargo access triggers |
 | `lua/ge/extensions/taxiDriver/vehicleHistory.lua` | Vehicle identity, previews, per-configuration odometer, and work history |
 | `lua/ge/extensions/taxiDriver/shiftTracker.lua` | Current and previous shift totals and net-income calculation |

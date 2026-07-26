@@ -83,7 +83,7 @@ The native adapter has a small set of fixed safety rules:
 | Premature `Route Done` retries | 3 |
 | Horn sequence | 600 ms on, 200 ms off, 600 ms on |
 
-The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 3.4.1 RC runtime. See [[AI Driver and Recovery]].
+The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 3.4.2 RC runtime. See [[AI Driver and Recovery]].
 
 ## Fleet AI presets
 

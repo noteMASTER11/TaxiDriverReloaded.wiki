@@ -41,6 +41,19 @@ If no offer appears after a reasonable period:
 4. check for another mod replacing route, map, or facility functions;
 5. remove duplicate TaxiDriver installations.
 
+Since 3.4.2 RC, starting dispatcher search creates:
+
+```text
+settings/TaxiDriver/route_cache/routes_[map-name]_[map-id].json
+```
+
+Each offer that reaches the UI is appended to the file's `routes` array. If the
+folder stays empty while offers are visible, confirm that only the current
+`taxidriver.zip` is enabled and restart BeamNG so it reloads the new GE Lua
+extension. When live generation fails, TaxiDriver can republish compatible
+records already captured for that map; an empty first-run cache cannot invent a
+route before at least one offer has been generated successfully.
+
 Multi-stop rides require at least 20 semantic candidates. Their absence is normal on sparse maps and should not block regular rides.
 
 Deliveries require a reachable route of at least 2 km. The dispatcher normally targets 5–7 deliveries but may retain fewer distinct routes on extremely small graphs. Spatial-diversity checks relax after bounded attempts and should not leave the entire pool empty.

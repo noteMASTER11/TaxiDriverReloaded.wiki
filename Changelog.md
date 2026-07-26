@@ -1,5 +1,34 @@
 # Changelog
 
+## 3.4.2 RC — Parked AI and Resilient Route Cache
+
+This patch release addresses native AI remaining active after route-ending events and protects dispatcher availability from malformed semantic map data.
+
+### AI route-ending behavior
+
+- A verified final `Route Done` now enters BeamNG's native `stop` mode.
+- The vehicle completes braking, applies the parking brake, restores its normal gearbox mode, and disables AI.
+- Passenger cancellation, no-show, passenger collision, and every other transition back to dispatcher search use the same parked handoff.
+- TaxiDriver releases any temporary pickup forced-stop input while preserving the native parking sequence.
+
+### Dispatcher route persistence
+
+- Dispatcher search immediately creates a per-map JSON file below `settings/TaxiDriver/route_cache`.
+- Every offer shown in the regular pool or floating next-order card is stored with pickup, optional stops, destination, per-leg distances, type, timing, and fare metadata.
+- Histories are schema-validated, endpoint-deduplicated, and bounded to 96 complete routes per map.
+- If live generation fails, TaxiDriver restores a compatible cached passenger or delivery offer, assigns a fresh ID, and refreshes pickup distance when the live graph remains available.
+- JSON follows BeamNG's active user folder when it has been moved through the Launcher.
+
+### Fault isolation and validation
+
+- Trigger, Sites, parking-spot, and POI failures are contained independently.
+- Stock `Route` distance failures use a protected graph-path fallback.
+- New stop discovery retains an in-memory road-edge fallback independent from semantic map modules.
+- Passed LuaJIT gameplay combinatorics, 357 responsive UI states, Lua 5.1 syntax validation, archive inspection, and installed-artifact hash verification.
+- Existing `3.4.1-rc` persistence remains compatible. Browser UI cache revision remains `341-rc`.
+
+Release: [TaxiDriver Reloaded 3.4.2 RC — Parked AI and Resilient Route Cache](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.4.2-rc)
+
 ## 3.4.1 RC — Native AI Driver and Dynamic Events
 
 This release candidate contains every change made after `3.4.0-beta`.

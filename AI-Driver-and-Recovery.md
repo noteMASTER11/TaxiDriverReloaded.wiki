@@ -119,6 +119,13 @@ d = length(vehiclePosition - targetPosition)
 
 If `d` exceeds the gameplay arrival radius, the completion is classified as premature. The route is immediately rebuilt from the current road segment. A maximum of three premature-completion retries prevents an infinite loop on an unreachable target.
 
+At the final passenger or cargo destination, a verified native completion
+hands the vehicle to BeamNG's `stop` mode. BeamNG finishes braking, applies the
+parking brake below its stationary threshold, restores the normal gearbox mode,
+and disables AI. Entering dispatcher search after a cancellation, no-show, or
+other route-ending event performs the same parked handoff, so an empty order
+pool cannot leave the previous free-driving command active.
+
 ```mermaid
 stateDiagram-v2
   [*] --> Planning
