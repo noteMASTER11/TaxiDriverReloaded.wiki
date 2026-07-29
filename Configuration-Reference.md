@@ -17,7 +17,8 @@ en, de, fr, es, it, pl, uk, ru, zh-CN
 | `minPickupDistance` | 400 | metres |
 | `maxPickupDistance` | 3,500 | metres |
 | `arrivalRadius` | 14 | metres |
-| `maxArrivalSpeedKmh` | 4 | km/h |
+| `passengerPickupRadius` | 10 | metres; logical passenger pickup only |
+| `maxArrivalSpeedKmh` | 0.5 | km/h wheel-speed sensor tolerance; AI targets zero |
 | `averageCitySpeedKmh` | 40 | ETA reference speed |
 | `minimumDrivability` | 0.7 | route/road cutoff |
 | `hudUpdateInterval` | 0.2 | real seconds |
@@ -28,6 +29,8 @@ en, de, fr, es, it, pl, uk, ru, zh-CN
 | `forcedExitDuration` | 5 | simulation seconds |
 
 ## Sanitized user-setting ranges
+
+AI Driver also stores a master `enabled` flag. It defaults to `false`; the UI requires an experimental-feature confirmation before writing `true`.
 
 | Setting | Default | Range |
 | --- | ---: | ---: |
@@ -83,7 +86,7 @@ The native adapter has a small set of fixed safety rules:
 | Premature `Route Done` retries | 3 |
 | Horn sequence | 600 ms on, 200 ms off, 600 ms on |
 
-The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 3.4.2 RC runtime. See [[AI Driver and Recovery]].
+The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 4.0.0 RC runtime. See [[AI Driver Engine 0.39]] and [[AI Driver and Recovery]].
 
 ## Fleet AI presets
 

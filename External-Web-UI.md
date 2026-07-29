@@ -41,7 +41,7 @@ TaxiDriver 3.3.0 Beta starts BeamNG's native server on `any:8085` and then probe
 
 ### Windows IPv4 discovery
 
-BeamNG 0.38.6 may return `127.0.0.1` and an incomplete adapter list even though Windows has a usable Wi-Fi/Ethernet address. TaxiDriver therefore evaluates multiple sources:
+BeamNG may return `127.0.0.1` and an incomplete adapter list even though Windows has a usable Wi-Fi/Ethernet address. TaxiDriver therefore evaluates multiple sources:
 
 1. BeamNG's adapter list;
 2. the address returned by the native server;

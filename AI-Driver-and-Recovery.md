@@ -2,7 +2,15 @@
 
 TaxiDriver AI Driver is an adapter around BeamNG's built-in vehicle AI. TaxiDriver selects and validates the route, starts `ai.driveUsingPath`, observes traffic, controls the pickup hand-off, and verifies that the gameplay target was actually reached. BeamNG remains responsible for steering, lane following, ordinary obstacle avoidance, traffic-light behavior, throttle, braking and gearbox operation.
 
+The 4.0.0 RC architecture, guarded overtaking/evasion, performance budget, and BeamNG 0.39 integration are documented separately in [[AI Driver Engine 0.39]].
+
 > AI Driver is experimental. Its behavior still depends on the active map graph, BeamNG traffic AI, vehicle controllers and community content. It is intended for assisted gameplay and testing, not as a guarantee of human-level autonomous driving.
+
+## Enabling AI Driver
+
+AI Driver is disabled by default. Open **Settings → AI Driver** and use the master switch. The first enable attempt opens an explicit experimental-feature warning; accepting it reveals the profiles and adds the AI Driver button to active route maps.
+
+While the switch is off, the button is not rendered and the Lua API rejects activation. Turning the switch off while AI is active parks the vehicle, applies the stopped hand-off, and releases native AI control.
 
 The page name retains “Recovery” for compatibility with existing Wiki links. In the current implementation recovery means bounded native-route replanning. The previous local free-space planner, custom bypass controller, reverse-ray recovery and world decision visualizer are no longer part of the active AI runtime.
 
@@ -31,8 +39,8 @@ flowchart LR
 | --- | --- |
 | `autopilot.lua` | Player identity, route selection, native-AI lifecycle, physical arrival verification and bounded replanning |
 | `taxiDriverStockAiObserver.lua` | Following gap, steering-arc traffic prediction, target-aligned final braking and protected `Route Done` observation |
-| `physicalPickup.lua` | Physical passenger/cargo props, horn sequence, walking passenger, boarding completion and passenger-hit detection |
-| `taxiDriverTelemetry.lua` | Vehicle telemetry, horn control and observer diagnostics |
+| `physicalPickup.lua` | Optional delivery cargo prop and cargo pickup completion |
+| `taxiDriverTelemetry.lua` | Vehicle telemetry, forced-stop inputs and observer diagnostics |
 | `fleetWorker.lua` | Reduced-cost native routing and bounded job recovery for one hired vehicle |
 | `aiLogger.lua` | Optional streaming JSONL records for route, traffic, drivetrain, damage and lifecycle events |
 
@@ -201,36 +209,16 @@ The closest predicted separation is reduced by the bounding radii of both vehicl
 
 ## Passenger pickup sequence
 
+Passenger pickup is logical in 4.0.0 RC. It no longer spawns a walking unicycle dummy and does not require a horn sequence.
+
 AI pickup requires all of the following:
 
-- the vehicle is within seven metres of the passenger target;
+- the vehicle is within the dedicated 10-metre passenger trigger;
 - target-side direction alignment is valid;
-- vehicle speed reaches a complete-stop threshold;
-- the physical passenger flow has not already completed.
+- wheel speed is at or below the 0.5 km/h sensor tolerance;
+- the AI parking hand-off has brought the vehicle to a stable stop.
 
-```mermaid
-sequenceDiagram
-  participant AI as Native AI
-  participant TD as TaxiDriver
-  participant Car as Taxi vehicle
-  participant Passenger as Physical passenger
-
-  AI->>TD: Arrive within pickup radius
-  TD->>Car: Hold vehicle stopped
-  TD->>TD: Confirm stable full stop
-  TD->>Car: Horn on for 600 ms
-  TD->>Car: Horn off for 200 ms
-  TD->>Car: Horn on for 600 ms
-  TD->>Car: Horn off
-  TD->>Passenger: Walk toward taxi
-  Passenger-->>TD: Boarding complete
-  TD->>Car: Release forced stop
-  TD->>AI: Start destination route
-```
-
-The passenger prop is excluded from broad traffic prediction to avoid repeated all-vehicle work near pickup. A lightweight direct distance check still treats the passenger as a pickup obstacle. Hitting the passenger at speed cancels the order and applies a major fine.
-
-Cargo uses BeamNG's small cardboard-box vehicle. Reaching the loading radius removes the prop and continues into the existing cargo-mass system. If either prop cannot be spawned, the order falls back to the logical loading sequence.
+Cargo can still use BeamNG's small cardboard-box vehicle. Reaching its loading radius removes the prop and continues into the existing cargo-mass system. If the prop cannot be spawned, the order falls back to the logical loading sequence.
 
 ## Presets and Custom settings
 
@@ -253,7 +241,7 @@ The complete presets are:
 | Modest Novice | 30% | 3.4 s | 7 m | 2.5 m/s² | 6 s | Yes | Yes |
 | Cautious Driver | 35% | 2.8 s | 5.5 m | 3.0 m/s² | 4 s | Yes | Yes |
 | Balanced | 40% | 2.3 s | 4 m | 3.5 m/s² | 3 s | Yes | Yes |
-| Assertive | 60% | 1.8 s | 3 m | 4.5 m/s² | 2 s | No | Yes |
+| Assertive | 50% | 1.9 s | 3.2 m | 4.2 m/s² | 2 s | Yes | Yes |
 | Mad Racer | 85% | 1.3 s | 2 m | 6.0 m/s² | 1 s | No | No |
 
 Strict GPS is deliberately independent from these presets and is preserved when the player changes temperament.
@@ -312,7 +300,7 @@ General runtime messages remain available in `beamng.log` with the `[TaxiDriver]
 
 - Native AI may still make poor lane choices or hesitate on incomplete community-map graphs.
 - Strict GPS can guarantee the requested node order, not human-like steering within every junction.
-- Parked objects that BeamNG does not expose as tracked vehicles may be handled only by native obstacle avoidance.
+- Parked objects that BeamNG does not expose as tracked vehicles may be handled only by native obstacle avoidance or the bounded static-ray scan.
 - The traffic guard controls speed only; it intentionally does not replace native steering.
 - Fleet protection is lower frequency by design and prioritizes bounded CPU cost over player-level responsiveness.
 - The player should take control whenever native AI cannot resolve a map, traffic or vehicle-controller edge case safely.

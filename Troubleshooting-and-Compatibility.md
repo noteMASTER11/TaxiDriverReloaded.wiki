@@ -2,7 +2,7 @@
 
 ## Supported environment
 
-- Target: BeamNG.drive 0.38.6.
+- Target: BeamNG.drive 0.39.
 - Mode: Free Roam.
 - Map requirement: usable road graph.
 - Best map results: bus stops, parking/site data, points of interest, and correctly configured gas-station facilities.

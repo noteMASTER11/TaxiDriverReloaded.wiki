@@ -2,14 +2,14 @@
 
 ## Requirements
 
-- BeamNG.drive **0.38.6**.
+- BeamNG.drive **0.39**.
 - A Free Roam map with a usable road graph.
 - At least one active player vehicle.
 - The ability to add UI Apps to the current UI layout.
 
 ## Install the packaged mod
 
-1. Download `taxidriver.zip` from the [3.4.2 RC prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v3.4.2-rc), or use the [latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest).
+1. Download `taxidriver.zip` from the [4.0.0 RC prerelease](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v4.0.0-rc), or use the [latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest).
 2. Copy it to:
 
    ```text
@@ -31,7 +31,7 @@
 3. Wait while the dispatcher fills the 10–12 request slots. Generation is intentionally incremental, so complex maps can take longer.
 4. Compare pickup time, distance, duration, fare, passenger mood or cargo weight, rating bonus, and special order type.
 5. Accept a request and follow the highlighted route.
-6. Stop within approximately 14 metres of the target and below 4 km/h.
+6. Stop within approximately 14 metres of the target and below the 0.5 km/h wheel-speed sensor tolerance.
 7. Complete boarding, scheduled stops, and drop-off.
 
 ## UI placement

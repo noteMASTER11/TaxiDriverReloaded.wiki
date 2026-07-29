@@ -40,10 +40,15 @@ stateDiagram-v2
   searching --> inactive: Go Offline
 ```
 
-Arrival requires both:
+Passenger pickup requires both:
+
+- distance to the pickup point no greater than `10 m`;
+- wheel speed no greater than the `0.5 km/h` sensor tolerance; AI targets a complete stop.
+
+Passenger pickup is logical: it no longer spawns a walking unicycle dummy or requires a horn sequence. Other route arrivals require both:
 
 - distance to the current target no greater than `14 m`;
-- vehicle speed no greater than `4 km/h`.
+- wheel speed no greater than the `0.5 km/h` sensor tolerance.
 
 Boarding and alighting each use a three-second transfer timer. The extension attempts to find a passenger-side vehicle trigger, open the door, and close it at the end. Door animation is best-effort and does not block a ride on unsupported vehicles.
 

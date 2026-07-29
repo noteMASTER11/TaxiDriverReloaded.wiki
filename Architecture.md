@@ -223,7 +223,7 @@ Every HUD stream has an epoch and revision. Clients reject stale or out-of-order
 
 `autopilot.lua` selects either a legal directed-edge route or the exact displayed GPS node sequence and delegates driving to BeamNG's `ai.driveUsingPath`. A Vehicle Lua observer adds a temporary speed limit for following and curved traffic conflicts but never writes steering input. Native `Route Done` is verified against the physical gameplay target and can trigger a bounded current-position replan. See [[AI Driver and Recovery]].
 
-BeamNG 0.38.6 can still report only `127.0.0.1` on some Windows installations. Address publication is therefore independent from the server's returned label. `networkAddress.lua` combines BeamNG adapter entries, the native result, a UDP route probe, Winsock hostname resolution, and the last confirmed address. It rejects loopback/APIPA/non-private values, verifies that BeamNG can bind each candidate, penalizes known virtual/VPN descriptions, and ranks the remaining interfaces.
+BeamNG can report only `127.0.0.1` on some Windows installations. Address publication is therefore independent from the server's returned label. `networkAddress.lua` combines BeamNG adapter entries, the native result, a UDP route probe, Winsock hostname resolution, and the last confirmed address. It rejects loopback/APIPA/non-private values, verifies that BeamNG can bind each candidate, penalizes known virtual/VPN descriptions, and ranks the remaining interfaces.
 
 ```mermaid
 flowchart LR

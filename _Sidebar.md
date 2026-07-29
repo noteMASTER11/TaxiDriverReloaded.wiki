@@ -14,6 +14,8 @@
 - [[Driver Profile and Persistence]]
 - [[Settings, Localization and Audio]]
 - [[External Web UI]]
+- [[Driver UI Design]]
+- [[AI Driver Engine 0.39]]
 - [[AI Driver and Recovery]]
 - [[Fleet Operations]]
 - [[Troubleshooting and Compatibility]]

@@ -1,1 +1,1 @@
-TaxiDriver Reloaded documentation · Version 3.3.1 Beta · BeamNG.drive 0.38.6
+TaxiDriver Reloaded documentation · Version 4.0.0 RC · BeamNG.drive 0.39

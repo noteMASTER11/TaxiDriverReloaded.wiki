@@ -1,5 +1,53 @@
 # Changelog
 
+## 4.0.0 RC — New Driver UI and BeamNG 0.39 AI Engine
+
+This release candidate completes TaxiDriver's compatibility pass for BeamNG.drive 0.39 and replaces both the driver-facing visual system and the experimental player AI architecture.
+
+### Driver UI
+
+- Rebuilt the native and Connected Phone layouts with a compact high-contrast black, white, and BeamNG-orange visual system.
+- Reduced the native default to 340 × 650 px and supported minimum to 300 × 500 px at 100% scale.
+- Replaced nested card borders with neutral surfaces, spacing, and intentional dividers while restoring visible control affordances and modal depth.
+- Added bounded screen/control animations, a one-time `New shift` sheen, and reduced-motion behavior.
+- Added extreme-value audits for 193 shifts, long localized names, six-digit counters, large currencies/distances, HiDPI, and 180% scaling.
+- AI Driver is disabled by default, requires an experimental warning confirmation, hides all route controls while off, and now keeps its master switch visually synchronized with the Lua runtime.
+
+See [[Driver UI Design]] for the visual, fit, contrast, and motion contracts.
+
+### BeamNG 0.39 AI Driver engine
+
+- Added an asynchronous adapter for BeamNG 0.39's route service with generation cancellation, legal target-edge orientation, protected approach nodes, short bounded start-path trimming, and a bounded graph-path fallback.
+- Kept BeamNG stock AI authoritative for steering, throttle, braking, lane following, traffic lights, and ordinary avoidance.
+- Added a bounded 50–200 ms traffic supervisor for smooth following, predicted collision corridors, confirmed threats, static clearance, guarded overtaking, and emergency evasion when braking is insufficient.
+- Restricted overtaking to a checked same-direction passing lane with safe front/rear gaps, road width, junction distance, and static clearance.
+- Prevented ordinary opposing traffic on bends and clear static rays from causing false repeated braking.
+- Changed arrival to a full-stop target with only a 0.5 km/h wheel-speed sensor tolerance.
+- Added a confirmed parking lifecycle: Park for automatics, Neutral for manuals, parking brake for both, then native AI shutdown.
+- Passenger pickup now uses a 10-metre logical trigger without the walking dummy or horn sequence.
+
+See [[AI Driver Engine 0.39]] for architecture, route planning, threat gates, performance limits, profiles, diagnostics, and known limitations.
+
+### Navigation and order queue
+
+- Restored BeamNG 0.39 route arrows, the in-world destination marker, and stable orange minimap vehicle rendering.
+- Fixed the post-80%-progress proposal queue so an expired or dismissed card schedules another offer instead of disabling all later proposals.
+- Added a sequential UI regression test for multiple expiring and replacement offers.
+
+### Compatibility
+
+- Target: **BeamNG.drive 0.39**.
+- Existing `3.4.2-rc` settings and persistent gameplay records remain compatible.
+- External UI cache revision: `400-rc`.
+- AI Driver remains experimental and is intentionally published in an off-by-default state.
+- LuaJIT compiled all 41 Lua source/test files, 355 responsive UI states passed, LAN HTTP/WebSocket self-tests passed, and the required 62-entry archive was verified.
+
+### Acknowledgements
+
+Thank you to the BeamNG developers for the official MCP server in BeamNG.drive 0.39. It enabled rapid AI-assisted in-game control, log inspection, UI verification, and repeatable mod test runs, dramatically reducing the release feedback cycle.
+
+Release: [TaxiDriver Reloaded 4.0.0 RC — New Driver UI and BeamNG 0.39 AI Engine](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v4.0.0-rc)
+
 ## 3.4.2 RC — Parked AI and Resilient Route Cache
 
 This patch release addresses native AI remaining active after route-ending events and protects dispatcher availability from malformed semantic map data.
