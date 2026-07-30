@@ -39,7 +39,8 @@ The methods below are public because BeamNG hooks or the phone UI call them. The
 | Method | Parameters | Behavior |
 | --- | --- | --- |
 | `externalPhoneHeartbeat(token)` | Pairing token | Validates the external session and refreshes connection status |
-| `requestExternalMapData()` | — | Publishes current route, complete chunked road graph, terrain tiles, and vehicle snapshot |
+| `requestExternalMapData()` | — | Warms the current route and road caches for external polling |
+| `pollExternalState(roadRevision, mapRevision)` | Browser cache revisions | Returns vehicle position every visible-map poll and returns roads, terrain, or route only when the corresponding revision changed |
 
 Connected phone actions otherwise call the same public GE methods as the in-game phone through BeamNG's `bng-ext-app-v1` transport. See [[External Web UI]].
 

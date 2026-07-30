@@ -64,6 +64,7 @@ AI Driver also stores a master `enabled` flag. It defaults to `false`; the UI re
 | `fleet.minimumJobDistanceKm` | 1.5 km | 0.5–20 km |
 | `fleet.maximumJobDistanceKm` | 8 km | minimum–50 km |
 | `fleet.passengerJobs` / `deliveryJobs` | true / true | At least one remains enabled |
+| `lanManualAddress` | Empty | Optional private LAN IPv4 address; normalized and bind-tested before use |
 | `externalMapEnabled` | true | Boolean |
 | `externalTerrainEnabled` | true | Boolean |
 | `externalMapQuality` | `balanced` | `eco`, `balanced`, or `smooth` |

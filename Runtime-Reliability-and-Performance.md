@@ -134,19 +134,19 @@ flowchart TD
 
 Epoch, base revision, and revision validation remain unchanged. A dropped or discontinuous patch causes the client to request a new full snapshot.
 
-## Chunked Connected Phone map export
+## Polled Connected Phone map export
 
 Connected Phone is loaded through `optionalLanBridge`; failure to load its socket or server dependencies cannot prevent taxi gameplay from starting.
 
-Large road graphs are not serialized in one frame. A coroutine:
+Large road graphs are not built in one frame. A coroutine:
 
 1. captures the current level map;
 2. examines at most 500 links before yielding;
 3. resumes on later updates;
 4. discards its result if the level key changed;
-5. publishes normal road chunks only after the build completes.
+5. exposes a consistent cached road revision only after the build completes.
 
-Terrain-setting changes cancel an in-progress build. `lan.json` writes and LAN method calls are protected. The LAN server stops at mission shutdown and restarts on the next mission only when sharing is enabled.
+Since 4.0.1, the external browser polls through an `engineLua` callback because BeamNG 0.39 does not reliably forward the former custom map hooks to external peers. Vehicle position is returned on each visible-map poll; large roads, terrain, and route data are included only when the browser's revision is stale. Terrain-setting changes cancel an in-progress build. `lan.json` writes and LAN method calls are protected. The LAN server stops at mission shutdown and restarts on the next mission only when sharing is enabled.
 
 ## AI safety cadence
 

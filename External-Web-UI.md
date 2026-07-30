@@ -94,6 +94,8 @@ Version 3.0.0 Beta adds an epoch and revision to the HUD stream. Periodic change
 
 Version 3.4.0 Beta moves Connected Phone behind `optionalLanBridge.lua`. The core taxi extension can load and run even if LAN/socket support is unavailable. LAN calls, pairing-identity writes, and mission shutdown are failure-contained, and the server is restarted on the next mission only when sharing remains enabled.
 
+Version 4.0.1 explicitly marks the dedicated external bootstrap as Connected Phone mode. This avoids the BeamNG 0.39 regression where the external browser could be misidentified as an in-game UI and never initialize its canvas map.
+
 Periodic HUD packets now build a fast scalar state. Offers, shift history, Fleet drivers, garage previews, and settings are included only after an explicit full-state event or when their owner reports a real collection change. This reduces Lua allocation, JSON encoding, WebSocket traffic, and browser merge work without changing epoch/revision recovery.
 
 The Connected Phone layout has dedicated responsive rules rather than inheriting the UI App dimensions. It supports phone and tablet portrait layouts, short landscape screens, safe-area insets, wide two-column order lists, and a persistent app bar.
@@ -102,13 +104,15 @@ The Connected Phone layout has dedicated responsive rules rather than inheriting
 
 The browser cannot reuse the native CEF minimap canvas directly, so TaxiDriver exports:
 
-- the complete available navigation-road graph, chunked to avoid one large UI message;
+- the complete available navigation-road graph;
 - the active ground-marker route;
 - the live positions of player-owned fleet taxis as purple markers;
 - terrain/minimap tile metadata when the map provides it;
 - player position and heading snapshots.
 
-In 3.4.0 Beta, the complete road set is prepared by a coroutine rather than a synchronous level-wide scan. The builder yields after every 500 examined road links, resumes on later game updates, discards stale work after a level or terrain-setting change, and begins normal road-chunk publication only after a consistent build completes.
+The complete road set is prepared by a coroutine rather than a synchronous level-wide scan. The builder yields after every 500 examined road links, resumes on later game updates, and discards stale work after a level or terrain-setting change.
+
+BeamNG 0.39 no longer forwards TaxiDriver's custom map `guihooks.trigger` events to the external browser reliably. Version 4.0.1 therefore polls `pollExternalState()` through the working `bngApi.engineLua` callback channel. Position and heading are returned on every visible-map poll. Roads, terrain metadata, and route data are returned only when their revisions differ from the browser's cached revisions.
 
 The external canvas caches the complete road set, indexes it spatially, follows the vehicle arrow, rotates with heading, and draws owned taxis from the authoritative fleet snapshot. Its speed-sensitive zoom is tuned separately from the in-game minimap: it starts closer, eases outward gradually, interpolates camera radius smoothly, and caps the high-speed range so local roads remain useful on a small phone canvas. Fleet monitoring keeps map publication active even without a personal route. The phone page intentionally has no Minimize control.
 
@@ -125,6 +129,10 @@ Connected Phone settings expose:
 | Smooth | Up to 30 canvas frames/s and 0.125-second vehicle snapshots |
 
 The browser redraws only after meaningful vehicle, heading, route, speed, or camera changes and becomes idle when the rendered map is stationary. Lua remains authoritative for whether a navigation route is active; hiding the in-game CEF layer must not freeze the independently visible phone map.
+
+### Manual LAN address
+
+Version 4.0.1 adds **Manual LAN IP (optional)**. It is intended for systems where BeamNG's adapter enumeration and sandbox restrictions prevent automatic discovery, including affected native Linux installations. Enter the computer's private address, such as `192.168.1.50`. TaxiDriver rejects loopback, public, malformed, or locally unbindable values and falls back to automatic discovery. The address is persisted; the Connected Phone enable switch remains session-only.
 
 ## Audio on iPhone and other mobile browsers
 

@@ -1,5 +1,36 @@
 # Changelog
 
+## 4.0.1 — Connected Phone Map and LAN Reliability
+
+This patch restores the Connected Phone map on BeamNG.drive 0.39 and adds a manual LAN-address fallback for platforms where BeamNG cannot enumerate a usable private adapter.
+
+### Connected Phone map
+
+- External-phone mode is identified explicitly by its dedicated bootstrap rather than relying only on BeamNG's `beamng.ingame` flag.
+- Map delivery now uses revision-aware polling over `bngApi.engineLua`, replacing custom `guihooks.trigger` events that BeamNG 0.39 no longer delivered to the external browser.
+- Every visible-map poll returns vehicle position and heading. Roads, terrain metadata, and the active route are returned only when their revisions change.
+- Eco, Balanced, and Smooth poll at 2 Hz, 4 Hz, and 8 Hz respectively; canvas rendering retains its existing quality-specific frame cap.
+- The native in-game phone map remains on its existing renderer.
+
+### LAN fallback
+
+- Added an optional persistent **Manual LAN IP** field for affected platforms, including native Linux configurations where automatic adapter discovery is unavailable inside BeamNG's sandbox.
+- Manual values must be private IPv4 addresses assigned to the computer and pass the existing bind test. Invalid values fall back to automatic discovery.
+- Fixed the lazy optional LAN wrapper so the manual address can be queued before the bridge loads without crashing the core mod.
+
+### Compatibility
+
+- Target: **BeamNG.drive 0.39**.
+- Existing `4.0.0-rc` settings and saved gameplay data remain compatible.
+- External UI cache revision: `401`.
+- AI Driver and other gameplay systems are unchanged from `4.0.0-rc`.
+
+### Acknowledgements
+
+Special thanks to [JamDaBam](https://github.com/JamDaBam) for diagnosing, implementing, and testing the Connected Phone polling repair in [PR #4](https://github.com/noteMASTER11/TaxiDriverReloaded/pull/4), and for contributing the validated manual LAN-address fallback in [PR #1](https://github.com/noteMASTER11/TaxiDriverReloaded/pull/1). These fixes made 4.0.1 possible.
+
+Release: [TaxiDriver Reloaded 4.0.1 — Connected Phone Map and LAN Reliability](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v4.0.1)
+
 ## 4.0.0 RC — New Driver UI and BeamNG 0.39 AI Engine
 
 This release candidate completes TaxiDriver's compatibility pass for BeamNG.drive 0.39 and replaces both the driver-facing visual system and the experimental player AI architecture.

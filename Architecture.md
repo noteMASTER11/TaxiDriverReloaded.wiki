@@ -93,8 +93,8 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/nextOfferGuard.lua` | Real-time, phase-independent expiry validation for proposed next orders |
 | `lua/ge/extensions/taxiDriver/routeDiversity.lua` | Spatial route-pair history and endpoint diversity validation |
 | `lua/ge/extensions/taxiDriver/delivery.lua` | Cargo weight, fare premium, impact damage, and delivery-rating calculations |
-| `lua/ge/extensions/taxiDriver/lanBridge.lua` | Native External UI lifecycle, stable pairing identity, Windows LAN discovery, coroutine-chunked road export, and external vehicle snapshots |
-| `lua/ge/extensions/taxiDriver/networkAddress.lua` | Private IPv4 validation, adapter classification, bind verification, candidate scoring, and deterministic selection |
+| `lua/ge/extensions/taxiDriver/lanBridge.lua` | Native External UI lifecycle, stable pairing identity, automatic/manual LAN discovery, coroutine-built map caches, and revision-aware external polling |
+| `lua/ge/extensions/taxiDriver/networkAddress.lua` | Private IPv4 validation, adapter/manual-source classification, bind verification, candidate scoring, and deterministic selection |
 | `lua/ge/extensions/taxiDriver/hudPublisher.lua` | Full snapshots, partial collection-aware patches, epochs, revisions, and resynchronization checks |
 | `lua/ge/extensions/taxiDriver/vehicleScanGuard.lua` | Vehicle Config suspension, VM lifecycle generations, and stable-VM settle timing |
 | `lua/ge/extensions/taxiDriver/logger.lua` | Structured `[TaxiDriver]` operations, runtime, LAN, vehicle, warning, and error records |

@@ -171,6 +171,8 @@ external_ui_started address="192.168.x.x" port=8085 transport="native_any"
 
 `lan.json` is written only after a candidate succeeds. Its absence after a failed attempt is therefore expected. Also check VPN/virtual adapters and router AP isolation. See [[External Web UI]] for the complete checklist.
 
+On affected native Linux installations, install 4.0.1 or newer and enter the computer's private IPv4 address in **Settings → Connected phone → Manual LAN IP**. Use the address shown by the operating system or router, not `127.0.0.1`. TaxiDriver will still validate and bind-test it before starting the server.
+
 ## External Web UI connects but Live trip state fails
 
 Install TaxiDriver 2.23.0 or newer. Earlier lightweight external loaders initialized the BeamNG bridge but did not submit the event subscription required for custom GUI hooks. Commands could reach the game while `TaxiDriverHUDState` was never delivered back to the browser.
@@ -179,7 +181,9 @@ After updating, restart BeamNG so it reloads the ZIP, enable Connected Phone aga
 
 ## External Web UI loads but has no roads
 
-Wait for the detailed loader to finish the live-state and map phases. The complete navigation graph is sent in bounded chunks and cached by the browser. Sparse or custom maps may not expose terrain tiles or a complete road graph. Reload the external page after the level has fully loaded and keep the game running.
+Install 4.0.1 or newer, close the existing phone tab, and reopen the current Share URL so cache revision `401` is loaded. BeamNG 0.39 stopped delivering the former custom map events to external browsers; 4.0.1 replaces them with revision-aware polling over the working command callback channel.
+
+Wait for the detailed loader to finish, keep the game running, and make sure the trip or Fleet map is visible. Sparse or custom maps may still not expose terrain tiles or a complete road graph. Reload the external page after the level has fully loaded if the cached revision remains stale.
 
 In 3.0.0 Beta, also verify that **External map** is enabled. If roads appear but terrain does not, enable **Terrain layer** or confirm that the map exposes usable minimap tiles.
 

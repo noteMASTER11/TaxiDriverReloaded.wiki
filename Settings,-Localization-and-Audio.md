@@ -120,6 +120,8 @@ The experimental Connected phone category starts BeamNG's External UI server, di
 
 Version 3.0.0 Beta adds persistent performance controls to this category: external map enablement, terrain-layer enablement, and Eco/Balanced/Smooth quality. They affect only the external browser. Sharing itself remains session-only and always starts disabled.
 
+Version 4.0.1 adds an optional persistent **Manual LAN IP** field. Use it only when automatic discovery cannot find the computer's private address, notably on affected native Linux installations. The value must be a private IPv4 address assigned to the computer and must pass a local bind test; invalid, public, loopback, or unavailable values are ignored in favor of automatic discovery.
+
 ## Cheat Zone
 
 The red Cheat Zone intentionally modifies persistent progression:
@@ -160,7 +162,7 @@ current/settings/TaxiDriver/fleet.json
 current/settings/TaxiDriver/lan.json
 ```
 
-`settings.json` excludes custom difficulty, penalty switches, and the Connected phone enabled flag. It includes external-map performance preferences, player/fleet AI preferences, God Mode, and both logging switches. `difficulty.json` is the portable difficulty document. `fleet.json` stores fleet economic statistics but not live employees. `lan.json` preserves only pairing identity/address information; sharing remains disabled on startup.
+`settings.json` excludes custom difficulty, penalty switches, and the Connected phone enabled flag. It includes the optional manual LAN address, external-map performance preferences, player/fleet AI preferences, God Mode, and both logging switches. `difficulty.json` is the portable difficulty document. `fleet.json` stores fleet economic statistics but not live employees. `lan.json` preserves only pairing identity/address information; sharing remains disabled on startup.
 
 ## Localization architecture
 
