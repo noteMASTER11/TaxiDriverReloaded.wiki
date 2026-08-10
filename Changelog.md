@@ -19,12 +19,8 @@
 ### UI and localization
 
 - Added Brazilian Portuguese (`pt-BR`) across the UI and Fleet world labels.
-- Restored full-map widget occlusion and enabled full-frame clearing for the full native minimap texture to mitigate the BeamNG 0.39 rectangle around the moving player arrow.
+- Restored full-map widget occlusion and fixed the BeamNG 0.39 rectangle around the moving player arrow with a scale-synchronized one-shot texture clear. Normal dirty-region rendering remains active between zoom changes, and minimized mode does not incur forced clears.
 - Bumped Connected Phone assets to revision `402`.
-
-### Known limitation
-
-- On BeamNG 0.39.x, a white rectangle can still flash around the full-mode player arrow while dynamic minimap zoom is changing. Static zoom and minimized mode are not affected in the reported reproduction. Full-frame texture clearing is included as a mitigation, not claimed as a complete fix.
 
 ### Acknowledgements
 
