@@ -10,7 +10,7 @@ The 4.0.0 RC architecture, guarded overtaking/evasion, performance budget, and B
 
 AI Driver is disabled by default. Open **Settings → AI Driver** and use the master switch. The first enable attempt opens an explicit experimental-feature warning; accepting it reveals the profiles and adds the AI Driver button to active route maps.
 
-While the switch is off, the button is not rendered and the Lua API rejects activation. Turning the switch off while AI is active parks the vehicle, applies the stopped hand-off, and releases native AI control.
+While the switch is off, the button is not rendered and the Lua API rejects activation. Turning the master switch off, or pressing the active route button to take control back, immediately disables native AI, releases temporary brake/parking inputs, and restores the player's gearbox behavior. It does not force Park while the vehicle is still moving. Verified route completion, cancellation, no-show, and other route-ending gameplay transitions continue to use the stationary Park/Neutral plus parking-brake hand-off.
 
 The page name retains “Recovery” for compatibility with existing Wiki links. In the current implementation recovery means bounded native-route replanning. The previous local free-space planner, custom bypass controller, reverse-ray recovery and world decision visualizer are no longer part of the active AI runtime.
 
@@ -127,6 +127,8 @@ d = length(vehiclePosition - targetPosition)
 
 If `d` exceeds the gameplay arrival radius, the completion is classified as premature. The route is immediately rebuilt from the current road segment. A maximum of three premature-completion retries prevents an infinite loop on an unreachable target.
 
+Version 4.0.2 also bounds a native asynchronous route request to 12 seconds. If BeamNG's planner job never returns, TaxiDriver classifies the request as failed and enters the existing retry or parking recovery path instead of leaving AI Driver indefinitely unavailable.
+
 At the final passenger or cargo destination, a verified native completion
 hands the vehicle to BeamNG's `stop` mode. BeamNG finishes braking, applies the
 parking brake below its stationary threshold, restores the normal gearbox mode,
@@ -150,6 +152,12 @@ stateDiagram-v2
 ```
 
 Final-target speed limiting is enabled only when the vehicle heading agrees with the target-side road direction. The car is not asked to stop early on the opposite side of the road merely because its Euclidean distance to the target is small.
+
+## 4.0.2 control hand-back safeguards
+
+AI Driver captures the player's original Arcade/Realistic gearbox behavior when the AI session begins. The value is restored whenever control is returned. Parking commands are scoped by AI session ID; they no longer reject a valid same-session command merely because a failed route attempt incremented the GE-side route revision before Vehicle Lua received a replacement route.
+
+Every parking failure path clears its pending parking transaction. A missing vehicle, rejected command, lost vehicle during parking, or explicit player hand-back therefore cannot leave the AI toggle permanently trapped in a disabled-but-parking state. These fixes originate from the investigation by [JamDaBam](https://github.com/JamDaBam) in [issue #5](https://github.com/noteMASTER11/TaxiDriverReloaded/issues/5).
 
 ## Traffic Guard
 

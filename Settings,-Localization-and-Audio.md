@@ -10,7 +10,7 @@ Connected phone is the exception: it is session-only and is always off when the 
 
 | Setting | Values | Effect |
 | --- | --- | --- |
-| Language | English, Russian, German, French, Spanish, Italian, Polish, Ukrainian, Simplified Chinese | Selects all phone UI strings |
+| Language | English, Russian, German, French, Spanish, Italian, Brazilian Portuguese, Polish, Ukrainian, Simplified Chinese | Selects all phone UI strings |
 | Remember language | Boolean | Persists a non-default language; English is otherwise used initially |
 | Interface scale | 80–180% in 10% steps | Scales the complete phone interface, including text, controls, icons, maps, spacing, and touch targets in both UI modes |
 | Units | Metric / Imperial | Formats distance, speed, cargo weight, fuel quantity, and related values |
@@ -172,13 +172,13 @@ All UI strings live in:
 ui/modules/apps/TaxiDriverHUD/locales.json
 ```
 
-English is the fallback language. Every locale must contain the same key set. The currently supported codes are `en`, `ru`, `de`, `fr`, `es`, `it`, `pl`, `uk`, and `zh-CN`.
+English is the fallback language. Every locale must contain the same key set. The currently supported codes are `en`, `ru`, `de`, `fr`, `es`, `it`, `pt-BR`, `pl`, `uk`, and `zh-CN`.
 
 Phone notifications contain a localization key and value map rather than pre-rendered text. Notifications remain inside the phone and are not sent through the global game notification tray. Passenger emoji chat deliberately contains no words and does not require locale variants.
 
 ### Adding or changing a string
 
-1. Add the key to all nine objects in `locales.json`.
+1. Add the key to all ten objects in `locales.json`.
 2. Use `t("key")` or `t("key", values)` from the Angular scope.
 3. Keep placeholders identical across locales.
 4. Run the UI test suite, which validates locale key parity and renders representative states.

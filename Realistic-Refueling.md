@@ -1,6 +1,6 @@
-# Realistic Refueling
+# Realistic Refueling and Repair
 
-Realistic Mode replaces the stock Free Roam fuel interaction only while an active TaxiDriver shift is using that mode.
+Realistic Mode replaces the stock Free Roam fuel interaction while an active TaxiDriver shift is using that mode. Version 4.0.2 also adds vehicle repair to the same physical-station and Magic Fuel interface; repair remains available even without an active shift.
 
 ## Activation and restoration
 
@@ -75,6 +75,8 @@ Version 3.1.1 RC makes refueling explicit again: low fuel or charge never redire
 
 If no compatible station exists, the phone opens **Magic Fuel** instead of failing the request. The fallback is visually distinct but deliberately reuses the ordinary vehicle-storage, wallet, refueling-duration, passenger-wait, and route-resume rules.
 
+Magic Fuel also exposes the same repair service as a physical station. It uses the current vehicle position rather than a facility radius, but retains the stationary, damage, duration, pricing, and refuel/repair mutual-exclusion checks.
+
 When no compatible station exists, Magic Fuel waits for the player to choose the amount. The AI button remains accessible above an ordinary fuel-route map. See [[AI Driver and Recovery]].
 
 ## Arrival and station overlay
@@ -112,6 +114,21 @@ The purchase is validated again against live vehicle storage before it starts. N
 The process is interrupted without payment if the vehicle changes, leaves the station, exceeds 2 km/h, the station changes, or realistic mode ends.
 
 At completion, `setEnergyStorageEnergy` updates each affected tank, the wallet is reduced, balance history is recorded, and the overlay returns to the previous route.
+
+## Vehicle repair
+
+The station panel reads current `beamstate.damage`, converts it to a bounded damage percentage, and calculates a repair price from the configured exponential saturation curve. The displayed damage and price are refreshed before purchase.
+
+- In Realistic Mode, the TaxiDriver wallet must cover the quoted repair price and the completed cost is included in shift accounting.
+- Outside Realistic Mode, repair is free.
+- Repair and refueling cannot be active simultaneously. Both the UI and Lua purchase handlers enforce this rule.
+- The vehicle must remain effectively stationary throughout the timed repair.
+
+The original contribution used `be:reloadVehicle(0)`. In BeamNG 0.39 this could crash during vehicle reconstruction. Version 4.0.2 instead uses the same in-place reset primitive as BeamNG's sandbox **Repair vehicle** action. TaxiDriver suppresses only the expected reset callback so an active shift survives, then restores the captured fuel or battery values after the physics reset has settled. This prevents a repair from also granting free energy.
+
+The free debug-menu repair action uses the same low-level implementation without station or payment requirements.
+
+The gas-station repair feature and its original in-game test matrix were contributed by [JamDaBam](https://github.com/JamDaBam) in [PR #2](https://github.com/noteMASTER11/TaxiDriverReloaded/pull/2).
 
 ## Passenger wait penalty
 

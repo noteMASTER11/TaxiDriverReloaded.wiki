@@ -49,7 +49,7 @@ Changing a difficulty preset mutates the active `balanceConfig` fields. Every pr
 2. Preserve it when the offer becomes `trip`.
 3. Expose it from `buildHudOffer()` or `buildHudState()`.
 4. Add a default in `$scope.state` if the UI reads it before the first backend snapshot.
-5. Add localized UI labels to all nine locales.
+5. Add localized UI labels to all ten locales.
 6. Test dispatcher, floating next offer, and queued-offer transition.
 
 ## Adding a phase

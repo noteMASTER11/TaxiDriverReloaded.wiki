@@ -1,5 +1,38 @@
 # Changelog
 
+## 4.0.2 — Repair Services, AI Hand-back and Brazilian Portuguese
+
+### Vehicle repair
+
+- Added damage-based repair at physical gas stations and Magic Fuel, with timed progress, Realistic Mode pricing, free non-realistic repair, and shift cost accounting.
+- Replaced the crash-prone vehicle reload with BeamNG 0.39's in-place sandbox repair path.
+- Preserved the active shift and pre-repair fuel or battery level across the expected physics reset.
+- Prevented repair and refueling from running at the same time in both UI and Lua.
+
+### AI Driver
+
+- Fixed parking failure paths that could leave AI Driver unavailable until a vehicle reset.
+- Manual disable now returns control immediately and restores brake, parking-input, and gearbox state; route-ending transitions still park the stopped vehicle.
+- Added a 12-second native route-request watchdog and accepted same-session parking commands after failed route revisions.
+- Removed temporary gearbox diagnostic logging after the faults were isolated.
+
+### UI and localization
+
+- Added Brazilian Portuguese (`pt-BR`) across the UI and Fleet world labels.
+- Restored full-map widget occlusion and enabled full-frame clearing for the full native minimap texture to mitigate the BeamNG 0.39 rectangle around the moving player arrow.
+- Bumped Connected Phone assets to revision `402`.
+
+### Known limitation
+
+- On BeamNG 0.39.x, a white rectangle can still flash around the full-mode player arrow while dynamic minimap zoom is changing. Static zoom and minimized mode are not affected in the reported reproduction. Full-frame texture clearing is included as a mitigation, not claimed as a complete fix.
+
+### Acknowledgements
+
+- [JamDaBam](https://github.com/JamDaBam): original repair implementation and verification in [PR #2](https://github.com/noteMASTER11/TaxiDriverReloaded/pull/2), plus the AI parking/gearbox/route-timeout investigation in [issue #5](https://github.com/noteMASTER11/TaxiDriverReloaded/issues/5).
+- [SweetRlk](https://github.com/SweetRlk): Brazilian Portuguese translation from [issue #7](https://github.com/noteMASTER11/TaxiDriverReloaded/issues/7).
+
+Release: [TaxiDriver Reloaded 4.0.2](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v4.0.2)
+
 ## 4.0.1 — Connected Phone Map and LAN Reliability
 
 This patch restores the Connected Phone map on BeamNG.drive 0.39 and adds a manual LAN-address fallback for platforms where BeamNG cannot enumerate a usable private adapter.
