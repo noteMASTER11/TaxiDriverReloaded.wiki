@@ -216,3 +216,9 @@ Version 3.0.0 Beta retains the safe plain Lua command and applies the selected r
 Older UI versions stored settings in browser `localStorage` under `taxiDriverHUD.settings.v1`. If the Lua settings file is missing, the UI can import this data once and then removes the legacy entry after confirmation from the backend. Version 2.24.0 also migrates the former `fontBoost` range to `uiScalePercent`; the old default value `2` becomes 100%.
 
 Invalid JSON, unsupported schema versions, and out-of-range fields fall back to sanitized defaults and are rewritten canonically.
+
+## Starting fuel (4.0.3)
+
+**Gameplay → Starting fuel** accepts integer values from 5% to 30%, default 5%. It applies only to combustion tanks without a saved fuel record; saved energy takes priority and EV initialization remains 30%. See [[Realistic Refueling]].
+
+Map dragging, zoom and follow controls are described in [[Navigation and Map Controls]]. Their labels and the fuel setting are translated into all ten UI languages.

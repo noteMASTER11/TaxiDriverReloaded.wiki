@@ -221,3 +221,7 @@ To reset only one category, remove the corresponding JSON file. The next extensi
 ## `lan.json`
 
 `lan.json` stores the stable random External Web UI token and last selected private IPv4 address. It does **not** store an enabled flag. Connected phone remains off after every mod/UI App start. Delete this file to generate a new pairing token.
+
+## Fuel records added in 4.0.3
+
+`settings/TaxiDriver/fuel.json` is a separate schema-version-1 energy ledger. Each stable vehicle key stores tank name, energy type, maximum energy and current energy. Career keys isolate profile/inventory vehicles; Free Roam keys identify model/parts configurations. The active user folder may be relocated, so the default AppData path above is only an example. See [[Realistic Refueling]] for checkpoint timing and first-use behavior.

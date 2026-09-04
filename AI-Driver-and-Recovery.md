@@ -312,3 +312,7 @@ General runtime messages remain available in `beamng.log` with the `[TaxiDriver]
 - The traffic guard controls speed only; it intentionally does not replace native steering.
 - Fleet protection is lower frequency by design and prioritizes bounded CPU cost over player-level responsiveness.
 - The player should take control whenever native AI cannot resolve a map, traffic or vehicle-controller edge case safely.
+
+## 4.0.3 passenger-stop gearbox ownership
+
+The stock-AI observer captures the driver's Arcade/Realistic behavior before `ai.driveUsingPath` changes it. A passenger forced stop temporarily holds Realistic behavior while braking, preventing Arcade's brake-to-reverse conversion. When the stop ends, telemetry restores the driver's captured behavior even if AI parking overlapped the stop. This change does not address the separate shift-recovery/flying-vehicle report.

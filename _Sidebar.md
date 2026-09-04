@@ -13,6 +13,7 @@
 - [[Realistic Refueling]]
 - [[Driver Profile and Persistence]]
 - [[Settings, Localization and Audio]]
+- [[Navigation and Map Controls]]
 - [[External Web UI]]
 - [[Driver UI Design]]
 - [[AI Driver Engine 0.39]]

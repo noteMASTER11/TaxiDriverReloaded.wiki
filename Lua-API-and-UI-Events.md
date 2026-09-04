@@ -170,3 +170,11 @@ taxiDriver_taxiDriver.startMode()
 ```
 
 Subsequent calls first verify that `taxiDriver_taxiDriver` exists.
+
+## Map interaction API (4.0.3)
+
+- `taxiDriver_taxiDriver.panMinimap(dx, dy)`: normalized map drag deltas.
+- `taxiDriver_taxiDriver.zoomMinimap(factor)`: multiplies manual zoom, clamped to 0.25–4.
+- `taxiDriver_taxiDriver.resetMinimapView()`: clears inspection position and restores default follow/zoom.
+- `setMinimapOcclusions(..., allowFleet, controlsX, controlsY, controlsWidth, controlsHeight)`: retains the prior five rectangles and Fleet flag, then appends the map-controls rectangle.
+- Native visibility combines `ShowApps`, `UiAppsRouteUpdate.shown`, CEF visibility and `ui_router_afterRouteChange.request.name`. Initial route reads use a callback-compatible Lua expression.

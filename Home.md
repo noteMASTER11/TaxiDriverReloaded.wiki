@@ -2,7 +2,7 @@
 
 TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam. It runs as the `TaxiDriverHUD` UI App and combines dynamic road-graph orders, passenger behavior, navigation, fares, persistent progression, and optional paid refueling and repair.
 
-> Documentation version: **4.0.2**<br>
+> Documentation version: **4.0.3**<br>
 > Target game version: **BeamNG.drive 0.39**
 
 ## Start here
@@ -11,6 +11,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 - **Realistic economy:** [[Realistic Refueling]] and vehicle repair
 - **Cargo work:** [[Cargo Deliveries]]
 - **Settings and saved progress:** [[Settings, Localization and Audio]] and [[Driver Profile and Persistence]]
+- **Navigation:** [[Navigation and Map Controls]]
 - **Experimental connected phone:** [[External Web UI]]
 - **Player-owned taxi company:** [[Fleet Operations]]
 - **BeamNG 0.39 AI engine:** [[AI Driver Engine 0.39]] → [[AI Driver and Recovery]]
@@ -41,7 +42,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 ## Repository and releases
 
 - [Source repository](https://github.com/noteMASTER11/TaxiDriverReloaded)
-- [4.0.2 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v4.0.2)
+- [4.0.3 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v4.0.3)
 - [Latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest)
 - [Original TaxiDriver by Incognito](https://www.beamng.com/resources/taxidriver.28763/)
 

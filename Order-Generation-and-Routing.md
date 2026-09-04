@@ -128,3 +128,7 @@ The GE extension sends the selected target to `core_groundMarkers` with `cutOffD
 The native minimap is shown only during `toPickup`, `toStop`, `toDestination`, and `toFuelStation`. The UI reports a normalized rectangle and occlusion regions so the stock minimap renders inside either the full phone or the separate minimized dashboard without covering ETA, speed-limit, or notification overlays.
 
 Dynamic zoom wraps the stock player-drawing path while TaxiDriver owns the minimap, then restores the original implementation when the map is hidden.
+
+## Covered-stop filtering in 4.0.3
+
+Both live generation and cached-offer restoration reject stops beneath static cover. The filter probes upward for 60 metres from one metre above the candidate position; it checks road-center/curb candidates and restored pickup, destination and intermediate stops. This prevents tunnel drop-offs while still allowing routes through tunnels. Bridges and awnings can also disqualify a stop; map geometry affects the result.

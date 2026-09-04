@@ -5,7 +5,7 @@ Static configuration lives in `lua/ge/extensions/taxiDriver/config.lua`. Values 
 ## Supported languages
 
 ```text
-en, de, fr, es, it, pl, uk, ru, zh-CN
+en, de, fr, es, it, pl, pt-BR, uk, ru, zh-CN
 ```
 
 ## Runtime configuration
@@ -36,6 +36,7 @@ AI Driver also stores a master `enabled` flag. It defaults to `false`; the UI re
 | --- | ---: | ---: |
 | `uiScalePercent` | 100% | 80–180% in 10% steps |
 | `appVolume` | 0.65 | 0–1 |
+| `initialFuelPercent` | 5% | 5–30%, integer; new combustion-fuel records only |
 | `dynamicZoomIntensity` | 100% | 0–200% |
 | `overspeedWarningKmh` | 10 km/h | 0–30 km/h |
 | `economyMultiplier` | 1.00× | 0.25–5.00× |

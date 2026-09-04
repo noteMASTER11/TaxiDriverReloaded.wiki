@@ -13,16 +13,22 @@ The wrappers suppress the stock action and route station data into TaxiDriver. O
 
 ## Initial vehicle level
 
-On first initialization of a vehicle during the shift:
+When a Realistic Mode shift starts, version 4.0.3 first looks for the vehicle's saved energy record. A matching record restores the saved tank amounts; the initial reserve is used only for tanks without a saved record.
 
-| Energy type | Initial level |
-| --- | ---: |
-| Gasoline, diesel, kerosene | 5% |
+| Energy type | Initial level without a saved record |
+| --- | --- |
+| Gasoline, diesel, kerosene | Gameplay → Starting fuel: 5–30%, default 5% |
 | Electric energy | 30% |
 
-Unsupported storage types are not changed. Vehicle IDs are tracked so repeated HUD updates do not reset the same vehicle again.
+Changing the slider does not refill or drain a vehicle with saved energy. Unsupported storage types are left alone. The Cheat Zone percentage control remains a separate manual action.
 
-Version 3.0.0 Beta exposes this same `energyStorage` request/action path to the Cheat Zone percentage control. Realistic Mode still supplies its fixed 5% combustion / 30% electric values; the cheat supplies one user-selected percentage for both.
+## Persistent fuel and charge
+
+Energy is stored in `settings/TaxiDriver/fuel.json` inside the active BeamNG user folder. Career records use the current profile and inventory vehicle ID; Free Roam records use the model and parts configuration. Identical Free Roam configurations share a record. Career identity isolation is not a claim of full Career mode support.
+
+TaxiDriver captures settled energy reads during Realistic Mode tracking, saves purchases immediately, checkpoints every ten seconds, and flushes cached data when a shift/session ends or the extension unloads. Teardown does not query a disappearing vehicle VM. Saved tank energy is bounded by the current tank capacity.
+
+Existing settings and progress do not need migration. Versions before 4.0.3 did not create these fuel checkpoints, so previously lost fuel cannot be recovered automatically. Keep this file with the rest of the user folder when backing up saves.
 
 ## Supported energy units
 

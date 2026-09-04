@@ -276,3 +276,19 @@ Include:
 - whether packed and unpacked copies were present;
 - whether Connected phone was active, the LAN URL used (remove its token), and whether TCP port 8085 was free;
 - screenshot or short video when the problem is visual.
+
+## Hire buttons are disabled despite sufficient money
+
+Open **Settings → Fleet → Enable fleet management**. Hiring requires this switch to be enabled, enough TaxiDriver wallet money for the configured hiring fee (default $75), and a free driver slot (default limit six). The game Career wallet is not the TaxiDriver wallet.
+
+## Settings appear reset after changing the user folder
+
+Check `beamng.log` or the launcher log for the actual user path. A newly selected empty folder makes both game and mod settings appear new. Restore the intended user folder through the launcher and fully restart the game. In BeamNG 0.39 the launcher's `userFolder` INI setting is the parent of the version folder: for `D:\BeamNG\current\`, the parent is `D:\BeamNG\`. Existing settings remain in their original folder.
+
+## 4.0.3 vehicle and UI changes
+
+Vehicle selection/configuration now suspends TaxiDriver bridge work and waits for the replacement vehicle to settle before resuming scans. Stale callbacks cannot initialize a different vehicle. If an invisible replacement still occurs, include the vehicle/configuration, exact switching steps and fresh logs.
+
+For native map visibility, collapse persistence and navigation-arrow preferences, see [[Navigation and Map Controls]]. For saved fuel and initial-reserve behavior, see [[Realistic Refueling]].
+
+The shift-recovery/flying-vehicle report remains outside 4.0.3's fix scope.
