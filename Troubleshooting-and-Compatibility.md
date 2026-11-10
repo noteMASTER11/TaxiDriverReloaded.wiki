@@ -2,7 +2,7 @@
 
 ## Supported environment
 
-- Target: BeamNG.drive 0.39.
+- Target: BeamNG.drive 0.40.5 (TaxiDriver 5.0.0).
 - Mode: Free Roam.
 - Map requirement: usable road graph.
 - Best map results: bus stops, parking/site data, points of interest, and correctly configured gas-station facilities.
@@ -83,7 +83,7 @@ The backend accepts minimap transforms only in navigation phases. If a stale map
 1. close/reopen the UI App;
 2. leave and re-enter the UI layout;
 3. verify there is not a second unpacked TaxiDriver UI script;
-4. check for another mod controlling `ui_apps_minimap_minimap`.
+4. verify the current build includes the private `nativeMinimap.lua` adapter; the stock Navigation app should coexist with TaxiDriver.
 
 The minimized dashboard owns a separate minimap rectangle. If its map geometry is stale after resizing the UI App, reopen the full phone and minimize it again so the normalized rectangle is recalculated.
 
@@ -99,7 +99,7 @@ TaxiDriver clears cargo mass on completion, cancellation, reset, vehicle switch,
 
 ## Penalties feel too sensitive
 
-Select Elementary or Easy in settings. Difficulty affects speed tolerance, grace period, collision threshold, g-force thresholds, penalty rate, and caps.
+Choose Relaxed or Easy on Home. Relaxed disables monetary, rating and cargo-damage penalties and retains rush bonuses after expiry. Easy limits combined direct fines and fare reductions to 10% of estimated fare with mild rating losses. Fuel and repair purchases remain service costs. See [[Settings, Localization and Audio]].
 
 Passenger mood also matters. Low-mood passengers can apply a multiplier, while high-mood passengers can ignore eligible episodes.
 
@@ -181,7 +181,7 @@ After updating, restart BeamNG so it reloads the ZIP, enable Connected Phone aga
 
 ## External Web UI loads but has no roads
 
-Install 4.0.1 or newer, close the existing phone tab, and reopen the current Share URL so cache revision `401` is loaded. BeamNG 0.39 stopped delivering the former custom map events to external browsers; 4.0.1 replaces them with revision-aware polling over the working command callback channel.
+Install 5.0.0, fully restart BeamNG, close the old phone tab and reopen the current Share URL so resource revision `502` is loaded. The phone uses revision-aware map polling over the command callback channel; a five-second watchdog retries a lost response and ignores stale callbacks.
 
 Wait for the detailed loader to finish, keep the game running, and make sure the trip or Fleet map is visible. Sparse or custom maps may still not expose terrain tiles or a complete road graph. Reload the external page after the level has fully loaded if the cached revision remains stale.
 
@@ -292,3 +292,15 @@ Vehicle selection/configuration now suspends TaxiDriver bridge work and waits fo
 For native map visibility, collapse persistence and navigation-arrow preferences, see [[Navigation and Map Controls]]. For saved fuel and initial-reserve behavior, see [[Realistic Refueling]].
 
 The shift-recovery/flying-vehicle report remains outside 4.0.3's fix scope.
+
+## Version 5.0.0 update checks
+
+The native entry is `ui/modules/apps/TaxiDriverHUD/app.vue` and `app.json` declares `vue: true`. A remaining Angular entry or old `app.js`/`app.html` usually indicates a duplicate or stale installation. Replace the archive, restart the game completely and verify there is one enabled copy. Both the native HUD and Connected Phone should use revision `502`.
+
+Home preset choices save immediately without starting a shift; full process restart persistence was verified. Stored IDs remain `elementary`, `easy`, `standard`, `professional` and `custom`. Check the active user folder and both `settings.json`/`difficulty.json` if a selection appears lost. Do not delete progress files as an update step.
+
+The native TaxiDriver map is private and can coexist with the stock Navigation app. Incorrect stock-map zoom, callbacks or markers after loading an older archive require checking for duplicate/stale UI and GE files. AI controls are optional; map zoom/follow should remain at the corner with the same 12 px inset when AI is hidden.
+
+Negative shift net income is valid when costs exceed revenue. The 5.0.0 fix retains that loss in current/previous summaries and disk history. Final shift energy uses the last valid value if the vehicle VM is already unavailable. Refuel/repair can cancel if a competing wallet charge makes the service unaffordable before completion.
+
+For AI route or turn-signal reports on 0.40.5, include the vehicle/configuration, map, route and current AI journal. Changed Vehicle Lua requires reloading the player vehicle as well as GE/UI. Indicators are route-derived in manual path mode; legal speed caps and native steering/braking remain active.

@@ -142,10 +142,10 @@ A station detour with a passenger onboard creates one penalty per station visit.
 
 | Difficulty | Base penalty |
 | --- | ---: |
-| Elementary | 0.6% |
-| Easy | 0.9% |
+| Relaxed (`elementary`) | No penalty |
+| Easy | 0.3% |
 | Standard | 1.2% |
-| Professional | 1.8% |
+| Hardcore (`professional`) | 1.8% |
 
 Passenger mood and driver rating modify this value. The final individual stop penalty is clamped to 0.3–3%, and cumulative fuel-stop penalties for a ride are capped at 6%.
 
@@ -168,3 +168,9 @@ The phone reports a localized in-app warning when:
 - route guidance to the station cannot be used in the current phase;
 - the wallet cannot purchase a positive quantity;
 - refueling is interrupted.
+
+## Service accounting and shutdown in 5.0.0
+
+Fuel and repair remain paid services in Realistic Mode even with Relaxed difficulty; they are not fines and do not consume Easy's fine budget. Before delivering a timed service, TaxiDriver rechecks the available balance. Repair also rechecks after its asynchronous storage read. Competing wallet spending, cancellation or duplicate callbacks cannot grant the service twice or without full payment.
+
+Pickup deadlines continue during a fuel detour when the effective phase is still travel to pickup. On shutdown, the last valid dashboard energy is retained until the shift snapshot is saved; an unavailable vehicle callback does not replace it with zero. Shift net income may be negative when costs exceed revenue.

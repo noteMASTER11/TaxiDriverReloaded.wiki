@@ -48,7 +48,7 @@ Changing a difficulty preset mutates the active `balanceConfig` fields. Every pr
 1. Create it in `createOffer()`.
 2. Preserve it when the offer becomes `trip`.
 3. Expose it from `buildHudOffer()` or `buildHudState()`.
-4. Add a default in `$scope.state` if the UI reads it before the first backend snapshot.
+4. Add a default in the shared model state if the UI reads it before the first backend snapshot.
 5. Add localized UI labels to all ten locales.
 6. Test dispatcher, floating next offer, and queued-offer transition.
 
@@ -59,7 +59,7 @@ Changing a difficulty preset mutates the active `balanceConfig` fields. Every pr
 3. Decide whether it logically contains a passenger.
 4. Decide whether penalties, mood, rush timer, and forced stop may advance.
 5. Decide whether the native minimap can render.
-6. Add a dedicated `ng-if` screen or include it in an existing screen.
+6. Add a dedicated Vue `v-if` screen in `hud-template.html` or include it in an existing screen.
 7. Cover transition, reset, stop-mode, mission-end, and serialization cleanup.
 
 ## Adding a localization
@@ -83,8 +83,7 @@ Recommended pre-release checks:
 
 - Parse every GE Lua module as Lua 5.1/LuaJIT syntax.
 - Keep the main extension below 200 top-level locals.
-- Parse `app.js` as JavaScript.
-- Parse `app.html` and `app.css`.
+- Rebuild Vue render and external bundle assets with `pnpm build:ui`; inspect `app.css` and shared `hud-template.html`.
 - Parse `locales.json` and compare every locale's keys with English.
 - Run `git diff --check`.
 - Inspect archive entries for missing files, extra root folders, or backslashes.
@@ -121,3 +120,24 @@ At minimum test:
 4. Upload the asset as `taxidriver.zip` without version text in the filename.
 5. Verify metadata version, asset digest, and download URL.
 6. Mark Beta builds as GitHub prereleases and use a SemVer prerelease tag such as `v3.0.0-beta`.
+
+## Native Vue build and verification (5.0.0)
+
+Use Node.js 24 and pnpm with the pinned `pnpm-lock.yaml`:
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm test
+pnpm test:game
+.\scripts\package-mod.ps1
+```
+
+`pnpm test` rebuilds generated UI assets and runs behavior, template, DOM-scenario, lifecycle and asset checks. `pnpm test:game` connects to the running game's MCP at `http://127.0.0.1:29292/mcp` (`BEAMNG_MCP_URL` overrides it), compiles runtime Lua and runs isolated mock regressions. It does not drive the car or edit player settings.
+
+`pnpm test:visual` needs a Playwright browser; `TAXIDRIVER_BROWSER_CHANNEL=msedge` selects installed Edge. `pnpm test:lan` needs .NET. Keep unrun checks distinct from passing results.
+
+The native entry is `app.vue`; game imports `vue` and `@/bridge` resolve inside BeamNG. Build shared `hud-template.html` into `hud-render.js`; external `entry.js` bundles the shared component with Vue 3.5.43. Keep bridge receiver bindings and callback-expression semantics intact. When assets change, synchronize the revision in `app.vue`, `external/index.html` and `external/external.js`; 5.0.0 uses `502`.
+
+Home preset choices are immediate settings commits. Preserve Custom sliders and unrelated preferences. For route ingress, seed only the first two nodes through `wpTargetList`, then append the resolved suffix with `ai.setPath` after native initialization, retaining the shared terminal node needed by `pathExtend`. Changed Vehicle Lua requires a player-vehicle reload as well as GE/UI reloads. Keep experimental native-map API changes inside `nativeMinimap.lua`.
+
+Font checks read BeamNG UI assets from the configured game installation. Set `BEAMNG_UI_ROOT` to the game's `ui` directory when it differs from the default `D:/SteamLibrary/steamapps/common/BeamNG.drive/ui`. The external Vue bundle includes its MIT attribution in `external/THIRD-PARTY-NOTICES.txt`; retain that file and the credits pointer when packaging.

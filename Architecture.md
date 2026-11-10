@@ -5,8 +5,8 @@
 ```mermaid
 flowchart TB
   subgraph Views[UI views]
-    HUD[In-game TaxiDriverHUD<br/>AngularJS / CEF]
-    Phone[Connected Phone browser<br/>same Angular app + Canvas map]
+    HUD[In-game TaxiDriverHUD<br/>native Vue 3 / CEF]
+    Phone[Connected Phone browser<br/>shared compiled Vue component + Canvas map]
   end
 
   subgraph GE[Game Engine Lua — authoritative]
@@ -82,7 +82,8 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/ge/extensions/taxiDriver/physicalPickup.lua` | Passenger/cargo props, horn sequence, walking/boarding and collision handling |
 | `lua/ge/extensions/taxiDriver/policeCheckEvent.lua` | Optional police preload, native pursuit lifecycle and administrative fine |
 | `lua/ge/extensions/taxiDriver/autopilot.lua` | Player validation, legal or strict-GPS route selection, native-AI lifecycle and physical arrival verification |
-| `lua/ge/extensions/taxiDriver/navigationUi.lua` | Native minimap ownership, dynamic zoom, overlay occlusions and navigation-setting restoration |
+| `lua/ge/extensions/taxiDriver/navigationUi.lua` | Map lifecycle, dynamic zoom, overlay occlusions and navigation-setting restoration |
+| `lua/ge/extensions/taxiDriver/nativeMinimap.lua` | BeamNG 0.40.5 compatibility boundary for a private native map instance |
 | `lua/ge/extensions/taxiDriver/aiLogger.lua` | Opt-in streaming JSONL journal for AI route, target, traffic, controller, gearbox, recovery, and damage events |
 | `lua/ge/extensions/taxiDriver/fleetManager.lua` | Fleet hiring, economy, persistence, native/world markers, and employee lifecycle |
 | `lua/ge/extensions/taxiDriver/fleetWorker.lua` | Native Fleet assignment, reduced-rate traffic guard, current-segment replanning, and bounded failure hand-off |
@@ -101,10 +102,15 @@ The GE extension is authoritative for gameplay state, routes, money, rating, pen
 | `lua/vehicle/extensions/taxiDriverTelemetry.lua` | Lazy-loaded damage/g-force telemetry and forced-stop inputs |
 | `lua/vehicle/extensions/taxiDriverCargo.lua` | Lazy-loaded physical cargo mass attached to the active vehicle |
 | `lua/vehicle/extensions/taxiDriverStockAiObserver.lua` | Lazy speed-only traffic guard, curved-path prediction and protected native Route Done hook |
-| `ui/modules/apps/TaxiDriverHUD/app.js` | Angular controller, Lua bridge, UI-only state, sounds, chat, minimap geometry |
-| `ui/modules/apps/TaxiDriverHUD/app.html` | Phone screens and Angular bindings |
+| `ui/modules/apps/TaxiDriverHUD/app.vue` | Native UI App entry using the game-provided `vue` and `@/bridge` |
+| `ui/modules/apps/TaxiDriverHUD/hud-model.js` | Shared reactive state, actions, sounds, map behavior and cleanup |
+| `ui/modules/apps/TaxiDriverHUD/hud-template.html` | Shared screens compiled during the build |
+| `ui/modules/apps/TaxiDriverHUD/hud-render.js` | Generated render function; no runtime template compiler on the game path |
+| `ui/modules/apps/TaxiDriverHUD/hud-component.js` | Shared component mount/unmount and startup reporting |
+| `ui/modules/apps/TaxiDriverHUD/game-bridge.js` | Browser/game bridge and callback semantics |
+| `ui/modules/apps/TaxiDriverHUD/external/entry.js` | Browser entry bundled with pinned Vue 3.5.43 |
 | `ui/modules/apps/TaxiDriverHUD/app.css` | Complete phone styling and animation |
-| `ui/modules/apps/TaxiDriverHUD/locales.json` | Nine complete localization dictionaries |
+| `ui/modules/apps/TaxiDriverHUD/locales.json` | Ten complete localization dictionaries |
 | `ui/modules/apps/TaxiDriverHUD/app.json` | BeamNG UI App registration and default dimensions |
 | `ui/modules/apps/TaxiDriverHUD/external/` | Lightweight browser entry point, detailed loader, synchronized phone runtime, sounds, and canvas map renderer |
 | `mod_info/TaxiDriver/info.json` | Mod Manager metadata |
@@ -170,7 +176,7 @@ sequenceDiagram
 
 - semantic stop candidates keyed by level identifier;
 - 24 recently accepted taxi stop positions;
-- dynamic minimap wrapper and original settings.
+- private native minimap instance, camera, texture, POI utilities and callbacks.
 
 ## Main update loop
 
@@ -245,7 +251,7 @@ The server is started only after the player enables Connected phone. Sharing is 
 
 ## Native minimap integration
 
-The map is not a screenshot or duplicated HTML renderer. TaxiDriver loads `ui_apps_minimap_minimap`, changes it to rectangular mode while owned, and reports the phone map rectangle in normalized screen coordinates.
+The map is a private native instance behind `nativeMinimap.lua`, not a screenshot. TaxiDriver reports the phone map rectangle in normalized screen coordinates and renders POIs with private utilities. It does not modify the stock Navigation map singleton, camera, texture or callbacks; simultaneous maps retain independent behavior.
 
 Five occlusion rectangles protect:
 
@@ -255,7 +261,7 @@ Five occlusion rectangles protect:
 - the AI control overlay;
 - the fleet **Active drivers** overlay.
 
-All transforms and prior minimap settings are reset when the route screen disappears.
+Owned transforms and map resources are released when the route screen disappears. The stock map remains independent.
 
 ## Free Roam fuel integration
 
@@ -264,3 +270,7 @@ Realistic Mode uses reversible function wrapping rather than permanently modifyi
 ## LuaJIT local-variable constraint
 
 BeamNG's LuaJIT has a practical limit of 200 local variables in a function/chunk. Version 2.25.0 moved persistence, routing, vehicle control/history, shift accounting, and random events into focused modules. New independent configuration, pure calculations, or data pools should continue to live outside the main orchestrator.
+
+## Version 5.0.0 UI contract
+
+The native app uses the game's Vue runtime and does not load AngularJS or `createVueApp`. Connected Phone bundles the same component, model and compiled screens for an external browser. Lua remains the sole gameplay store. UI recreation requests an authoritative snapshot and retains the active order, wallet, settings and profile. Model disposal releases listeners, timers, watchdogs, animation frames, audio and map resources; callbacks arriving after disposal are ignored.

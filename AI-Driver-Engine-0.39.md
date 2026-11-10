@@ -1,5 +1,7 @@
 # AI Driver Engine for BeamNG 0.39
 
+> This page records the native-AI architecture introduced in 4.0.0 RC. Current TaxiDriver 5.0.0 targets BeamNG.drive **0.40.5**; the page name is retained for existing links. See the 5.0.0 update below and [[AI Driver and Recovery]] for current behavior.
+
 TaxiDriver 4.0.0 RC introduces a new experimental player-vehicle AI stack for BeamNG.drive 0.39. It does not replace BeamNG's driving model. BeamNG's stock vehicle AI continues to own steering, throttle, braking, lane following, traffic lights, and ordinary obstacle avoidance; TaxiDriver adds taxi-route planning, bounded traffic supervision, physical arrival verification, and a deterministic parking hand-off.
 
 > AI Driver is disabled by default and remains experimental. Keep control of the vehicle available. Community-map graphs, unusual vehicle controllers, and traffic edge cases can still produce incorrect native-AI decisions.
@@ -154,3 +156,11 @@ The official BeamNG 0.39 MCP server was used to reset vehicles, start controlled
 - A safe overtake is intentionally unavailable when lane direction is ambiguous.
 - Evasion is conservative; it will brake when a side corridor cannot be proven clear.
 - Vehicle-specific gearbox controllers may require additional compatibility work during the RC period.
+
+## BeamNG 0.40.5 integration (5.0.0)
+
+Native route ingress now seeds only the first two nodes with `wpTargetList`, then delivers the resolved suffix through `ai.setPath` on the first vehicle-extension frame after native AI initialization. The suffix retains the shared terminal node required by native `pathExtend`. This avoids replacing a resolved route with repeated target searches. Route ownership, pickup continuation and handoff are coordinated with vehicle initialization and the passenger lifecycle. Existing legal speed caps remain active.
+
+BeamNG's manual `driveUsingPath` mode does not execute traffic-mode intersection indicator actions. TaxiDriver therefore derives left/right indicators from the assigned route at T-junctions and crossroads, approaching activation at a speed-dependent 20–60 m. A bounded route window and manoeuvre cursor retain the signal while waiting/turning and cancel after the actual turn. Electrical setters run only on state changes so the native flasher pulse is not repeatedly reset. Pause, parking, failure and handoff release owned signals while retaining hazard lights. Steering and braking remain with native AI.
+
+Regressions cover short connecting edges, adjacent opposite turns, straight junctions, ordinary bends, route initialization, pickup continuation and cleanup. These checks ran in isolated game-LuaJIT environments; new in-game AI driving sessions were not part of the 5.0.0 audit.

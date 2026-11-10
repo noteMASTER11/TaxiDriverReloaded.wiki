@@ -2,8 +2,8 @@
 
 TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam. It runs as the `TaxiDriverHUD` UI App and combines dynamic road-graph orders, passenger behavior, navigation, fares, persistent progression, and optional paid refueling and repair.
 
-> Documentation version: **4.0.3**<br>
-> Target game version: **BeamNG.drive 0.39**
+> Documentation version: **5.0.0**<br>
+> Target game version: **BeamNG.drive 0.40.5**
 
 ## Start here
 
@@ -14,7 +14,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 - **Navigation:** [[Navigation and Map Controls]]
 - **Experimental connected phone:** [[External Web UI]]
 - **Player-owned taxi company:** [[Fleet Operations]]
-- **BeamNG 0.39 AI engine:** [[AI Driver Engine 0.39]] → [[AI Driver and Recovery]]
+- **AI Driver:** [[AI Driver Engine 0.39]] → [[AI Driver and Recovery]]
 - **Mod developers:** [[Architecture]] → [[Runtime Reliability and Performance]] → [[Configuration Reference]] → [[Lua API and UI Events]] → [[HUD State Reference]] → [[Developer Guide]]
 - **Problems and compatibility:** [[Troubleshooting and Compatibility]]
 - **Release history:** [[Changelog]]
@@ -26,15 +26,15 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 | Runtime model | Free Roam GE extension, not a scenario |
 | Dispatcher | 10–12 gradually generated regular, rush, multi-stop, and cargo requests with sorting and income-efficiency estimates |
 | Route cache | UI-published offers persisted per map, with semantic and road-edge generation plus cached restoration after map-module failures |
-| Navigation | Native rectangular minimap, ground route, ETA, speed limit, and dynamic zoom |
+| Navigation | Private native rectangular minimap that coexists with the stock map, ground route, ETA, speed limit, and dynamic zoom |
 | Passenger model | Random identity, emoji chat, dynamic mood, penalty tolerance, stress, early exit, and optional trip events |
 | Cargo model | 2–250 kg physical cargo mass, collision damage, weight premium, delivery rating, and optional fragile-cargo events |
 | Economy | Distance/time fare, rating bonus, cargo weight premium, capped penalties, persistent wallet |
 | Realistic mode | Paid fuel/energy and damage repair, station routing, Magic Fuel fallback, quick-fill presets, projections, and timed service |
-| AI driver | Experimental BeamNG 0.39 engine with asynchronous legal routing, optional strict GPS, bounded following/threat supervision, guarded overtaking/evasion, physical arrival, and drivetrain-aware parking |
+| AI driver | Experimental BeamNG 0.40.5 native-AI integration with asynchronous legal routing, optional strict GPS, bounded following/threat supervision, guarded overtaking/evasion, physical arrival, and drivetrain-aware parking |
 | Fleet | Garage/traffic hiring, persistent native-route workers, reduced-rate traffic guards, bounded current-segment replanning, wages and owner share, live map/world markers, and persistent operating statistics |
 | Persistence | Separate general settings, shareable difficulty, profile, progress, per-vehicle history, restorable shift history, and LAN identity JSON documents |
-| UI | Flat high-contrast AngularJS driver app with full, compact-map, and button-only stages, 300 × 500 minimum size, stress-tested numeric overflow, 80–180% scaling, ten localizations, bounded motion, and reduced-motion support |
+| UI | Native Vue 3 driver app with shared precompiled Connected Phone screens with full, compact-map, and button-only stages, 300 × 500 minimum size, stress-tested numeric overflow, 80–180% scaling, ten localizations, bounded motion, and reduced-motion support |
 | Connected phone | Experimental responsive Web UI with QR pairing, lazy optional loading, native-listener/LAN-proxy fallback, automatic or manual LAN addressing, revision-aware map polling, configurable map modes, and iOS-safe audio |
 | Vehicle integration | Lazy-loaded telemetry and cargo extensions, generation-checked Vehicle Bridge callbacks, and a guarded settle period around BeamNG Vehicle Config changes |
 | Diagnostics | Per-subsystem fault boundaries, filtered structured `[TaxiDriver]` logging, and opt-in streaming JSONL journals for AI route, controller, gearbox, obstacle, signal, recovery, and damage analysis |
@@ -42,7 +42,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 ## Repository and releases
 
 - [Source repository](https://github.com/noteMASTER11/TaxiDriverReloaded)
-- [4.0.3 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v4.0.3)
+- [5.0.0 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v5.0.0)
 - [Latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest)
 - [Original TaxiDriver by Incognito](https://www.beamng.com/resources/taxidriver.28763/)
 
@@ -69,3 +69,13 @@ TaxiDriver Reloaded is an independent reimagining. It is not an official update 
 17. [[HUD State Reference]]
 18. [[Developer Guide]]
 19. [[Troubleshooting and Compatibility]]
+
+## Version 5.0.0 highlights
+
+- Native Vue 3 HUD and shared precompiled Connected Phone UI; ten locales, resource revision `502`.
+- Home difficulty cards: **Relaxed**, **Easy**, **Standard**, **Hardcore**, with immediately persisted selection and existing Custom settings retained.
+- Bounded dispatcher work and planner-owned cache warmup that continues across offer-job timeouts.
+- BeamNG 0.40.5 route ingress, intersection indicators, pickup continuation and control handoff updates.
+- Correct negative shift income, shutdown energy snapshots, concurrent service payments and Connected Phone polling recovery.
+
+Existing settings, profile, progress, vehicle/fuel history, shifts, Fleet and LAN records remain compatible. See [[Changelog]] for validation and release details.

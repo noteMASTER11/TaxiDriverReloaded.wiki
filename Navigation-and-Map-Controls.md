@@ -1,6 +1,6 @@
 # Navigation and Map Controls
 
-Version 4.0.3 adds the same map controls to the native UI App and Connected Phone.
+Version 5.0.0 retains shared map controls in the native Vue 3 UI App and Connected Phone.
 
 | Action | Control |
 | --- | --- |
@@ -22,6 +22,8 @@ The app and its native map hide when non-driving game screens own the UI, then r
 
 ## Rendering
 
-Native panning adjusts the shared BeamNG 0.39 map camera before roads, vehicles and utility layers draw. Connected Phone uses its canvas camera. Map controls participate in native occlusion masking; map-scale and pan transitions use bounded texture clearing.
+The native map uses a private instance through `nativeMinimap.lua` on BeamNG 0.40.5. Its camera, texture, utility objects and callbacks are separate from the stock Navigation app, so both maps can be visible together. Connected Phone uses its own canvas camera. Map controls participate in native occlusion masking; map-scale and pan transitions use bounded texture clearing.
+
+Driving, compact and Fleet maps use one corner toolbar, 12 px from the top/right edges. The optional AI group comes first, followed by zoom/follow with an 8 px gap; when AI is hidden, zoom/follow occupies the corner directly. The compact speed-limit sign sits at the lower right.
 
 See [[External Web UI]], [[Settings, Localization and Audio]] and [[Troubleshooting and Compatibility]].

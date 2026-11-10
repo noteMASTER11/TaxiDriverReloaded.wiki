@@ -2,7 +2,7 @@
 
 ## Settings behavior
 
-Settings are grouped into expandable categories. A `+` means the category is collapsed and a `-` means it is open. Changes are applied and persisted automatically after a short debounce; there is no Save Settings button.
+Settings are grouped into expandable categories. A `+` means the category is collapsed and a `-` means it is open. Changes are applied and persisted automatically; sliders use a short debounce and discrete Home difficulty selections save immediately. There is no Save Settings button.
 
 Connected phone is the exception: it is session-only and is always off when the mod or UI App starts. See [[External Web UI]].
 
@@ -20,7 +20,16 @@ Connected phone is the exception: it is session-only and is always off when the 
 
 ### Presets
 
-Elementary, Easy, Standard, and Professional apply balanced groups of speed, collision, manoeuvre, fare-cap, and rating-loss parameters.
+The Home screen shows four localized cards in a 2 × 2 grid:
+
+| Card | Stored ID | Behavior |
+| --- | --- | --- |
+| Relaxed | `elementary` | No monetary, rating or cargo-damage penalties; rush expiry does not remove its bonus |
+| Easy | `easy` | Direct fines plus fare reductions share a total budget of 10% of estimated fare; mild rating losses and completed-ride rating at least 4.75 |
+| Standard | `standard` | Existing Standard balance |
+| Hardcore | `professional` | Existing Professional balance |
+
+Selection saves immediately and survives a full game restart. It does not start a shift or change AI, Random Events, Realistic Mode, economy preferences or saved Custom sliders. The independent rush-bonus switch remains available. Fuel and repair purchases are still paid services in Relaxed; an unfinished unpaid order remains unpaid.
 
 Selecting **Custom** exposes sliders for:
 
@@ -179,11 +188,11 @@ Phone notifications contain a localization key and value map rather than pre-ren
 ### Adding or changing a string
 
 1. Add the key to all ten objects in `locales.json`.
-2. Use `t("key")` or `t("key", values)` from the Angular scope.
+2. Use `t("key")` or `t("key", values)` from the shared Vue model.
 3. Keep placeholders identical across locales.
 4. Run the UI test suite, which validates locale key parity and renders representative states.
 
-Do not insert user-visible English or Russian strings directly into `app.html` when a localization key can be used.
+Do not insert user-visible English or Russian strings directly into `hud-template.html` when a localization key can be used.
 
 ## Audio groups
 

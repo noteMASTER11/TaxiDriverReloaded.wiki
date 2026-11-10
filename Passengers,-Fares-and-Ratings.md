@@ -65,10 +65,10 @@ No fare is paid. The persistent rating is multiplied by:
 
 | Difficulty | Rating reduction |
 | --- | ---: |
-| Elementary | 10% |
-| Easy | 20% |
+| Relaxed (`elementary`) | 0% |
+| Easy | 5% |
 | Standard | 30% |
-| Professional | 45% |
+| Hardcore (`professional`) | 45% |
 
 ## Fare formula
 
@@ -96,7 +96,7 @@ The rating-adjusted fare is calculated before any rush bonus.
 
 Rush rides add a random 22–42% to the rating-adjusted fare. Their time limit is 72–86% of the normal ETA, with a minimum of 75 seconds.
 
-If the timer expires, only the rush bonus is removed. The base fare and driver-rating bonus remain eligible.
+When the rush-bonus penalty switch is enabled, expiry removes only the rush bonus; base fare and driver-rating bonus remain eligible. In Relaxed, the timer still advances but expiry does not remove the bonus, create a penalty event or lower mood. A previously stored lost-bonus flag does not reduce Relaxed payout or fast-tip eligibility.
 
 ## Fare penalties
 
@@ -106,7 +106,7 @@ The final payable fare is:
 eligible fare × (1 − combined penalty)
 ```
 
-Combined penalty is capped at 50%. Components include speeding, collision damage, harsh manoeuvres, late pickup, and passenger fuel stops.
+Components include speeding, collision damage, harsh manoeuvres, late pickup and passenger fuel stops. Standard/Hardcore cap combined passenger-fare reductions at 50%. Relaxed applies no monetary, rating or cargo-damage penalties. Easy shares a total 10% estimated-fare budget across direct fines and fare reductions, including cargo damage; rounding and charge order cannot exceed that budget. Fuel and repair purchases remain paid services.
 
 ### Speeding
 
@@ -122,7 +122,7 @@ Longitudinal and lateral g-force thresholds use hysteresis: a higher trigger thr
 
 ### Difficulty
 
-Difficulty changes tolerances and caps, not the route itself. Elementary has the largest speed/g-force tolerances and smallest penalty rates; Professional has the strictest values.
+Difficulty changes gameplay consequences and tolerances without changing the route itself. The Home cards are Relaxed (`elementary`), Easy (`easy`), Standard (`standard`) and Hardcore (`professional`). Custom remains available in Settings. Selection saves immediately and preserves unrelated preferences and Custom sliders.
 
 ## Ride rating and reviews
 
@@ -131,5 +131,7 @@ For a completed ride:
 ```text
 ride rating = clamp(5 − penalty × 8 − ratedCollisions × 0.15, 1, 5)
 ```
+
+Relaxed completed rides receive five stars without penalty-driven rating loss. Easy completed ratings are at least 4.75; early exit and abandonment use a 5% rating reduction with no additional full-star abandonment charge. An unfinished unpaid order remains unpaid on both levels.
 
 The overall driver rating is the arithmetic mean of completed ride ratings. Passenger reviews use an emoji selected from the ride rating. Early passenger exit and driver abandonment record negative review outcomes with zero fare.

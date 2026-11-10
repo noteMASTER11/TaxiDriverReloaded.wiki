@@ -1,5 +1,39 @@
 # Changelog
 
+## 5.0.0 — Vue 3 and BeamNG 0.40
+
+### UI and maps
+
+- Replaced the Angular entry with a native Vue 3 UI App using the game's runtime and bridge; Connected Phone shares the model, component and precompiled screens.
+- Isolated TaxiDriver's native minimap camera, texture, utilities and callbacks so the stock Navigation app can coexist.
+- Added four Home difficulty cards and a shared map-corner toolbar with 12 px insets and 8 px group spacing. Optional AI controls leave zoom/follow correctly positioned when hidden.
+- Retained the existing visual system and all ten locales; browser resource revision is `502`.
+
+### Difficulty and gameplay
+
+- Relaxed (`elementary`) applies no monetary, rating or cargo-damage penalties. Rush expiry keeps the bonus; old lost-bonus flags do not reduce the effective payout or fast-tip eligibility.
+- Easy (`easy`) limits direct fines plus fare reductions to 10% of estimated fare, including rounding and charge-order cases. Completed ratings are at least 4.75; early-exit/abandonment rating reduction is 5% without an additional full-star charge.
+- Standard and Hardcore retain stored IDs `standard` and `professional`; Custom sliders and unrelated preferences remain intact. Home selection saves immediately and survives a complete game restart.
+- Fuel and repair remain paid services in Realistic Mode. An unfinished unpaid order remains unpaid.
+
+### Routing, AI and reliability
+
+- Bounded dispatcher work with a cooperative time/resume budget; planner-owned road/semantic warmup survives offer-job timeouts. Reused distance data avoids repeated route work during nearest-pickup sorting.
+- Updated native route ingress, pickup continuation and handoff for BeamNG 0.40.5 while retaining legal speed caps and native steering/braking.
+- Added route-derived T-junction/crossroad indicators with bounded processing, state-change-only electrical commands and cleanup that retains hazard lights.
+- Preserved negative net income and last valid shutdown energy, advanced pickup deadlines through fuel detours, and rechecked affordability before timed fuel/repair delivery.
+- Added a five-second Connected Phone polling watchdog, stale-reply generations, epoch/deadline reset, nullable full-snapshot cleanup and BFCache-aware lifecycle handling.
+
+### Compatibility and validation
+
+- Target: **BeamNG.drive 0.40.5**. Existing settings, profile, progress, Custom difficulty, fuel/vehicle history, shifts, Fleet, LAN identity and route-cache records are retained.
+- Passed **45 JavaScript/UI tests** and **33 local Lua regression files**. Development validation on BeamNG 0.40.5 passed **33 regression files in game LuaJIT** and compiled **45 runtime Lua files**; actual native CEF and a complete game-process restart were checked. The final game-MCP rerun could not connect because the game was closed.
+- The .NET LAN self-test was not run because `dotnet` was unavailable. The full Playwright visual suite was not run because browser launch was unavailable under the environment policy. Neither is claimed as passed.
+- New in-game AI drives were not part of this audit. Isolated regressions and installed-module checks cover the route/indicator changes; no general FPS improvement is claimed.
+
+Release: [TaxiDriver Reloaded 5.0.0](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v5.0.0) · Archive: `taxidriver.zip`
+
+
 ## 4.0.3 — Fuel Persistence and Player Feedback Fixes
 
 This patch addresses player-reported vehicle, navigation, fuel and UI problems on BeamNG.drive 0.39.

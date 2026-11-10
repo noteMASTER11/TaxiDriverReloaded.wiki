@@ -128,3 +128,11 @@ These are design inputs rather than a claim that a game UI is a certified automo
 - Measure glance time with five-second screenshot tests and user sessions, not only layout metrics.
 - Audit color-vision variants for event, penalty, fuel, and route states.
 - Add keyboard/controller focus styling to every interactive element.
+
+## Version 5.0.0 implementation
+
+The existing visual system is retained in the native Vue 3 HUD and shared precompiled Connected Phone screens. Home adds four localized difficulty cards in a 2 × 2 grid: Relaxed, Easy, Standard and Hardcore. Selecting a card updates its state and saves immediately without starting a shift; Custom remains in Settings.
+
+All four map surfaces use one flex toolbar with 12 px top/right insets and 8 px between optional AI and zoom/follow groups. Hiding AI puts zoom/follow directly at the corner; the compact speed-limit sign is lower right. The native map owns separate resources so the stock Navigation app can remain visible.
+
+The release checks include actual native CEF measurements and DOM scenarios. The complete Playwright visual suite was not run for 5.0.0; design contracts above describe the review baseline, not a claim of a new full visual-audit pass.

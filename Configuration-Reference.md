@@ -88,7 +88,7 @@ The native adapter has a small set of fixed safety rules:
 | Premature `Route Done` retries | 3 |
 | Horn sequence | 600 ms on, 200 ms off, 600 ms on |
 
-The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 4.0.0 RC runtime. See [[AI Driver Engine 0.39]] and [[AI Driver and Recovery]].
+The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 5.0.0 runtime. See [[AI Driver Engine 0.39]] and [[AI Driver and Recovery]].
 
 ## Fleet AI presets
 
@@ -108,9 +108,13 @@ See [[Fleet Operations]] for hiring, wages, assignments, persistence, and worker
 
 | Key | Value | Meaning |
 | --- | ---: | --- |
-| `initialDelay` | 1.5 s | Delay before first generation job |
-| `intervalMin` / `intervalMax` | 1.2 / 2.2 s | Delay between completed offers |
-| `generationStepInterval` | 0.02 s | Cooldown between coroutine resumes |
+| `initialDelay` | 0.15 s | Delay before first generation job |
+| `intervalMin` / `intervalMax` | 0.25 / 0.5 s | Delay between completed offers |
+| `generationStepInterval` | 0 s | No additional resume cooldown |
+| `generationMaxResumes` | 16 | Maximum coroutine resumes per scheduler step |
+| `generationTimeBudgetSeconds` | 0.001 s | Cooperative work budget; cannot interrupt native calls |
+| `generationMaxJobSeconds` | 8 s | Offer-job timeout; planner cache warmup survives it |
+| `graphCandidateAttempts` | 64 | Bounded graph candidate search |
 | `semanticScanBatchSize` | 6 | Objects processed before yielding |
 | `semanticCandidateAttempts` | 40 | Bounded semantic candidates per stop search |
 | `randomRouteAttempts` | 24 | Bounded graph-derived fallback attempts |
@@ -184,12 +188,14 @@ See [[Fleet Operations]] for hiring, wages, assignments, persistence, and worker
 
 ## Difficulty matrix
 
+Home labels map to existing IDs: Relaxed = `elementary`, Easy = `easy`, Standard = `standard`, Hardcore = `professional`; `custom` remains supported. Relaxed bypasses monetary, rating and cargo-damage penalties and retains the rush bonus after expiry. Its component thresholds below are retained configuration values, not effective charges. Easy shares a 10% estimated-fare budget across direct fines and fare reductions, rounded to cents, and clamps completed-ride ratings to at least 4.75.
+
 ### Speeding
 
 | Preset | Fixed tolerance | Ratio tolerance | Grace | Rate | Configured max |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Elementary | 15 km/h | 25% | 6 s | 0.00025 | 6% |
-| Easy | 11 km/h | 20% | 4.5 s | 0.00045 | 10% |
+| Easy | 11 km/h | 20% | 4.5 s | 0.00015 | 2.5% |
 | Standard | 8 km/h | 15% | 3 s | 0.0008 | 15% |
 | Professional | 4 km/h | 8% | 1.5 s | 0.0018 | 25% |
 
@@ -198,7 +204,7 @@ See [[Fleet Operations]] for hiring, wages, assignments, persistence, and worker
 | Preset | Damage threshold | Damage scale | Damage factor | Event add | Configured max |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Elementary | 60 | 22,000 | 0.10 | 0.004 | 10% |
-| Easy | 35 | 17,000 | 0.14 | 0.007 | 14% |
+| Easy | 35 | 17,000 | 0.04 | 0.002 | 4% |
 | Standard | 20 | 12,000 | 0.18 | 0.010 | 20% |
 | Professional | 10 | 8,000 | 0.24 | 0.020 | 30% |
 
@@ -209,13 +215,13 @@ Collision events use a three-second cooldown in every preset.
 | Preset | Longitudinal trigger/release | Lateral trigger/release | Event add | Extra rate / cap | Configured max |
 | --- | --- | --- | ---: | --- | ---: |
 | Elementary | 0.88 / 0.55 g | 0.78 / 0.48 g | 0.002 | 0.006 / 0.004 | 5% |
-| Easy | 0.74 / 0.48 g | 0.66 / 0.42 g | 0.0035 | 0.010 / 0.006 | 8% |
+| Easy | 0.74 / 0.48 g | 0.66 / 0.42 g | 0.001 | 0.003 / 0.002 | 2% |
 | Standard | 0.62 / 0.40 g | 0.55 / 0.35 g | 0.005 | 0.015 / 0.010 | 12% |
 | Professional | 0.48 / 0.32 g | 0.42 / 0.28 g | 0.010 | 0.025 / 0.018 | 20% |
 
 Aggression events use a three-second cooldown in every preset.
 
-> Internally, individual component accumulators allow up to twice the configured component max so a low-mood sensitivity multiplier can be represented. The final combined fare penalty remains capped at 50%.
+> Internally, individual component accumulators allow up to twice the configured component max so a low-mood sensitivity multiplier can be represented. The final combined passenger-fare penalty is capped at 50% for Standard/Hardcore, zero for Relaxed, and by the remaining shared 10% monetary budget for Easy.
 
 ## Early-exit and abandonment reductions
 
@@ -223,12 +229,14 @@ Both passenger-triggered early exit and the extra percentage portion of driver a
 
 | Preset | Reduction |
 | --- | ---: |
-| Elementary | 10% |
-| Easy | 20% |
+| Relaxed (`elementary`) | 0% |
+| Easy | 5% |
 | Standard | 30% |
 | Professional | 45% |
 
-Driver abandonment additionally subtracts one full rating star before clamping to 0–5.
+Standard, Hardcore and Custom abandonment additionally subtract one full rating star before clamping to 0–5. Relaxed and Easy do not subtract that star. Paid fuel and repair are service costs and do not use the fine budget.
+
+Easy late-pickup values are 1% base, 0.00005 per second and 3% component maximum; other preset values remain as above.
 
 ## Realistic fuel configuration
 

@@ -14,7 +14,7 @@ TaxiDriver 3.4.0 Beta introduces a defensive runtime layer around the authoritat
 | `faultBoundary.lua` | Per-subsystem protected calls, circuit breaking, and independent cleanup |
 | `optionalLanBridge.lua` | Lazy and failure-contained Connected Phone loading |
 
-The main Lua chunk has 174 top-level locals. Tests enforce local-count and line-count budgets so future features do not silently approach LuaJIT's 200-local compilation limit.
+The main Lua chunk must remain below LuaJIT's 200-local compilation limit. Keep new independent rules and infrastructure in focused modules.
 
 ```mermaid
 flowchart LR
@@ -168,10 +168,21 @@ Native and external heartbeat intervals stop on early document shutdown, UI dest
 
 ## Regression coverage
 
-The 3.4.0 Beta release is checked by:
+Version 5.0.0 validation:
 
-- Lua syntax parsing for every changed module;
-- gameplay combinatorics covering stale callbacks, cleanup continuation, AI/Fleet behavior, shifts, fuel, and 500 deferred respawns;
-- 343 responsive UI states across all locales and HiDPI scenarios;
-- a live LAN probe for subnet HTTP, loopback proxying, WebSocket Upgrade, and bidirectional traffic;
-- archive entry and installed-file hash verification.
+- 45 JavaScript/UI tests passed.
+- 33 local Lua regression files passed in the final preflight. Development validation on BeamNG 0.40.5 passed 33 isolated game-LuaJIT regression files and compiled 45 runtime Lua files. The final game-MCP rerun could not connect because the game was closed.
+- Actual native CEF checks covered Home controls and map toolbar placement; a full game-process restart verified preset persistence.
+- Repeated model mount/dispose cycles covered removal of listeners, timers, watchdogs and animation frames, including late callbacks.
+- The .NET LAN self-test did not run because `dotnet` was unavailable. The full Playwright visual suite was not run because browser launch was unavailable under the environment policy. Neither is reported as passed.
+- New in-game AI drives were not part of this audit; route/indicator claims are supported by isolated regressions and installed-module checks.
+
+These checks do not establish a general FPS improvement or guarantee behavior on every map/vehicle.
+
+## Dispatcher and client recovery in 5.0.0
+
+Dispatcher steps use a cooperative 1 ms / 16-resume budget and eight-second offer-job timeout. Native route calls cannot be preempted. Planner-owned road and semantic warmup survives an offer-job cancellation and resets at map/planner reset, preventing repeated large-map warmup restarts. Nearest-pickup sorting reuses prepared distance data.
+
+Connected Phone polling has a five-second in-flight watchdog and request generations. A missing callback permits a retry; replies from earlier generations are ignored. A new HUD epoch resets reused offer/notification IDs and local deadlines. Full snapshots clear absent nullable fields such as `nextOffer`, preventing stale cards or restarted countdowns.
+
+Vue disposal releases owned resources and ignores late callbacks. Persisted BFCache page transitions preserve the phone session; restoration resumes polling/heartbeat behavior. Negative shift income and final energy snapshots survive persistence, while timed refuel/repair completion revalidates wallet affordability.

@@ -67,7 +67,7 @@ Connected phone actions otherwise call the same public GE methods as the in-game
 | --- | --- | --- |
 | `setMinimapTransform(x, y, width, height)` | Normalized screen rectangle | Positions the native map in the phone or minimized dashboard |
 | `setMinimapOcclusions(...)` | Five normalized rectangles plus fleet permission | Protects route, speed, notification, AI-control, and fleet-status overlays |
-| `hideMinimap()` | — | Releases native minimap ownership and transforms |
+| `hideMinimap()` | — | Releases the private native minimap resources and transforms |
 
 Minimap calls are ignored outside `toPickup`, `toStop`, `toDestination`, and `toFuelStation` unless the explicit fleet-view flag is active.
 
@@ -156,11 +156,11 @@ Emitted for compact periodic updates while Connected Phone is active. It contain
 | --- | --- |
 | `onCefVisibilityChanged` | Hides native minimap when CEF is not visible and restores it when visible |
 | `SettingsChanged` | Updates effective application volume from `AudioUiVol` |
-| `$destroy` | Clears timers/listeners/audio and releases the minimap |
+| Vue component/model disposal | Clears timers, listeners, watchdogs, animation frames and audio; releases the private minimap |
 
 ## Loading safely from UI
 
-The controller uses this pattern for entry points that must work before the GE extension is loaded:
+The shared game bridge uses this pattern for entry points that must work before the GE extension is loaded:
 
 ```lua
 if not taxiDriver_taxiDriver then
@@ -178,3 +178,9 @@ Subsequent calls first verify that `taxiDriver_taxiDriver` exists.
 - `taxiDriver_taxiDriver.resetMinimapView()`: clears inspection position and restores default follow/zoom.
 - `setMinimapOcclusions(..., allowFleet, controlsX, controlsY, controlsWidth, controlsHeight)`: retains the prior five rectangles and Fleet flag, then appends the map-controls rectangle.
 - Native visibility combines `ShowApps`, `UiAppsRouteUpdate.shown`, CEF visibility and `ui_router_afterRouteChange.request.name`. Initial route reads use a callback-compatible Lua expression.
+
+## Vue and native AI lifecycle (5.0.0)
+
+`app.vue` mounts the shared component through the game's `vue`/`@/bridge` APIs. The shared model owns hook subscriptions and disposes them on unmount. Late callbacks are ignored after disposal; UI recreation resynchronizes from Lua rather than starting a shift.
+
+The stock-AI observer now handles initialized-route suffix delivery and junction signal ownership in addition to traffic caps and Route Done observation. Signals are derived from the assigned route in manual path mode, set only when the signal state changes, and released on pause, parking, failure and handoff. Hazard lights are retained.

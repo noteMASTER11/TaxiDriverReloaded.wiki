@@ -10,6 +10,8 @@ General settings, portable difficulty, profile, progress, per-vehicle history, r
 
 ## `settings.json`
 
+The JSON below is a historical 3.2.0 Beta example. Current AI and difficulty keys/defaults are documented in [[Configuration Reference]]; removed AI fields are not current controls.
+
 ```json
 {
   "schemaVersion": 1,
@@ -205,7 +207,7 @@ If `progress.json` does not exist, the extension can import balance/rating value
 
 ## Write points
 
-- Settings and portable difficulty: automatically after a UI change debounce.
+- Settings and portable difficulty: immediately for Home preset selection; slider changes retain the short debounce.
 - Profile: when the profile identity page is saved.
 - Progress: completed ride, passenger exit, driver abandonment, shift completion, fuel purchase, mission end, and extension unload.
 - Vehicle history: travelled distance debounce, completed ride, mission end, and extension unload.
@@ -225,3 +227,9 @@ To reset only one category, remove the corresponding JSON file. The next extensi
 ## Fuel records added in 4.0.3
 
 `settings/TaxiDriver/fuel.json` is a separate schema-version-1 energy ledger. Each stable vehicle key stores tank name, energy type, maximum energy and current energy. Career keys isolate profile/inventory vehicles; Free Roam keys identify model/parts configurations. The active user folder may be relocated, so the default AppData path above is only an example. See [[Realistic Refueling]] for checkpoint timing and first-use behavior.
+
+## Version 5.0.0 compatibility
+
+All existing settings, Custom difficulty values, profile, progress, vehicle history, fuel ledger, shifts, Fleet statistics, LAN identity and route-cache records are retained. Home card names keep the existing stored IDs: Relaxed = `elementary`, Easy = `easy`, Standard = `standard`, Hardcore = `professional`; `custom` remains valid. Discrete selection saves immediately and persistence was verified through a complete game-process restart.
+
+Current/previous shift summaries and saved history retain negative `netIncome` when expenses exceed revenue. Shutdown saves the latest valid energy snapshot before clearing dashboard state. UI reload/recreation keeps Lua-owned active orders and progression; it does not create a new shift.

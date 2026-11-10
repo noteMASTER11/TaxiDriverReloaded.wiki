@@ -2,7 +2,7 @@
 
 TaxiDriver AI Driver is an adapter around BeamNG's built-in vehicle AI. TaxiDriver selects and validates the route, starts `ai.driveUsingPath`, observes traffic, controls the pickup hand-off, and verifies that the gameplay target was actually reached. BeamNG remains responsible for steering, lane following, ordinary obstacle avoidance, traffic-light behavior, throttle, braking and gearbox operation.
 
-The 4.0.0 RC architecture, guarded overtaking/evasion, performance budget, and BeamNG 0.39 integration are documented separately in [[AI Driver Engine 0.39]].
+TaxiDriver 5.0.0 targets BeamNG.drive 0.40.5. The underlying native-AI architecture introduced in 4.0.0 RC is documented in [[AI Driver Engine 0.39]]; that existing page name is retained for links.
 
 > AI Driver is experimental. Its behavior still depends on the active map graph, BeamNG traffic AI, vehicle controllers and community content. It is intended for assisted gameplay and testing, not as a guarantee of human-level autonomous driving.
 
@@ -316,3 +316,11 @@ General runtime messages remain available in `beamng.log` with the `[TaxiDriver]
 ## 4.0.3 passenger-stop gearbox ownership
 
 The stock-AI observer captures the driver's Arcade/Realistic behavior before `ai.driveUsingPath` changes it. A passenger forced stop temporarily holds Realistic behavior while braking, preventing Arcade's brake-to-reverse conversion. When the stop ends, telemetry restores the driver's captured behavior even if AI parking overlapped the stop. This change does not address the separate shift-recovery/flying-vehicle report.
+
+## BeamNG 0.40.5 integration (5.0.0)
+
+Native route ingress now seeds only the first two nodes with `wpTargetList`, then delivers the resolved suffix through `ai.setPath` on the first vehicle-extension frame after native AI initialization. The suffix retains the shared terminal node required by native `pathExtend`. This avoids replacing a resolved route with repeated target searches. Route ownership, pickup continuation and handoff are coordinated with vehicle initialization and the passenger lifecycle. Existing legal speed caps remain active.
+
+BeamNG's manual `driveUsingPath` mode does not execute traffic-mode intersection indicator actions. TaxiDriver therefore derives left/right indicators from the assigned route at T-junctions and crossroads, approaching activation at a speed-dependent 20–60 m. A bounded route window and manoeuvre cursor retain the signal while waiting/turning and cancel after the actual turn. Electrical setters run only on state changes so the native flasher pulse is not repeatedly reset. Pause, parking, failure and handoff release owned signals while retaining hazard lights. Steering and braking remain with native AI.
+
+Regressions cover short connecting edges, adjacent opposite turns, straight junctions, ordinary bends, route initialization, pickup continuation and cleanup. These checks ran in isolated game-LuaJIT environments; new in-game AI driving sessions were not part of the 5.0.0 audit.

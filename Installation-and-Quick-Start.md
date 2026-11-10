@@ -2,14 +2,14 @@
 
 ## Requirements
 
-- BeamNG.drive **0.39**.
+- BeamNG.drive **0.40.5**.
 - A Free Roam map with a usable road graph.
 - At least one active player vehicle.
 - The ability to add UI Apps to the current UI layout.
 
 ## Install the packaged mod
 
-1. Download `taxidriver.zip` from the [4.0.3 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v4.0.3), or use the [latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest).
+1. Download `taxidriver.zip` from the [5.0.0 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v5.0.0), or use the [latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest).
 2. Copy it to:
 
    ```text
@@ -26,7 +26,7 @@
 
 ## First shift
 
-1. On the home screen, optionally enable **Realistic Mode**.
+1. On the home screen, choose **Relaxed**, **Easy**, **Standard**, or **Hardcore** and optionally enable **Realistic Mode**. Difficulty selection saves immediately without starting a shift.
 2. Press **Start Shift** to go online.
 3. Wait while the dispatcher fills the 10–12 request slots. Generation is intentionally incremental, so complex maps can take longer.
 4. Compare pickup time, distance, duration, fare, passenger mood or cargo weight, rating bonus, and special order type.
@@ -36,9 +36,9 @@
 
 ## UI placement
 
-The default UI App definition uses a phone-shaped area around `380 × 736` pixels with a minimum size of `330 × 616`. Larger layouts improve readability. Use the built-in text-size slider for additional scaling without resizing the phone.
+The native Vue 3 UI App defaults to `340 × 650` pixels with a minimum size of `300 × 500`. Larger layouts improve readability. Use the built-in text-size slider for additional scaling without resizing the phone.
 
-The **Minimize** button switches to a separate 340-pixel-high dashboard rather than scaling the phone. It retains the native rectangular map, ETA, distance, route progress, payout, balance, rating, and order-specific statistics. Use **Open phone** to return to the complete interface.
+The **Minimize** button switches to a compact driving dashboard. It retains the private native map, ETA, distance, route progress and current-task information; secondary metrics are reduced on small layouts. Use **Open phone** to return to the complete interface.
 
 The compact dashboard is a separate layout rather than a scaled or clipped copy of the phone. A queued-offer indicator remains available while minimized.
 
@@ -48,7 +48,7 @@ The Connected phone category can display the same live app on another device thr
 
 ## Updating
 
-Replace the old `taxidriver.zip` with the new archive. Do not rename the internal folders or add an extra top-level directory.
+Replace the old `taxidriver.zip` with the new archive, then fully restart BeamNG.drive to load the new Vue entry, vehicle extensions and resource revision `502`. Do not rename the internal folders or add an extra top-level directory.
 
 Persistent data is stored under `current/settings/TaxiDriver`, outside the mod archive, and survives updates. See [[Driver Profile and Persistence]].
 

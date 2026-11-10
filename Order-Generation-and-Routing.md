@@ -9,7 +9,7 @@ Going online creates a target pool of 10–12 offers. The plan is shuffled and n
 - 5–7 cargo deliveries;
 - regular requests for the remaining slots.
 
-The final counts are clamped to the 10–12 offer target. Offers are inserted one at a time. The initial delay is 1.5 seconds and completed offers are separated by a random 1.2–2.2 seconds. The shuffled plan keeps a normal order first so long-distance delivery searches cannot block the first visible card.
+The final counts are clamped to the 10–12 offer target. Offers are inserted one at a time. The initial delay is 0.15 seconds and completed offers are separated by a random 0.25–0.5 seconds. The shuffled plan keeps a normal order first so long-distance delivery searches cannot block the first visible card.
 
 ## Dispatcher comparison and sorting
 
@@ -26,12 +26,12 @@ The selector is implemented as a custom button menu because BeamNG's embedded CE
 
 Offer creation can involve map-object scans, road projection, random paths, and route-distance validation. These operations run inside a coroutine job managed by `offerGenerator.lua`.
 
-- A suspended job is resumed at most once per configured work interval (`0.02 s`).
+- Each scheduler step allows at most 16 coroutine resumes within a cooperative 1 ms budget, with no additional resume interval. A single native routing call cannot be interrupted, so this is not a hard frame-time ceiling.
 - Semantic object scans yield every six objects.
 - Semantic candidate and random road attempts yield between attempts.
 - Generation pauses with `dtSim` when the game is paused.
 
-This design reduces sustained per-frame load. It deliberately trades dispatcher fill time for smoother gameplay.
+Individual jobs time out after eight seconds. Road-edge and semantic cache preparation belongs to the planner, survives cancellation/timeouts of an offer job and resets when the map or planner resets. A large-map retry therefore continues preparation instead of repeatedly starting it over. Distance comparisons and nearest-pickup sorting reuse prepared distance data rather than repeating route work during comparisons.
 
 ## Candidate sources
 

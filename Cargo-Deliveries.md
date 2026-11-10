@@ -112,3 +112,7 @@ deliveryOnboard
 
 The dispatcher card, active trip dashboard, minimized dashboard, loading screens, event history, completion screen, offline confirmation, and profile review list all have delivery-specific presentation.
 
+
+## Difficulty behavior in 5.0.0
+
+Relaxed (stored ID `elementary`) does not accumulate effective cargo damage or reduce delivery payout/rating. Existing trip data is retained internally so changing difficulty remains reversible; HUD projection reports zero effective damage in Relaxed. Easy (`easy`) includes cargo-fare reductions in the same 10% estimated-fare budget as direct fines and clamps completed delivery ratings to at least 4.75. Standard, Hardcore and Custom retain their normal cargo rules. Physical cargo mass remains active on all levels.
