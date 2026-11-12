@@ -274,3 +274,19 @@ BeamNG's LuaJIT has a practical limit of 200 local variables in a function/chunk
 ## Version 5.0.0 UI contract
 
 The native app uses the game's Vue runtime and does not load AngularJS or `createVueApp`. Connected Phone bundles the same component, model and compiled screens for an external browser. Lua remains the sole gameplay store. UI recreation requests an authoritative snapshot and retains the active order, wallet, settings and profile. Model disposal releases listeners, timers, watchdogs, animation frames, audio and map resources; callbacks arriving after disposal are ignored.
+
+## Earth runtime separation (5.0.2)
+
+| Module | Responsibility |
+| --- | --- |
+| earthRouting.lua | Geographic selection, search, previews, owner lease and persisted Earth preferences |
+| earthTransport.lua | Nonblocking, bounded request-only connection to the existing Earth companion |
+| earthCandidates.lua / earthDispatcher.lua | Bounded settlement discovery and sequential world-route offers |
+| earthAddresses.lua | Background enrichment of published stop labels |
+| earthTripSupport.lua | Geographic paid-trip targets, origin rebases and whole-route GPS distance/ETA |
+| earthFreeRoute.lua | Separate personal GPS session, optional approach to A, completion and destination ownership |
+| nativeMinimap.lua | Private native modules plus the installed Earth streamed-road renderer in a separate environment |
+
+Personal routes keep paid taxi state inactive. Fuel and repair use a separate vehicle-bound service context, preserving GPS and using the Realistic Mode price policy without starting a taxi detour. Async operations retain vehicle/station/session checks.
+
+The private map does not replace stock callbacks or share the stock texture/camera. Earth graph updates feed an incremental private road index; ordinary node-table changes invalidate the private local-road cache. Street text comes from the existing Earth place API, not another network request.

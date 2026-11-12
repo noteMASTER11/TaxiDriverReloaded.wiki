@@ -2,7 +2,7 @@
 
 TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam. It runs as the `TaxiDriverHUD` UI App and combines dynamic road-graph orders, passenger behavior, navigation, fares, persistent progression, and optional paid refueling and repair.
 
-> Documentation version: **5.0.0**<br>
+> Documentation version: **5.0.2**<br>
 > Target game version: **BeamNG.drive 0.40.5**
 
 ## Start here
@@ -12,6 +12,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 - **Cargo work:** [[Cargo Deliveries]]
 - **Settings and saved progress:** [[Settings, Localization and Audio]] and [[Driver Profile and Persistence]]
 - **Navigation:** [[Navigation and Map Controls]]
+- **Earth world routes and personal trips:** [[Earth Integration]]
 - **Experimental connected phone:** [[External Web UI]]
 - **Player-owned taxi company:** [[Fleet Operations]]
 - **AI Driver:** [[AI Driver Engine 0.39]] → [[AI Driver and Recovery]]
@@ -26,6 +27,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 | Runtime model | Free Roam GE extension, not a scenario |
 | Dispatcher | 10–12 gradually generated regular, rush, multi-stop, and cargo requests with sorting and income-efficiency estimates |
 | Route cache | UI-published offers persisted per map, with semantic and road-edge generation plus cached restoration after map-module failures |
+| Earth support | Experimental world orders, A → B / vehicle → B planning, optional passenger-free navigation, independent streamed maps and a compact street label |
 | Navigation | Private native rectangular minimap that coexists with the stock map, ground route, ETA, speed limit, and dynamic zoom |
 | Passenger model | Random identity, emoji chat, dynamic mood, penalty tolerance, stress, early exit, and optional trip events |
 | Cargo model | 2–250 kg physical cargo mass, collision damage, weight premium, delivery rating, and optional fragile-cargo events |
@@ -42,7 +44,7 @@ TaxiDriver Reloaded is a universal taxi gameplay mode for BeamNG.drive Free Roam
 ## Repository and releases
 
 - [Source repository](https://github.com/noteMASTER11/TaxiDriverReloaded)
-- [5.0.0 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v5.0.0)
+- [5.0.2 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v5.0.2)
 - [Latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest)
 - [Original TaxiDriver by Incognito](https://www.beamng.com/resources/taxidriver.28763/)
 
@@ -69,13 +71,15 @@ TaxiDriver Reloaded is an independent reimagining. It is not an official update 
 17. [[HUD State Reference]]
 18. [[Developer Guide]]
 19. [[Troubleshooting and Compatibility]]
+20. [[Earth Integration]]
+21. [[Third Party Libraries and Source Review]]
 
-## Version 5.0.0 highlights
+## Version 5.0.2 highlights
 
-- Native Vue 3 HUD and shared precompiled Connected Phone UI; ten locales, resource revision `502`.
-- Home difficulty cards: **Relaxed**, **Easy**, **Standard**, **Hardcore**, with immediately persisted selection and existing Custom settings retained.
-- Bounded dispatcher work and planner-owned cache warmup that continues across offer-job timeouts.
-- BeamNG 0.40.5 route ingress, intersection indicators, pickup continuation and control handoff updates.
-- Correct negative shift income, shutdown energy snapshots, concurrent service payments and Connected Phone polling recovery.
+- Earth roads update in the private TaxiDriver map independently of the stock Navigation widget; compact maps remain visible with taxi mode off.
+- Persistent **Without a passenger** selection for A → B and current vehicle → B routes, with separate GPS progress and no taxi order.
+- Fuel and repair access from the phone header and compact HUD during personal trips, preserving the current GPS destination.
+- Current street at the bottom centre of the compact HUD, using Earth's existing location data.
+- Readable, unminified JavaScript, library descriptions/licenses inside the archive, and resource revision **513**.
 
-Existing settings, profile, progress, vehicle/fuel history, shifts, Fleet and LAN records remain compatible. See [[Changelog]] for validation and release details.
+Existing settings, profiles, progress, fuel, vehicle/shift history, Fleet and LAN records retain their schemas. See [[Earth Integration]], [[Third Party Libraries and Source Review]] and [[Changelog]] for details.

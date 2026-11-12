@@ -232,3 +232,26 @@ stationName, routeDistance, penaltyPercent, arrived
 ```
 
 The underlying Lua state also stores the previous phase and route information, but those internal values are not exposed to the UI.
+
+## Earth snapshot (5.0.2)
+
+The full HUD includes earth; TaxiDriverEarthState also publishes planner/runtime updates. A personal route can be active while the ordinary paid-taxi active field is false and phase is inactive. Consumers must inspect earth.freeRoute.active rather than treating paid shift state as all navigation state.
+
+| Field | Meaning |
+| --- | --- |
+| available | Earth controls belong in this active supported Earth world; installation alone is insufficient |
+| status | absent, unsupported, outsideWorld, disconnected, loading or ready |
+| mode | vehicle or points |
+| a / b | Query, selected geographic place, bounded results, searching flag and error |
+| route | Preview status, road distance, duration, endpoints and error; no whole route geometry in regular snapshots |
+| maxRandomKm / withoutPassenger | Saved random cap and personal-route preference |
+| owner / startedTripId | Planner lease owner and successful-start acknowledgement |
+| location | Current street or settlement string; empty when unavailable/outside Earth |
+| gps | Compact Earth GPS summary when polled by the planner |
+| freeRoute | Personal navigation runtime state |
+
+freeRoute includes active, status, leg (a or b), name of the current target, distanceM, remainingM, etaS and progress (0–1). Progress pauses while Earth is loading. The active session is not part of paid shift persistence.
+
+World order cards add earth, pickupName, destinationName, pickupAddress and destinationAddress. Available address detail arrives asynchronously after the card is published.
+
+fuelStation and repairStation can be available during a personal route even though paid taxi active is false. Use their availability, stopped flags and transaction fields to render service controls; do not infer eligibility solely from an active taxi shift.

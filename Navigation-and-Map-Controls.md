@@ -1,6 +1,6 @@
 # Navigation and Map Controls
 
-Version 5.0.0 retains shared map controls in the native Vue 3 UI App and Connected Phone.
+Version 5.0.2 retains shared map controls in the native Vue 3 UI App and Connected Phone.
 
 | Action | Control |
 | --- | --- |
@@ -27,3 +27,11 @@ The native map uses a private instance through `nativeMinimap.lua` on BeamNG 0.4
 Driving, compact and Fleet maps use one corner toolbar, 12 px from the top/right edges. The optional AI group comes first, followed by zoom/follow with an 8 px gap; when AI is hidden, zoom/follow occupies the corner directly. The compact speed-limit sign sits at the lower right.
 
 See [[External Web UI]], [[Settings, Localization and Audio]] and [[Troubleshooting and Compatibility]].
+
+## Earth maps and personal navigation (5.0.2)
+
+On Earth, the private map follows the current streamed road graph through Earth's installed renderer in a separate environment. Its texture, utilities and index are independent of the stock Navigation widget. The compact map also renders while taxi mode is off; its inactive status badge no longer covers the whole map.
+
+The compact footer shows Earth's current street or settlement and refreshes from the existing location API once per second. Whole-route distance and ETA use Earth GPS rather than the finite local graph.
+
+Both A → B and vehicle → B support **Without a passenger**, a dedicated route screen and **End route**. A → B first visits A when necessary. Ending the owned route preserves a manually selected replacement GPS destination. See [[Earth Integration]] for steps and supported scope.

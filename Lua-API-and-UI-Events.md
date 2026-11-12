@@ -184,3 +184,25 @@ Subsequent calls first verify that `taxiDriver_taxiDriver` exists.
 `app.vue` mounts the shared component through the game's `vue`/`@/bridge` APIs. The shared model owns hook subscriptions and disposes them on unmount. Late callbacks are ignored after disposal; UI recreation resynchronizes from Lua rather than starting a shift.
 
 The stock-AI observer now handles initialized-route suffix delivery and junction signal ownership in addition to traffic caps and Route Done observation. Signals are derived from the assigned route in manual path mode, set only when the signal state changes, and released on pause, parking, failure and handoff. Hazard lights are retained.
+
+## Earth commands and personal service access (5.0.2)
+
+The native/phone model uses requestEarthState() to request TaxiDriverEarthState and earthCommand(action, args) for planner actions. Each open panel sends a unique owner token, heartbeats every 2.5 seconds and releases its lease on close/unmount. The backend expires an abandoned lease after 10 seconds. UI clients include owner in their command arguments and reject stale/foreign acknowledgements.
+
+| Action | Principal arguments / behavior |
+| --- | --- |
+| open / close / heartbeat | owner token; open resets the start acknowledgement |
+| mode | mode: vehicle or points |
+| edit / search | field: a or b; query text |
+| select | field and one-based result index |
+| preview / randomPreview | Build an explicit/random route summary |
+| setRandomLimit | maxRandomKm, clamped to 1–600; can save without an open panel lease |
+| setWithoutPassenger | value boolean; persists the checkbox |
+| teleport | target: a; explicit road-snapped movement |
+| navigate | target: a or b; guarded direct Earth GPS action |
+| startTrip | owner and withoutPassenger boolean; requires a ready preview and no incompatible paid phase |
+| stopFreeRoute | End the personal session without a paid-trip abandonment penalty |
+
+A positive startedTripId acknowledges a successful start; for a personal route it is not a paid order ID. Personal trips keep ordinary HUD active false and do not create a passenger/paid phase.
+
+requestFuelStop(), requestRealisticFuelData(), purchaseRealisticFuel(), purchaseRepair() and completeFuelStop()/cancelFuelStop() also support the personal-route service context in 5.0.2. That form preserves the personal GPS destination. It still validates vehicle, station, transaction, speed and affordability; it must not activate a taxi shift to obtain service.

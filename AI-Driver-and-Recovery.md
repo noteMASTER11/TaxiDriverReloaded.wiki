@@ -2,7 +2,7 @@
 
 TaxiDriver AI Driver is an adapter around BeamNG's built-in vehicle AI. TaxiDriver selects and validates the route, starts `ai.driveUsingPath`, observes traffic, controls the pickup hand-off, and verifies that the gameplay target was actually reached. BeamNG remains responsible for steering, lane following, ordinary obstacle avoidance, traffic-light behavior, throttle, braking and gearbox operation.
 
-TaxiDriver 5.0.0 targets BeamNG.drive 0.40.5. The underlying native-AI architecture introduced in 4.0.0 RC is documented in [[AI Driver Engine 0.39]]; that existing page name is retained for links.
+TaxiDriver 5.0.2 targets BeamNG.drive 0.40.5. The underlying native-AI architecture introduced in 4.0.0 RC is documented in [[AI Driver Engine 0.39]]; that existing page name is retained for links.
 
 > AI Driver is experimental. Its behavior still depends on the active map graph, BeamNG traffic AI, vehicle controllers and community content. It is intended for assisted gameplay and testing, not as a guarantee of human-level autonomous driving.
 
@@ -324,3 +324,7 @@ Native route ingress now seeds only the first two nodes with `wpTargetList`, the
 BeamNG's manual `driveUsingPath` mode does not execute traffic-mode intersection indicator actions. TaxiDriver therefore derives left/right indicators from the assigned route at T-junctions and crossroads, approaching activation at a speed-dependent 20–60 m. A bounded route window and manoeuvre cursor retain the signal while waiting/turning and cancel after the actual turn. Electrical setters run only on state changes so the native flasher pulse is not repeatedly reset. Pause, parking, failure and handoff release owned signals while retaining hazard lights. Steering and braking remain with native AI.
 
 Regressions cover short connecting edges, adjacent opposite turns, straight junctions, ordinary bends, route initialization, pickup continuation and cleanup. These checks ran in isolated game-LuaJIT environments; new in-game AI driving sessions were not part of the 5.0.0 audit.
+
+## Earth scope (5.0.2)
+
+Earth support does not enable TaxiDriver AI Driver for world routes. A paid or passenger-free Earth GPS route is navigation for the human driver; it does not imply autonomous driving across the world graph. The native-AI implementation described above applies to supported ordinary-map routes. See [[Earth Integration]].

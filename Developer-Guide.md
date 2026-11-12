@@ -121,7 +121,7 @@ At minimum test:
 5. Verify metadata version, asset digest, and download URL.
 6. Mark Beta builds as GitHub prereleases and use a SemVer prerelease tag such as `v3.0.0-beta`.
 
-## Native Vue build and verification (5.0.0)
+## Native Vue build and verification
 
 Use Node.js 24 and pnpm with the pinned `pnpm-lock.yaml`:
 
@@ -136,8 +136,16 @@ pnpm test:game
 
 `pnpm test:visual` needs a Playwright browser; `TAXIDRIVER_BROWSER_CHANNEL=msedge` selects installed Edge. `pnpm test:lan` needs .NET. Keep unrun checks distinct from passing results.
 
-The native entry is `app.vue`; game imports `vue` and `@/bridge` resolve inside BeamNG. Build shared `hud-template.html` into `hud-render.js`; external `entry.js` bundles the shared component with Vue 3.5.43. Keep bridge receiver bindings and callback-expression semantics intact. When assets change, synchronize the revision in `app.vue`, `external/index.html` and `external/external.js`; 5.0.0 uses `502`.
+The native entry is `app.vue`; game imports `vue` and `@/bridge` resolve inside BeamNG. Build shared `hud-template.html` into `hud-render.js`; external `entry.js` bundles the shared component with Vue 3.5.43. Keep bridge receiver bindings and callback-expression semantics intact. When assets change, synchronize the revision in `app.vue`, `external/index.html` and `external/external.js`; 5.0.2 uses `513`.
 
 Home preset choices are immediate settings commits. Preserve Custom sliders and unrelated preferences. For route ingress, seed only the first two nodes through `wpTargetList`, then append the resolved suffix with `ai.setPath` after native initialization, retaining the shared terminal node needed by `pathExtend`. Changed Vehicle Lua requires a player-vehicle reload as well as GE/UI reloads. Keep experimental native-map API changes inside `nativeMinimap.lua`.
 
 Font checks read BeamNG UI assets from the configured game installation. Set `BEAMNG_UI_ROOT` to the game's `ui` directory when it differs from the default `D:/SteamLibrary/steamapps/common/BeamNG.drive/ui`. The external Vue bundle includes its MIT attribution in `external/THIRD-PARTY-NOTICES.txt`; retain that file and the credits pointer when packaging.
+
+## Earth integration and readable builds (5.0.2)
+
+Earth-dependent code belongs in the Earth adapters. Keep ordinary-map behavior independent of whether Earth is installed, and do not copy geographic endpoints into the finite local destination cache. Personal GPS sessions and their service context must not set the paid taxi shift active or replace its lifecycle.
+
+The Connected Phone build uses Vue's production runtime with minification disabled. Preserve function names, source-module labels, original HUD sources/template, README.md and Vue license notices in the ZIP. The long values in sounds-data.js are embedded MP3 data. See [[Third Party Libraries and Source Review]] and the repository's DEVELOPMENT.md.
+
+5.0.2 publication preflight passed 80 JavaScript/UI tests, compiled 52 runtime Lua files and passed 43 Lua regressions in the local compatibility runner. The game was closed for that preflight. Earlier development checks passed 43 isolated regressions and compiled 52 files in the running game's LuaJIT; the release notes distinguish those checks. Do not describe the local runner as a fresh native game run.

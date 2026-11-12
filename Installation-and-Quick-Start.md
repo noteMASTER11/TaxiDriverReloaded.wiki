@@ -9,7 +9,7 @@
 
 ## Install the packaged mod
 
-1. Download `taxidriver.zip` from the [5.0.0 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v5.0.0), or use the [latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest).
+1. Download `taxidriver.zip` from the [5.0.2 release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/tag/v5.0.2), or use the [latest stable release](https://github.com/noteMASTER11/TaxiDriverReloaded/releases/latest).
 2. Copy it to:
 
    ```text
@@ -48,7 +48,7 @@ The Connected phone category can display the same live app on another device thr
 
 ## Updating
 
-Replace the old `taxidriver.zip` with the new archive, then fully restart BeamNG.drive to load the new Vue entry, vehicle extensions and resource revision `502`. Do not rename the internal folders or add an extra top-level directory.
+Replace the old `taxidriver.zip` with the new archive, then fully restart BeamNG.drive to load the new Vue entry, vehicle extensions and resource revision `513`. Do not rename the internal folders or add an extra top-level directory.
 
 Persistent data is stored under `current/settings/TaxiDriver`, outside the mod archive, and survives updates. See [[Driver Profile and Persistence]].
 
@@ -59,3 +59,9 @@ Persistent data is stored under `current/settings/TaxiDriver`, outside the mod a
 3. Optionally remove `current/settings/TaxiDriver` to delete settings, profile, wallet, rating, reviews, and history.
 
 Removing the settings directory is irreversible unless it has been backed up.
+
+## Optional Earth setup
+
+Install BeamNG.Earth and start its companion separately, then load the Earth level and wait for readiness. Use one TaxiDriverHUD widget and open the blue **Earth routes** button. Choose a paid trip or select **Without a passenger** for personal GPS travel. See [[Earth Integration]] for both route modes, address search, the 1–600 km random limit and services during personal trips. Earth controls are hidden on ordinary levels.
+
+The mod ZIP includes README.md with a third-party library inventory and licenses. See [[Third Party Libraries and Source Review]].

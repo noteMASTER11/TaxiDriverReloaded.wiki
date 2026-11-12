@@ -181,10 +181,16 @@ TaxiDriver could not start the native External UI server or select a bindable LA
 - Connectivity can be affected by BeamNG updates because the feature relies on the game's External UI protocol.
 - Mobile-browser autoplay policy still requires one interaction after opening or reloading the page; tap inside TaxiDriver once to unlock event audio.
 
-## Shared Vue runtime and recovery (5.0.0)
+## Shared Vue runtime and recovery
 
-Connected Phone now uses the same Vue component, reactive model and precompiled screens as the native HUD. The external bundle includes pinned Vue 3.5.43; the in-game app uses BeamNG's Vue runtime. There is no Angular entry. Resource revision `502` is shared across the native entry and external bootstrap/assets; after updating, restart BeamNG and reopen the current QR URL.
+Connected Phone now uses the same Vue component, reactive model and precompiled screens as the native HUD. The external bundle includes pinned Vue 3.5.43; the in-game app uses BeamNG's Vue runtime. There is no Angular entry. Resource revision `513` is shared across the native entry and external bootstrap/assets; after updating, restart BeamNG and reopen the current QR URL.
 
 A five-second watchdog releases an in-flight map poll when its callback is lost. Each request has a generation so delayed replies cannot overwrite a newer result. HUD epoch changes clear client-side offer/notification IDs and deadlines; complete snapshots clear absent nullable state. Model disposal removes its timers/listeners and ignores late callbacks. Browser BFCache navigation preserves the session and resumes it on restoration rather than treating a persisted pagehide as a permanent shutdown.
 
 The 5.0.0 .NET LAN self-test was not executed because `dotnet` was unavailable; full Playwright visual checks were also not run. Native CEF, DOM and lifecycle checks are separate evidence.
+
+## Bundled JavaScript in 5.0.2
+
+The shared Connected Phone bundle is formatted and unminified, while retaining Vue's production configuration. It includes Vue 3.5.43 and its runtime modules, with MIT notices. Original UI modules and the precompiled template source are also available for inspection. No third-party JavaScript CDN is required. The archive README distinguishes bundled code, game-provided bridge/libraries and developer-only tools; see [[Third Party Libraries and Source Review]].
+
+Earth integration, Connected Phone and AI Driver remain experimental features. Native simultaneous-map checks do not establish identical behavior in every external phone/browser combination.

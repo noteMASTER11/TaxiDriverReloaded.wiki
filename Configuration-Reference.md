@@ -88,7 +88,7 @@ The native adapter has a small set of fixed safety rules:
 | Premature `Route Done` retries | 3 |
 | Horn sequence | 600 ms on, 200 ms off, 600 ms on |
 
-The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 5.0.0 runtime. See [[AI Driver Engine 0.39]] and [[AI Driver and Recovery]].
+The old predictive planner, local spatial graph, custom bypass, reverse escape and world visualization constants are retained only in historical release notes and are not part of the active 5.0.2 runtime. See [[AI Driver Engine 0.39]] and [[AI Driver and Recovery]].
 
 ## Fleet AI presets
 
@@ -279,3 +279,9 @@ toStop, stopWaiting, toDestination,
 passengerStopDemand, passengerForcedExit, driverAbandoning,
 alighting, complete, error
 ```
+
+## Earth settings (5.0.2)
+
+Earth preferences are stored separately in settings/TaxiDriver/earth_routes.json, with schemaVersion 1. The principal fields are mode (vehicle or points), selected a/b geographic places, bounded history, maxRandomKm (1–600) and withoutPassenger (boolean). Use the Earth UI commands to persist them; they are not additional difficulty sliders or ordinary local-map route-cache fields.
+
+Random Earth routes are checked against returned road distance. Unlimited order generation uses maxRandomKm; otherwise Earth orders retain the usual 25 km maximum. Explicit A → B routes do not use the 600 km random cap. See [[Earth Integration]] and [[Lua API and UI Events]].

@@ -136,3 +136,9 @@ The existing visual system is retained in the native Vue 3 HUD and shared precom
 All four map surfaces use one flex toolbar with 12 px top/right insets and 8 px between optional AI and zoom/follow groups. Hiding AI puts zoom/follow directly at the corner; the compact speed-limit sign is lower right. The native map owns separate resources so the stock Navigation app can remain visible.
 
 The release checks include actual native CEF measurements and DOM scenarios. The complete Playwright visual suite was not run for 5.0.0; design contracts above describe the review baseline, not a claim of a new full visual-audit pass.
+
+## Earth and personal-route UI (5.0.2)
+
+The home screen exposes a blue/glowing Earth button only on the Earth level. The planner has explicit point selection, preview, a separate Teleport to A action, a saved Without a passenger checkbox and a blue Start trip button. A personal trip gets its own route/map screen without passenger or fare controls.
+
+The compact HUD keeps the map visible while taxi mode is off, shows the current street at bottom centre and provides a fuel-service shortcut during personal travel. A small inactive-status badge replaces the opaque full-map cover. The fuel shortcut expands the phone into the shared service form; closing it returns to the route. Resource revision is 513.

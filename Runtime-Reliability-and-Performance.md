@@ -186,3 +186,16 @@ Dispatcher steps use a cooperative 1 ms / 16-resume budget and eight-second offe
 Connected Phone polling has a five-second in-flight watchdog and request generations. A missing callback permits a retry; replies from earlier generations are ignored. A new HUD epoch resets reused offer/notification IDs and local deadlines. Full snapshots clear absent nullable fields such as `nextOffer`, preventing stale cards or restarted countdowns.
 
 Vue disposal releases owned resources and ignores late callbacks. Persisted BFCache page transitions preserve the phone session; restoration resumes polling/heartbeat behavior. Negative shift income and final energy snapshots survive persistence, while timed refuel/repair completion revalidates wallet affordability.
+
+## Earth work and validation (5.0.2)
+
+- Keep a separate bounded request-only connection to the existing Earth companion; world route requests use download=off rather than prefetching a complete route corridor.
+- Prioritise cached settlement labels, bound candidate discovery/retries/caches and keep one world-route request active at a time. Retain only route summary/endpoints in regular HUD state.
+- Address enrichment has at most 24 queued lookups, starts at most one request every 3 seconds and caches at most 128 addresses for 10 minutes. It does not delay publishing offers.
+- Tick the installed Earth road renderer in the private minimap environment only while its renderer is active. Keep its incremental graph-index work separate from stock camera/texture state.
+- Update street text and personal-route HUD summaries once per second. A street lookup reads Earth API state, not a new geocoder query.
+- Stop panel heartbeats/edits on owner loss, unmount or leaving Earth. Personal route cleanup retains another manually selected GPS destination.
+
+Publication preflight passed **80 UI tests**, compiled **52 runtime Lua files** and passed **43 Lua regressions** in the local compatibility runner. The game was closed during publication. Earlier live development verification compiled 52 files and passed 43 isolated regressions in game LuaJIT, alongside map, personal-route and service-form checks. See [[Changelog]] for the distinction.
+
+This release does not claim a general FPS improvement. For performance reports, distinguish Lua callback time, GPU rendering, world-streaming hitches and foreground/background FPS caps; comparisons made on different terrain, at different speeds or without matching window focus are not conclusive.

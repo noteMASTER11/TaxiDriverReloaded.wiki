@@ -1,5 +1,7 @@
 # Settings, Localization and Audio
 
+Earth-specific point selections, route mode, random maximum and the **Without a passenger** checkbox are documented in [[Earth Integration]] and [[Configuration Reference]]. They are persisted separately from ordinary gameplay/difficulty settings. Version 5.0.2 uses UI resource revision **513**.
+
 ## Settings behavior
 
 Settings are grouped into expandable categories. A `+` means the category is collapsed and a `-` means it is open. Changes are applied and persisted automatically; sliders use a short debounce and discrete Home difficulty selections save immediately. There is no Save Settings button.

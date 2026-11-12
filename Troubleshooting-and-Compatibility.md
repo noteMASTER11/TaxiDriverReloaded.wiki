@@ -2,7 +2,7 @@
 
 ## Supported environment
 
-- Target: BeamNG.drive 0.40.5 (TaxiDriver 5.0.0).
+- Target: BeamNG.drive 0.40.5 (TaxiDriver 5.0.2).
 - Mode: Free Roam.
 - Map requirement: usable road graph.
 - Best map results: bus stops, parking/site data, points of interest, and correctly configured gas-station facilities.
@@ -181,7 +181,7 @@ After updating, restart BeamNG so it reloads the ZIP, enable Connected Phone aga
 
 ## External Web UI loads but has no roads
 
-Install 5.0.0, fully restart BeamNG, close the old phone tab and reopen the current Share URL so resource revision `502` is loaded. The phone uses revision-aware map polling over the command callback channel; a five-second watchdog retries a lost response and ignores stale callbacks.
+Install 5.0.2, fully restart BeamNG, close the old phone tab and reopen the current Share URL so resource revision `513` is loaded. The phone uses revision-aware map polling over the command callback channel; a five-second watchdog retries a lost response and ignores stale callbacks.
 
 Wait for the detailed loader to finish, keep the game running, and make sure the trip or Fleet map is visible. Sparse or custom maps may still not expose terrain tiles or a complete road graph. Reload the external page after the level has fully loaded if the cached revision remains stale.
 
@@ -293,9 +293,9 @@ For native map visibility, collapse persistence and navigation-arrow preferences
 
 The shift-recovery/flying-vehicle report remains outside 4.0.3's fix scope.
 
-## Version 5.0.0 update checks
+## Current version update checks (5.0.2)
 
-The native entry is `ui/modules/apps/TaxiDriverHUD/app.vue` and `app.json` declares `vue: true`. A remaining Angular entry or old `app.js`/`app.html` usually indicates a duplicate or stale installation. Replace the archive, restart the game completely and verify there is one enabled copy. Both the native HUD and Connected Phone should use revision `502`.
+The native entry is `ui/modules/apps/TaxiDriverHUD/app.vue` and `app.json` declares `vue: true`. A remaining Angular entry or old `app.js`/`app.html` usually indicates a duplicate or stale installation. Replace the archive, restart the game completely and verify there is one enabled copy. Both the native HUD and Connected Phone should use revision `513`.
 
 Home preset choices save immediately without starting a shift; full process restart persistence was verified. Stored IDs remain `elementary`, `easy`, `standard`, `professional` and `custom`. Check the active user folder and both `settings.json`/`difficulty.json` if a selection appears lost. Do not delete progress files as an update step.
 
@@ -304,3 +304,27 @@ The native TaxiDriver map is private and can coexist with the stock Navigation a
 Negative shift net income is valid when costs exceed revenue. The 5.0.0 fix retains that loss in current/previous summaries and disk history. Final shift energy uses the last valid value if the vehicle VM is already unavailable. Refuel/repair can cancel if a competing wallet charge makes the service unaffordable before completion.
 
 For AI route or turn-signal reports on 0.40.5, include the vehicle/configuration, map, route and current AI journal. Changed Vehicle Lua requires reloading the player vehicle as well as GE/UI. Indicators are route-derived in manual path mode; legal speed caps and native steering/braking remain active.
+
+## Earth controls or routes are missing
+
+- The blue Earth button appears only on an active Earth level with a supported installed API. Its absence on an ordinary map is expected even if Earth remains installed.
+- Start Earth's companion server and wait for a ready vehicle/world. Loading, a disconnected companion and the free camera can disable route actions.
+- Search, then select actual returned results before previewing. A search draft alone is not a selected geographic point.
+- English names and house numbers depend on the geocoder's data. A city-only result is not evidence that TaxiDriver has a complete address.
+- The 1–600 km setting caps random routes, including ordinary Earth orders with Unlimited enabled. Explicit A → B requests have no 600 km cap, but disconnected roads or provider errors can still prevent a route.
+
+See [[Earth Integration]] for the complete workflow.
+
+## Earth map is incomplete, blank or duplicated
+
+Use 5.0.2: it reads Earth's current streamed road graph into a private renderer, refreshes graph changes and shows the compact map while taxi mode is off. The stock Navigation widget can remain visible. The native minimap displays the streamed area; whole-trip remaining distance comes from Earth GPS.
+
+Keep one installed TaxiDriver archive and one TaxiDriverHUD entry in the current UI layout. Two phone panels can be duplicate layout entries; they are not separate Earth and non-Earth editions. Remove an extra widget in the UI Apps editor and save the layout.
+
+The Earth adapter was verified with 1.9.1-beta. If an Earth update changes its installed renderer, capture the versions and fresh log entries rather than replacing the stock map's texture or callbacks.
+
+## Fuel or repair button is missing on a personal route
+
+In 5.0.2, **Refuel** is available in the expanded phone and a fuel icon is available in the compact HUD while a passenger-free route is active. The shortcut opens the combined service form, including Magic Fuel on Earth maps without compatible stations. Stop the vehicle before purchasing; a healthy vehicle may not need repair. Opening/closing the form preserves the personal destination and does not start a taxi shift.
+
+For prices and Realistic Mode behavior, see [[Realistic Refueling]]. For source readability or third-party license questions, see [[Third Party Libraries and Source Review]].

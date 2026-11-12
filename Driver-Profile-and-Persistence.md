@@ -233,3 +233,9 @@ To reset only one category, remove the corresponding JSON file. The next extensi
 All existing settings, Custom difficulty values, profile, progress, vehicle history, fuel ledger, shifts, Fleet statistics, LAN identity and route-cache records are retained. Home card names keep the existing stored IDs: Relaxed = `elementary`, Easy = `easy`, Standard = `standard`, Hardcore = `professional`; `custom` remains valid. Discrete selection saves immediately and persistence was verified through a complete game-process restart.
 
 Current/previous shift summaries and saved history retain negative `netIncome` when expenses exceed revenue. Shutdown saves the latest valid energy snapshot before clearing dashboard state. UI reload/recreation keeps Lua-owned active orders and progression; it does not create a new shift.
+
+## Earth preferences and personal travel (5.0.2)
+
+Earth selections use a separate settings/TaxiDriver/earth_routes.json document. It stores the mode, selected A/B places, bounded place history, random maximum distance and Without a passenger preference. Personal navigation itself is runtime state, not a paid shift-history record.
+
+The route does not create fare/rating events. Explicit personal fuel/repair purchases use the wallet and fuel persistence rules documented in [[Realistic Refueling]]. Existing general settings, progress, histories and difficulty schemas remain compatible.

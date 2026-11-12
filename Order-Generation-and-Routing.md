@@ -1,5 +1,7 @@
 # Order Generation and Routing
 
+The local-graph dispatcher below applies to ordinary maps. On the Earth level, TaxiDriver automatically uses the bounded world dispatcher described in [[Earth Integration]].
+
 ## Dispatcher pool
 
 Going online creates a target pool of 10–12 offers. The plan is shuffled and normally includes:
@@ -132,3 +134,11 @@ Dynamic zoom wraps the stock player-drawing path while TaxiDriver owns the minim
 ## Covered-stop filtering in 4.0.3
 
 Both live generation and cached-offer restoration reject stops beneath static cover. The filter probes upward for 60 metres from one metre above the candidate position; it checks road-center/curb candidates and restored pickup, destination and intermediate stops. This prevents tunnel drop-offs while still allowing routes through tunnels. Bridges and awnings can also disqualify a stop; map geometry affects the result.
+
+## World dispatcher on Earth
+
+The Earth dispatcher reads cached city/town labels, prioritises settlements and adds bounded radial fallback candidates. It mixes route distances and issues one asynchronous route request at a time through Earth's existing companion service. The local BeamNG graph is used only for nearby pickup placement; world destinations do not enter the ordinary XYZ route cache.
+
+With **Unlimited route length**, random Earth orders use the saved Earth maximum of 1–600 km; otherwise the normal 25 km maximum applies. Explicit A → B planning does not use that 600 km cap. Address enrichment is independent of offer publication, and missing street/house data falls back to the available settlement label.
+
+Earth integration does not enable multi-stop/route-changing events or follow-up orders. Personal routes without a passenger bypass the paid dispatcher and economy entirely, except for explicitly purchased fuel/repair services.

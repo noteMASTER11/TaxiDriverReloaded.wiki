@@ -1,6 +1,6 @@
 # Realistic Refueling and Repair
 
-Realistic Mode replaces the stock Free Roam fuel interaction while an active TaxiDriver shift is using that mode. Version 4.0.2 also adds vehicle repair to the same physical-station and Magic Fuel interface; repair remains available even without an active shift.
+Realistic Mode replaces the stock Free Roam fuel interaction while an active TaxiDriver shift is using that mode. Version 4.0.2 also adds vehicle repair to the same physical-station and Magic Fuel interface; repair remains available even without an active shift. Version 5.0.2 also exposes both services during passenger-free Earth navigation.
 
 ## Activation and restoration
 
@@ -174,3 +174,13 @@ The phone reports a localized in-app warning when:
 Fuel and repair remain paid services in Realistic Mode even with Relaxed difficulty; they are not fines and do not consume Easy's fine budget. Before delivering a timed service, TaxiDriver rechecks the available balance. Repair also rechecks after its asynchronous storage read. Competing wallet spending, cancellation or duplicate callbacks cannot grant the service twice or without full payment.
 
 Pickup deadlines continue during a fuel detour when the effective phase is still travel to pickup. On shutdown, the last valid dashboard energy is retained until the shift snapshot is saved; an unavailable vehicle callback does not replace it with zero. Shift net income may be negative when costs exceed revenue.
+
+## Passenger-free Earth trips (5.0.2)
+
+While a personal Earth route is active, use **Refuel** in the phone header or the compact **fuel icon**. The shortcut expands the phone and opens the same combined fuel/repair form. On Earth maps without native compatible stations, **Magic Fuel** serves the current vehicle.
+
+This has a separate service context: it does not activate a taxi shift, enter a taxi fuel-detour phase, create a passenger penalty or replace Earth GPS. Closing the form restores the personal-route screen/map.
+
+Personal service uses normal prices with Realistic Mode enabled and is free when it is disabled. Fuel and repair remain mutually exclusive and require the vehicle to be stopped. A healthy vehicle may have no repair purchase to perform. Affordability is rechecked at completion; closing a pending service or replacing the vehicle rejects stale callbacks. Purchased energy is captured in the persistent fuel record.
+
+See [[Earth Integration]] for route modes and the saved **Without a passenger** preference.

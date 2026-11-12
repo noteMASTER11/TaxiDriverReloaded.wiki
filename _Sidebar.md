@@ -14,6 +14,7 @@
 - [[Driver Profile and Persistence]]
 - [[Settings, Localization and Audio]]
 - [[Navigation and Map Controls]]
+- [[Earth Integration]]
 - [[External Web UI]]
 - [[Driver UI Design]]
 - [[AI Driver Engine 0.39]]
@@ -29,6 +30,7 @@
 - [[Lua API and UI Events]]
 - [[HUD State Reference]]
 - [[Developer Guide]]
+- [[Third Party Libraries and Source Review]]
 
 ### External links
 

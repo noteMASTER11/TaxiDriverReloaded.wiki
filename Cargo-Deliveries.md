@@ -1,5 +1,7 @@
 # Cargo Deliveries
 
+The local-graph generation limits below describe ordinary maps. On Earth, cargo offers use the bounded world dispatcher and Earth random-distance setting; see [[Earth Integration]]. Passenger-free personal routes do not create a cargo delivery.
+
 Cargo deliveries are long-distance dispatcher orders that reuse the normal pickup and destination routing pipeline while replacing passenger-specific behavior with physical vehicle mass and package damage.
 
 ## Dispatcher generation
